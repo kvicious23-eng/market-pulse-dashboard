@@ -32,7 +32,7 @@ try {
       $ready=$now.Hour -ge 8 -and !($queue -and $queue.day -ceq $date)
       # A fresh successful check by the previously blocked browser clears the hold.
       if($action -ceq 'restored'){
-        $restored=$ready -and $browser -ceq 'chrome' -and $owner.browser -ceq 'edge' -and $owner.blocked -and !$owner.reserved
+        $restored=$ready -and !$owner.deadlineAssigned -and $browser -ceq 'chrome' -and $owner.browser -ceq 'edge' -and $owner.blocked -and !$owner.reserved
         if($restored){$owner.blocked=$false;Save-SupplierLocalState $file $owner}
         @{ok=$true;ready=$restored;day=$date}|ConvertTo-Json -Compress
         return
@@ -45,7 +45,7 @@ try {
         if($action -ceq 'claim'){$owner.claimed=$true;$owner.seenAt=$now.ToString('o')}
         if($action -ceq 'blocked'){$owner.blocked=$true;$owner.browser='edge'}
         if($action -ceq 'inspect'){$owner.browser='edge';$owner.reserved=$true}
-        $checkOnly=$browser -ceq 'edge' -and $action -ceq 'claim' -and ($owner.blocked -or $owner.reserved) -and ($owner.blocked -or $owner.PSObject.Properties['watchOnly'])
+        $checkOnly=$browser -ceq 'edge' -and $action -ceq 'claim' -and (($owner.blocked -and !$owner.deadlineAssigned) -or ($owner.reserved -and $owner.watchOnly))
         if($action -ceq 'inspect'){$owner|Add-Member -Force NoteProperty watchOnly $true}
         if($action -ceq 'unclicked'){$owner.reserved=$false}
         if($action -ceq 'reserve'){$allowed=!$owner.reserved;$owner.reserved=$true}

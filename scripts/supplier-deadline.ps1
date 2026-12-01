@@ -37,6 +37,8 @@ function Invoke-SupplierDeadline($RepoPath,$DownloadRoot,[DateTimeOffset]$Now) {
       $owner.claimed=$false
       $owner.reserved=$false
       $owner.PSObject.Properties.Remove('watchOnly')
+    }
+    if (!$owner.deadlineAssigned) {
       $owner | Add-Member -Force NoteProperty deadlineAssigned $true
       Save-SupplierLocalState $ownerPath $owner
     }
