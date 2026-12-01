@@ -1,6 +1,5 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import os from 'node:os';
 import {spawnSync} from 'node:child_process';
 
 const project = 'redwolfcorp';
@@ -101,20 +100,20 @@ if (await matchesPublishedSite()) {
   console.log('Redwolf public site already matches ' + origin);
 } else {
   const databaseId = trackViews ? await configureDatabase() : null;
-  const temp = await fs.mkdtemp(path.join(os.tmpdir(), 'redwolf-wrangler-'));
+  const config = path.join(process.cwd(), 'wrangler.json');
+  if (trackViews) await fs.writeFile(config, JSON.stringify({
+    name: project,
+    compatibility_date: '2026-12-01',
+    pages_build_output_dir: path.relative(process.cwd(), path.resolve(directory)),
+    vars: {[marker]: project},
+    d1_databases: [{binding: 'VIEWS', database_name: 'redwolf-catalog-views', database_id: databaseId}],
+  }), {flag: 'wx'});
   try {
-    const config = path.join(temp, 'wrangler.json');
-    if (trackViews) await fs.writeFile(config, JSON.stringify({
-      name: project,
-      compatibility_date: '2026-12-01',
-      pages_build_output_dir: path.resolve(directory),
-      d1_databases: [{binding: 'VIEWS', database_name: 'redwolf-catalog-views', database_id: databaseId}],
-    }));
     const deploy = spawnSync('npx', ['--no-install', 'wrangler', 'pages', 'deploy', path.resolve(directory),
-      ...(trackViews ? ['--config', config] : []), '--project-name=' + project, '--branch=' + branch, '--commit-dirty=true'], {stdio: 'inherit'});
+      '--project-name=' + project, '--branch=' + branch, '--commit-dirty=true'], {stdio: 'inherit'});
     if (deploy.error || deploy.status !== 0) throw Error('Redwolf Cloudflare upload failed');
   } finally {
-    await fs.rm(temp, {recursive: true, force: true});
+    if (trackViews) await fs.unlink(config);
   }
   let verified = false;
   for (let attempt = 0; attempt < 12; attempt++) {
