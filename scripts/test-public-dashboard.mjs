@@ -5,15 +5,23 @@ import path from 'node:path';
 import {buildPublicDashboard,readPublicSources} from './build-public-dashboard.mjs';
 import {brandOrigin} from './public-brand-hosts.mjs';
 import {verifyPublicDashboard} from './verify-public-dashboard.mjs';
+const brands=['acer','lenovo','godox','hp'];
 const sources=new Map();
 for(const f of ['styles.css','app.js','xlsx-export.js','price-history.js','competitor-price-history.js'])sources.set('dist/'+f,fs.readFileSync('dist/'+f,'utf8'));
-for(const b of ['acer','lenovo','godox'])for(const f of ['index.html','market-data.js','apple-touch-icon-v2.png'])sources.set('brand/'+b+'/'+f,fs.readFileSync('brand/'+b+'/'+f,f.endsWith('.png')?undefined:'utf8'));
+for(const b of brands)for(const f of ['index.html','market-data.js','apple-touch-icon-v2.png'])sources.set('brand/'+b+'/'+f,fs.readFileSync('brand/'+b+'/'+f,f.endsWith('.png')?undefined:'utf8'));
 const parse=s=>JSON.parse(s.replace(/^\s*window\.MARKET_DATA\s*=\s*/,'').replace(/;\s*$/,''));
+// The publish gate must cover the first live opt-in even when repo data is still empty.
+const flagged=parse(sources.get('brand/acer/market-data.js'));
+flagged.products[0].redwolfPublic=true;
+sources.set('brand/acer/market-data.js','window.MARKET_DATA = '+JSON.stringify(flagged)+';');
 const original=JSON.stringify([...sources]);
 const files=buildPublicDashboard(sources);
-assert.equal(files.size,17);assert.equal(JSON.stringify([...sources]),original);
-for(const b of ['acer','lenovo','godox']){
- assert.deepEqual(parse(files.get(b+'/market-data.js')).products,parse(sources.get('brand/'+b+'/market-data.js')).products);
+assert.equal(files.size,8+3*brands.length);assert.equal(JSON.stringify([...sources]),original);
+for(const b of brands){
+ const publicProducts=parse(files.get(b+'/market-data.js')).products;
+ const sourceProducts=parse(sources.get('brand/'+b+'/market-data.js')).products;
+ assert(publicProducts.every(product=>!Object.hasOwn(product,'redwolfPublic')));
+ assert.deepEqual(publicProducts,sourceProducts.map(({redwolfPublic,...product})=>product));
  assert(files.get(b+'/index.html').includes('/assets/app.js'));
  assert(files.get('index.html').includes(brandOrigin(b)));
 }
@@ -22,12 +30,12 @@ const extra=new Map(sources),newData=parse(sources.get('brand/acer/market-data.j
 extra.set('brand/새-브랜드/index.html',sources.get('brand/acer/index.html'));
 extra.set('brand/새-브랜드/apple-touch-icon-v2.png',sources.get('brand/acer/apple-touch-icon-v2.png'));
 extra.set('brand/새-브랜드/market-data.js','window.MARKET_DATA = '+JSON.stringify(newData)+';');
-const expanded=buildPublicDashboard(extra);assert.equal(expanded.size,20);assert(expanded.has('새-브랜드/index.html'));assert(expanded.get('index.html').includes(brandOrigin('새-브랜드')));
+const expanded=buildPublicDashboard(extra);assert.equal(expanded.size,files.size+3);assert(expanded.has('새-브랜드/index.html'));assert(expanded.get('index.html').includes(brandOrigin('새-브랜드')));
 extra.delete('brand/새-브랜드/index.html');assert.throws(()=>buildPublicDashboard(extra),/Incomplete/);
 const noIcon=new Map(sources);noIcon.delete('brand/acer/apple-touch-icon-v2.png');assert.throws(()=>buildPublicDashboard(noIcon),/touch icon/);
 assert.notDeepEqual(files.get('acer/apple-touch-icon-v2.png'),files.get('lenovo/apple-touch-icon-v2.png'));
 const bad=new Map(sources);bad.set('dist/app.js',sources.get('dist/app.js')+'\n// https://github.com/source');assert.throws(()=>buildPublicDashboard(bad),/reference/);
-const brands=['acer','lenovo','godox'];
+
 const fetched=await readPublicSources(async u=>new Response(sources.get(u.pathname.replace('/market-pulse-dashboard/',''))),brands);
 assert.deepEqual([...buildPublicDashboard(fetched)],[...files]);
 let calls=0;await assert.rejects(()=>readPublicSources(async u=>new Response(sources.get(u.pathname.replace('/market-pulse-dashboard/',''))+(++calls>sources.size?'\n':'')),brands),/changed/);
@@ -41,7 +49,7 @@ try{
   const name=route==='__publicmp_verification_missing__'?'404.html':!route?'index.html':route.endsWith('/')?route+'index.html':route;
   return new Response(files.get(name),{status:name==='404.html'?404:200});
  };
- assert.equal(await verifyPublicDashboard(temp,mock),16);
+ assert.equal(await verifyPublicDashboard(temp,mock),files.size-1);
  await assert.rejects(()=>verifyPublicDashboard(temp,async()=>new Response('wrong')),/unavailable|mismatch/);
 }finally{fs.rmSync(temp,{recursive:true,force:true});}
-console.log('Public dashboard: same-origin assets, dynamic brands, exact product preservation, source isolation and publication consistency passed.');
+console.log('Public dashboard: same-origin assets, dynamic brands, product preservation, opt-in flag omission, source isolation and publication consistency passed.');
