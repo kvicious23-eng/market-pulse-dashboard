@@ -149,4 +149,4 @@ const reviewProducts = collectRedwolfProducts(dashboards([{...product, offers: [
   {...soldOutOffer, collectionStatus: 'review-needed', alertEligible: false},
 ]}]), includePrices);
 assert.doesNotMatch(renderRedwolfCatalog(template, reviewProducts), /class="sold-out"/);
-assert.match(html, /class="hero-title-brand"><img[^>]+src="\/young4ty-squad\.webp"[^>]*>Young4ty Sqaud<\/span>\s*<span class="hero-title-guide">SNS /);
+assert.match(html, /class="hero-title-brand"><img[^>]+src="\/young4ty-squad\.webp"[^>]*>Young4ty Squad<\/span>\s*<span class="hero-title-guide">SNS /);
