@@ -91,7 +91,7 @@ export function renderRedwolfCatalog(template, products) {
     ? `<ul class="cards">\n${products.map(card).join('\n')}\n    </ul>`
     : '<p class="empty">현재 공개된 상품이 없어요.</p>';
   const note = products.some(product => Number.isSafeInteger(product.price))
-    ? '<p>표시 가격은 수집 시점 기준이에요. 카드 혜택과 결제 금액은 쿠팡에서 확인해 주세요.</p>'
+    ? '<p class="pricing-note">표시 가격은 수집 시점 기준이에요. 카드 혜택과 결제 금액은 쿠팡에서 확인해 주세요.</p>'
     : '';
   return template.replace('<!-- catalog -->', () => listing).replace('<!-- pricing-note -->', () => note);
 }

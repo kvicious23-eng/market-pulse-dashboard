@@ -37,6 +37,8 @@ assert.deepEqual(current, [{
   cardDiscountApplied: true,
 }]);
 const html = renderRedwolfCatalog(template, current);
+assert.match(html, /<header\b[\s\S]*?<p>[^<]+<\/p>\s*<p class="pricing-note">[^<]+<\/p>\s*<\/div>\s*<\/header>/);
+assert.doesNotMatch(html.match(/<footer\b[\s\S]*?<\/footer>/)[0], /pricing-note/);
 assert.match(html, /600,000원/);
 assert.match(html, /Model &lt;Zoom&gt;/);
 assert.match(html, /<a class="card" href="https:\/\/www\.coupang\.com\/vp\/products\/100\?itemId=200&amp;vendorItemId=300">/);
