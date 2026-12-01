@@ -46,6 +46,7 @@ export function buildPublicDashboard(sources){
   if(!isPng(icon)||!html.includes('rel="apple-touch-icon" sizes="180x180" href="'+touchIcon+'"'))throw Error('Missing brand touch icon: '+brand);
   files.set(brand+'/'+touchIcon,icon);
   labels.set(brand,data.meta.brand);
+  for(const product of data.products)delete product.redwolfPublic;
   data.meta.monitoring=data.meta.monitoring||{};
   data.meta.monitoring.dashboardSync='외부 공개 대시보드';
   files.set(brand+'/market-data.js',clean('window.MARKET_DATA = '+JSON.stringify(data,null,2)+';\n'));

@@ -1,0 +1,59 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import {collectRedwolfProducts, renderRedwolfCatalog} from './build-redwolf-public.mjs';
+
+const offer = {
+  role: 'mine',
+  url: 'https://www.coupang.com/vp/products/100?itemId=200&vendorItemId=300&tracking=private',
+  alertEligible: true,
+  publishedPriceBasis: 'final',
+  checkoutDiscountStatus: 'captured',
+  cardBenefitStatus: 'captured',
+  cardDiscount: 50_000,
+  preCardPrice: 650_000,
+  finalPrice: 600_000,
+};
+const product = {
+  redwolfPublic: true,
+  productId: '100',
+  itemId: '200',
+  vendorItemId: '300',
+  mtm: 'Model <Zoom>',
+  category: 'Notebook',
+  offers: [offer, {...offer, role: 'competitor', finalPrice: 1}],
+  supplierMetrics: {stock: 78942, sku: 'private-sku'},
+  history: {price: 9876543},
+};
+const dashboards = products => [{meta: {brand: 'Example'}, products}];
+const template = await fs.readFile(new URL('../redwolf/index.html', import.meta.url), 'utf8');
+const includePrices = {showPrices: true};
+const current = collectRedwolfProducts(dashboards([product, {...product, redwolfPublic: 'true'}, {...product, redwolfPublic: false}]), includePrices);
+assert.deepEqual(current, [{
+  brand: 'Example',
+  model: 'Model <Zoom>',
+  category: 'Notebook',
+  url: 'https://www.coupang.com/vp/products/100?itemId=200&vendorItemId=300',
+  price: 600_000,
+}]);
+const html = renderRedwolfCatalog(template, current);
+assert.match(html, /600,000원/);
+assert.match(html, /Model &lt;Zoom&gt;/);
+assert.match(html, /<a class="card" href="https:\/\/www\.coupang\.com\/vp\/products\/100\?itemId=200&amp;vendorItemId=300">/);
+assert.doesNotMatch(html, /78942|private|tracking|9876543|supplier|stock|inventory/i);
+const noPrices = collectRedwolfProducts(dashboards([product]), {showPrices: false});
+assert.equal(Object.hasOwn(noPrices[0], 'price'), false);
+assert.doesNotMatch(renderRedwolfCatalog(template, noPrices), /600,000원|표시 가격/);
+for (const fields of [{publishedPriceBasis: 'last-verified'}, {publishedPriceBasis: 'pre-card'},
+  {alertEligible: false}, {cardBenefitStatus: 'review-needed'}, {finalPrice: 640_000}]) {
+  const modified = {...product, offers: [{...offer, ...fields}]};
+  assert.equal(collectRedwolfProducts(dashboards([modified]), includePrices)[0].price, null);
+}
+assert.equal(collectRedwolfProducts(dashboards([{...product, offers: [
+  {...offer, cardBenefitStatus: 'none', cardDiscount: 0, finalPrice: 650_000},
+]}]), includePrices)[0].price, 650_000);
+for (const url of ['https://example.com/', offer.url.replace('vendorItemId=300', 'vendorItemId=999'),
+  'javascript:alert(1)']) {
+  assert.deepEqual(collectRedwolfProducts(dashboards([{...product, offers: [{...offer, url}]}]), includePrices), []);
+}
+assert.match(renderRedwolfCatalog(template, []), /현재 공개된 상품이 없어요/);
+console.log('Redwolf selection, verified card pricing, price-off mode, link validation, HTML escaping, and data minimization passed.');

@@ -54,7 +54,7 @@ function readCard(card){
   const previous={...products[Number(card.dataset.index)]},skuId=card.querySelector('.skuId').value.trim();
   // A single editor updates existing aliases too, preserving unrelated metadata.
   for(const key of Object.keys(previous))if(isSkuKey(key))previous[key]=skuId;
-  return {...previous,skuId,brand:card.querySelector('.brand').value.trim(),category:card.querySelector('.category').value.trim(),mtm:card.querySelector('.mtm').value.trim().toUpperCase(),srp:parseManagedSrp(card.querySelector('.srp').value),enabled:card.querySelector('.enabled').checked,url:card.querySelector('.url').value.trim(),competitors:card.querySelectorAll?[...card.querySelectorAll('.competitor-row')].map(row=>({brand:row.querySelector('.competitor-brand').value.trim(),model:row.querySelector('.competitor-model').value.trim(),url:row.querySelector('.competitor-url').value.trim(),note:row.querySelector('.competitor-note').value.trim(),enabled:row.querySelector('.competitor-enabled').checked})):(previous.competitors||[]),...ids};
+  return {...previous,skuId,brand:card.querySelector('.brand').value.trim(),category:card.querySelector('.category').value.trim(),mtm:card.querySelector('.mtm').value.trim().toUpperCase(),srp:parseManagedSrp(card.querySelector('.srp').value),enabled:card.querySelector('.enabled').checked,redwolfPublic:card.querySelector('.redwolfPublic')?.checked===true,url:card.querySelector('.url').value.trim(),competitors:card.querySelectorAll?[...card.querySelectorAll('.competitor-row')].map(row=>({brand:row.querySelector('.competitor-brand').value.trim(),model:row.querySelector('.competitor-model').value.trim(),url:row.querySelector('.competitor-url').value.trim(),note:row.querySelector('.competitor-note').value.trim(),enabled:row.querySelector('.competitor-enabled').checked})):(previous.competitors||[]),...ids};
 }
 function syncCard(card,index){
   const p=readCard(card); products[index]=p;
@@ -80,6 +80,7 @@ function render(){
     for(const key of ['brand','category','mtm','url'])card.querySelector('.'+key).value=p[key]??'';
     card.querySelector('.skuId').value=registeredSku(p);
     card.querySelector('.srp').value=p.srp?Number(p.srp).toLocaleString('ko-KR'):'';card.querySelector('.enabled').checked=p.enabled!==false;
+    card.querySelector('.redwolfPublic').checked=p.redwolfPublic===true;
     card.querySelectorAll('input').forEach(input=>input.addEventListener('input',()=>syncCard(card,index)));
     for(const c of p.competitors||[])appendCompetitor(card,c,index);
     card.querySelector('.addCompetitor').addEventListener('click',()=>{appendCompetitor(card,{model:'',url:'',note:'',enabled:true},index);syncCard(card,index);});
@@ -120,7 +121,7 @@ async function save(){
     saving=false;
   }
 }
-document.querySelector('#add').addEventListener('click',()=>{products.unshift({brand:'Acer',category:'Notebook',mtm:'',srp:null,enabled:true,url:'',competitors:[],productId:'',itemId:'',vendorItemId:''});render();window.scrollTo({top:0,behavior:'smooth'});});
+document.querySelector('#add').addEventListener('click',()=>{products.unshift({brand:'Acer',category:'Notebook',mtm:'',srp:null,enabled:true,redwolfPublic:false,url:'',competitors:[],productId:'',itemId:'',vendorItemId:''});render();window.scrollTo({top:0,behavior:'smooth'});});
 document.querySelector('#save').addEventListener('click',save);document.querySelector('#saveBottom').addEventListener('click',save);document.querySelector('#search').addEventListener('input',render);
 async function loadCatalog(){
   try{

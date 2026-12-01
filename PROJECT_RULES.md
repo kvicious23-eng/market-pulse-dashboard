@@ -1297,3 +1297,7 @@ At 08:05 the host checks today's publication queue and the three permitted downl
 
 The Edge recovery worker ensures the 15-minute session check is registered even when auto-login is enabled for the first time by the handoff. When an existing repository operation is holding the queue lock, a completed CSV stays in validation for retry with the same download. A publisher without the lock leaves queue state untouched so a concurrent successful upload cannot be overwritten.
 The 08:05 standby task allows two Windows Task Scheduler retries at two-minute intervals if its script fails. These retries rerun local deadline reconciliation and do not reset an active Edge export reservation.
+
+### Redwolf consumer catalog
+
+In Market Pulse product management, Redwolf public is opt-in and defaults to off. The next regular catalog/price publication carries opted-in active items into the consumer build; deselecting or disabling an item removes it at the next publication. Save selections in the operating Chrome profile. The catalog at https://redwolfcorp.official.pages.dev/ uploads only its generated HTML, stylesheet and headers. It exposes brand, model, category, the canonical managed Coupang link and, when valid, the verified final price after card benefits. The displayed price requires consistent current checkout and card evidence; items without it remain links. The catalog excludes inventory, competitor offers, private notes and price history. To hide prices across this catalog, set showPrices to false in config/redwolf-public.json and publish.

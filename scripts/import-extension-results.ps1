@@ -597,6 +597,11 @@ foreach ($spec in $specs) {
       }
       $mine=$product.offers | Where-Object {$_.role -eq 'mine'} | Select-Object -First 1
       if ($mine) { $mine.url=[string]$config.url }
+      if ($config.redwolfPublic -is [bool] -and $config.redwolfPublic) {
+        $product | Add-Member -NotePropertyName redwolfPublic -NotePropertyValue $true -Force
+      } else {
+        $product.PSObject.Properties.Remove('redwolfPublic')
+      }
 
     }
   }
