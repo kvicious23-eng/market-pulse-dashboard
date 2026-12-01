@@ -1,6 +1,6 @@
 window.MARKET_DATA = {
   "meta": {
-    "snapshotAt": "2026-12-01T15:11:20+09:00",
+    "snapshotAt": "2026-12-01T20:11:13+09:00",
     "sourceFile": "product-catalog.json",
     "comparisonBasis": "사용자가 지정한 쿠팡 경쟁모델의 가격 구성과 실제 확인시각 비교",
     "exclusions": "품절·수집 오류·이전 회차 가격은 현재 순위와 차액에서 제외. 카드사별 조건은 개별 확인.",
@@ -9,16 +9,16 @@ window.MARKET_DATA = {
       "quickWatch": "매일 07:00 · 12:00 · 15:00 · 20:00 KST",
       "fullResearch": "Basic and precision scan",
       "dashboardSync": "GitHub Pages automatic deployment",
-      "lastAttemptAt": "2026-12-01T15:11:20+09:00",
+      "lastAttemptAt": "2026-12-01T20:11:13+09:00",
       "lastAttemptStatus": "success",
       "lastAttemptText": "HP 수집 결과: 검증 2, 품절 0, 일부 0 / 전체 2",
-      "collectionRoute": "Windows PC · 일반 Chrome 확장프로그램",
+      "collectionRoute": "Windows PC · 일반 Whale 확장프로그램",
       "competitionValidationStatus": "coupang-models",
       "alertEvaluation": ""
     },
     "competitorPhase": {
-      "scanSlot": "2026-12-01T15:00+09:00",
-      "state": "complete",
+      "scanSlot": "2026-12-01T20:00+09:00",
+      "state": "scheduled-skip",
       "count": 0,
       "sourceRunId": null,
       "completedAt": null
@@ -29,19 +29,19 @@ window.MARKET_DATA = {
     "wowCouponPolicyAppliedAt": "2026-11-16T06:41:54.179Z",
     "brand": "HP",
     "collectionEvidence": {
-      "browser": "chrome",
-      "extensionVersion": "1.9.82",
-      "scanSlot": "2026-12-01T15:00+09:00",
+      "browser": "whale",
+      "extensionVersion": "1.9.84",
+      "scanSlot": "2026-12-01T20:00+09:00",
       "policyId": "chrome-07-15-whale-12-20-v1",
-      "runId": "a136afb50d554bf6a273fa42bc624681",
-      "sourceRunId": "a136afb50d554bf6a273fa42bc624681",
-      "startedAt": "2026-12-01T06:00:04.183Z",
-      "completedAt": "2026-12-01T06:11:20.959Z",
+      "runId": "e442daf47f534ebcae84492848183a7a",
+      "sourceRunId": "e442daf47f534ebcae84492848183a7a",
+      "startedAt": "2026-12-01T11:00:09.944Z",
+      "completedAt": "2026-12-01T11:11:13.896Z",
       "targetCount": 16,
       "resultCount": 16
     },
     "recoveryEvidence": null,
-    "publishedAt": "2026-12-01T15:11:20+09:00",
+    "publishedAt": "2026-12-01T20:11:13+09:00",
     "historyBrands": [
       "HP"
     ],
@@ -61,27 +61,27 @@ window.MARKET_DATA = {
           "status": "현재가 직접 확인",
           "displayPrice": 2699000,
           "instantDiscount": 0,
-          "couponDiscount": 380000,
-          "cardDiscount": 185520,
-          "finalPrice": 2133480,
+          "couponDiscount": 490000,
+          "cardDiscount": 176720,
+          "finalPrice": 2032280,
           "shipping": 0,
           "condition": "정확한 Item ID와 상품페이지·주문서 할인을 직접 확인.",
           "sourceType": "관리화면 등록 URL",
-          "checkedAt": "2026-12-01 15:01",
+          "checkedAt": "2026-12-01 20:01",
           "confidence": "A",
-          "confidenceText": "동일 Item ID의 일반 Chrome 화면에서 가격 확인",
+          "confidenceText": "동일 Item ID의 일반 Whale 화면에서 가격 확인",
           "url": "https://www.coupang.com/vp/products/9641812639?itemId=28810435903&vendorItemId=95745501474",
           "collectionEvidence": {
-            "browser": "chrome",
-            "extensionVersion": "1.9.82",
-            "runId": "a136afb50d554bf6a273fa42bc624681",
-            "checkedAt": "2026-12-01T06:01:10.892Z"
+            "browser": "whale",
+            "extensionVersion": "1.9.84",
+            "runId": "e442daf47f534ebcae84492848183a7a",
+            "checkedAt": "2026-12-01T11:01:15.311Z"
           },
-          "availabilityCheckedAt": "2026-12-01 15:01",
+          "availabilityCheckedAt": "2026-12-01 20:01",
           "srp": 2699000,
           "observedListPrice": 2699000,
-          "productPagePrice": 2319000,
-          "preCardPrice": 2319000,
+          "productPagePrice": 2209000,
+          "preCardPrice": 2209000,
           "priceBasisType": "crossed-out",
           "cardBenefitStatus": "captured",
           "publishedPriceBasis": "final",
@@ -157,36 +157,47 @@ window.MARKET_DATA = {
           "checkoutCouponSource": "checkout",
           "wowInstantDiscount": 380000,
           "priceCalculationPolicy": "product-page-v1",
-          "observedWowCouponDiscount": 0,
-          "checkoutPreCardItemPrice": 2319000,
-          "wowCouponTreatment": "none",
+          "observedWowCouponDiscount": 110000,
+          "checkoutPreCardItemPrice": 2209000,
+          "wowCouponTreatment": "included",
           "excludedWowCouponDiscount": null,
-          "wowCouponDiscount": 0,
-          "checkoutDiscountCheckedAt": "2026-12-01T06:01:25.867Z",
+          "wowCouponDiscount": 110000,
+          "checkoutDiscountCheckedAt": "2026-12-01T11:01:30.751Z",
           "checkoutUnparsedFields": [],
           "checkoutDiscountFieldStatus": null,
           "checkoutDiscountEvidence": [
+            "쿠폰할인",
             "와우 전용 즉시할인",
+            "와우 전용 쿠폰할인",
+            "와우 전용 쿠폰할인 변경",
             "와우 전용 즉시할인 -380,000원",
-            "와우회원 총 추가 혜택 -565,520원 와우 전용 즉시할인 -380,000원 와우 전용 카드 즉시할인 -185,520원 배송비 0원"
+            "와우 전용 쿠폰할인 변경 -110,000원",
+            "와우회원 총 추가 혜택 -666,720원 와우 전용 즉시할인 -380,000원 와우 전용 쿠폰할인 변경 -110,000원 와우 전용 카드 즉시할인 -176,720원 배송비 0원"
           ],
           "alertEligible": true,
-          "priceChange": -185520,
+          "priceChange": -101200,
           "priceTrend": "down",
-          "priceComparisonAt": "2026-12-01 12:01",
-          "lastVerifiedFinalPrice": 2133480,
-          "lastVerifiedPriceCheckedAt": "2026-12-01 15:01",
-          "priceCheckedAt": "2026-12-01 15:01"
+          "priceComparisonAt": "2026-12-01 15:01",
+          "lastVerifiedFinalPrice": 2032280,
+          "lastVerifiedPriceCheckedAt": "2026-12-01 20:01",
+          "priceCheckedAt": "2026-12-01 20:01"
         }
       ],
       "competitorModels": [],
+      "redwolfPublic": true,
       "mtm": "15-GB0139AX",
       "productId": "9641812639",
       "itemId": "28810435903",
       "vendorItemId": "95745501474",
       "category": "Notebook",
       "srp": 2699000,
-      "redwolfPublic": true,
+      "specifications": {
+        "cpu": "Ryzen9 8940HX",
+        "ram": "16GB",
+        "ssd": "512GB",
+        "gpu": "GeForce RTX 5060",
+        "os": "FreeDos"
+      },
       "references": [],
       "supplierMetrics": {
         "stock": 150,
@@ -215,133 +226,114 @@ window.MARKET_DATA = {
           "status": "현재가 직접 확인",
           "displayPrice": 1549000,
           "instantDiscount": 0,
-          "couponDiscount": 200000,
-          "cardDiscount": 134900,
-          "finalPrice": 1214100,
+          "couponDiscount": 330000,
+          "cardDiscount": 48760,
+          "finalPrice": 1170240,
           "shipping": 0,
           "condition": "정확한 Item ID와 상품페이지·주문서 할인을 직접 확인.",
           "sourceType": "관리화면 등록 URL",
-          "checkedAt": "2026-12-01 15:00",
+          "checkedAt": "2026-12-01 20:00",
           "confidence": "A",
-          "confidenceText": "동일 Item ID의 일반 Chrome 화면에서 가격 확인",
+          "confidenceText": "동일 Item ID의 일반 Whale 화면에서 가격 확인",
           "url": "https://www.coupang.com/vp/products/9724920050?itemId=29102163402&vendorItemId=96027226300",
           "collectionEvidence": {
-            "browser": "chrome",
-            "extensionVersion": "1.9.82",
-            "runId": "a136afb50d554bf6a273fa42bc624681",
-            "checkedAt": "2026-12-01T06:00:20.654Z"
+            "browser": "whale",
+            "extensionVersion": "1.9.84",
+            "runId": "e442daf47f534ebcae84492848183a7a",
+            "checkedAt": "2026-12-01T11:00:25.688Z"
           },
-          "availabilityCheckedAt": "2026-12-01 15:00",
+          "availabilityCheckedAt": "2026-12-01 20:00",
           "srp": 1549000,
           "observedListPrice": 1549000,
-          "productPagePrice": 1349000,
-          "preCardPrice": 1349000,
+          "productPagePrice": 1219000,
+          "preCardPrice": 1219000,
           "priceBasisType": "crossed-out",
           "cardBenefitStatus": "captured",
           "publishedPriceBasis": "final",
           "cardEvidenceSource": "dom-snapshot",
-          "cardRate": 10,
-          "cardMaxDiscount": 154900,
+          "cardRate": 4,
+          "cardMaxDiscount": 52100,
           "cardProviders": [
-            "삼성"
+            "하나"
           ],
           "cardTerms": [
             {
-              "rate": 5,
-              "maxDiscount": 71010,
-              "providers": [
-                "와우카드(KB)"
-              ]
-            },
-            {
-              "rate": 5,
-              "maxDiscount": 71010,
-              "providers": [
-                "KB국민",
-                "KB"
-              ]
-            },
-            {
-              "rate": 10,
-              "maxDiscount": 154900,
+              "rate": 4,
+              "maxDiscount": 52100,
               "providers": [
                 "삼성"
               ]
             },
             {
-              "rate": 10,
-              "maxDiscount": 154900,
-              "providers": [
-                "신한"
-              ]
-            },
-            {
-              "rate": 10,
-              "maxDiscount": 154900,
+              "rate": 4,
+              "maxDiscount": 52100,
               "providers": [
                 "하나"
               ]
             },
             {
-              "rate": 5,
-              "maxDiscount": 71010,
+              "rate": 1,
+              "maxDiscount": 5630,
               "providers": [
                 "BC"
               ]
             },
             {
-              "rate": 5,
-              "maxDiscount": 71010,
-              "providers": [
-                "우리"
-              ]
-            },
-            {
-              "rate": 5,
-              "maxDiscount": 71010,
+              "rate": 1,
+              "maxDiscount": 5630,
               "providers": [
                 "NH농협"
               ]
             }
           ],
-          "cardBenefitText": "최대 10% 카드 즉시할인 (와우카드(KB)",
+          "cardBenefitText": "최대 4% 카드 즉시할인 (BC, NH농협, 하나, 삼성)",
           "checkoutDiscountStatus": "captured",
           "checkoutDiscountReason": "checkout-confirmed-absent-discount-fields-zero",
           "checkoutCouponDiscount": 0,
           "checkoutCouponSource": "checkout",
           "wowInstantDiscount": 200000,
           "priceCalculationPolicy": "product-page-v1",
-          "observedWowCouponDiscount": 0,
-          "checkoutPreCardItemPrice": 1349000,
-          "wowCouponTreatment": "none",
+          "observedWowCouponDiscount": 130000,
+          "checkoutPreCardItemPrice": 1219000,
+          "wowCouponTreatment": "included",
           "excludedWowCouponDiscount": null,
-          "wowCouponDiscount": 0,
-          "checkoutDiscountCheckedAt": "2026-12-01T06:00:35.616Z",
+          "wowCouponDiscount": 130000,
+          "checkoutDiscountCheckedAt": "2026-12-01T11:00:40.369Z",
           "checkoutUnparsedFields": [],
           "checkoutDiscountFieldStatus": null,
           "checkoutDiscountEvidence": [
+            "쿠폰할인",
             "와우 전용 즉시할인",
+            "와우 전용 쿠폰할인",
+            "와우 전용 쿠폰할인 변경",
             "와우 전용 즉시할인 -200,000원",
-            "와우회원 총 추가 혜택 -267,450원 와우 전용 즉시할인 -200,000원 와우 전용 카드 즉시할인 -67,450원 배송비 0원",
-            "최종 결제 금액 총 상품 가격 1,549,000원 와우회원 총 추가 혜택 -267,450원 와우 전용 즉시할인 -200,000원 와우 전용 카드 즉시할인 -67,450원 배송비 0원 총 결제 금액 1,281,550원"
+            "와우 전용 쿠폰할인 변경 -130,000원",
+            "와우회원 총 추가 혜택 -330,000원 와우 전용 즉시할인 -200,000원 와우 전용 쿠폰할인 변경 -130,000원 배송비 0원"
           ],
           "alertEligible": true,
-          "priceChange": 0,
-          "priceTrend": "same",
-          "priceComparisonAt": "2026-12-01 12:00",
-          "lastVerifiedFinalPrice": 1214100,
-          "lastVerifiedPriceCheckedAt": "2026-12-01 15:00",
-          "priceCheckedAt": "2026-12-01 15:00"
+          "priceChange": -43860,
+          "priceTrend": "down",
+          "priceComparisonAt": "2026-12-01 15:00",
+          "lastVerifiedFinalPrice": 1170240,
+          "lastVerifiedPriceCheckedAt": "2026-12-01 20:00",
+          "priceCheckedAt": "2026-12-01 20:00"
         }
       ],
       "competitorModels": [],
+      "redwolfPublic": true,
       "mtm": "15-FB3420AX",
       "productId": "9724920050",
       "itemId": "29102163402",
       "vendorItemId": "96027226300",
       "category": "Notebook",
       "srp": 1549000,
-      "redwolfPublic": true,
+      "specifications": {
+        "cpu": "Ryzen7 7445HS",
+        "ram": "8GB",
+        "ssd": "512GB",
+        "gpu": "GeForce RTX 4050",
+        "os": "FreeDos"
+      },
       "references": [],
       "supplierMetrics": {
         "stock": null,
