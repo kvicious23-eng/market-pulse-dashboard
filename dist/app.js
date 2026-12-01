@@ -475,6 +475,20 @@
     return `<span class="supplier-metrics" aria-label="재고 및 판매 수량">${tiles}</span><small class="supplier-metrics-note" title="판매·월판매는 출고수량 기준">${escapeHtml(periodNote)}</small>${note?`<small class="supplier-metrics-note supplier-metrics-note--pending">${escapeHtml(note)}</small>`:''}`;
   }
 
+  function renderSpecifications(product) {
+    const labels = {cpu: "CPU", ram: "RAM", gpu: "GPU", screen: "\uD654\uBA74 \uC0AC\uC591", os: "\uC6B4\uC601\uCCB4\uC81C"};
+    const entries = Object.entries(labels)
+      .map(([key, label]) => [label, product.specifications?.[key]])
+      .filter(([, value]) => typeof value === "string" && value.trim());
+    return entries.length ? '<span class="product-specifications">' +
+      entries.map(([label, value]) => '<span><b>' + escapeHtml(label) + '</b> ' + escapeHtml(value.trim()) + '</span>').join("") +
+      '</span>' : "";
+  }
+
+  function legacyProductDetails(product) {
+    return [product.storage, product.display].filter(value => value && value !== product.mtm);
+  }
+
   function renderCards() {
     const rows = data.products.map((product) => {
       const mine = productStats(product).mine || {};
@@ -488,7 +502,9 @@
       return `
         <button class="overview-row ${trend.className} ${reviewRequired(mine) ? "overview-row--card-review" : ""}" type="button" role="tab" data-mtm="${escapeHtml(product.mtm)}" aria-selected="${product.mtm === activeMtm}"${trend.label ? ` title="${escapeHtml(trend.label)}"` : ""}>
           <span class="overview-model" data-label="내 쿠팡상품">
-            <strong>${escapeHtml(product.mtm)}</strong><small>${escapeHtml(product.storage)} · ${escapeHtml(product.display)}</small>
+            <strong>${escapeHtml(product.mtm)}</strong>
+            <small>${escapeHtml([data.meta.brand, ...legacyProductDetails(product)].filter(Boolean).join(" · "))}</small>
+            ${renderSpecifications(product)}
             <i class="overview-status ${reviewRequired(mine) ? "overview-status--card-review" : offerStatus(mine) !== "현재가 직접 확인" || mine.alertEligible !== true ? "overview-status--soldout" : ""}">${escapeHtml(reviewRequired(mine) ? reviewLabel(mine) : offerStatus(mine))}</i>
             ${renderSupplierMetrics(product)}
           </span>
@@ -625,7 +641,8 @@
 
   function renderDetail() {
     const product = activeProduct();
-    refs.productMeta.innerHTML = `<strong>${escapeHtml(product.mtm)}</strong> · ${escapeHtml(product.storage)} · ${escapeHtml(product.display)} · Item ID ${escapeHtml(product.itemId)}`;
+    const details = [...legacyProductDetails(product), "Item ID " + product.itemId];
+    refs.productMeta.innerHTML = `<strong>${escapeHtml([data.meta.brand, product.mtm].filter(Boolean).join(" "))}</strong> · ${escapeHtml(details.join(" · "))}${renderSpecifications(product)}`;
     refs.referenceCount.textContent = product.references.length;
     document.querySelectorAll("[data-view]").forEach((button) => {
       button.classList.toggle("is-active", button.dataset.view === activeView);

@@ -6,6 +6,21 @@ import {discoverPublicBrands} from './build-public-dashboard.mjs';
 const escape = value => String(value).replace(/[&<>"']/g, char =>
   ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[char]);
 const won = new Intl.NumberFormat('ko-KR');
+const specificationLabels = {cpu: 'CPU', ram: 'RAM', gpu: 'GPU', screen: '\uD654\uBA74 \uC0AC\uC591', os: '\uC6B4\uC601\uCCB4\uC81C'};
+
+function productSpecifications(values) {
+  return Object.fromEntries(Object.keys(specificationLabels)
+    .map(key => [key, values?.[key]])
+    .filter(([, value]) => typeof value === 'string' && value.trim())
+    .map(([key, value]) => [key, value.trim()]));
+}
+
+function renderSpecifications(specifications = {}) {
+  const entries = Object.entries(specifications);
+  return entries.length ? '<dl class="product-specifications">' +
+    entries.map(([key, value]) => '<div><dt>' + escape(specificationLabels[key]) + '</dt><dd>' + escape(value) + '</dd></div>').join('') +
+    '</dl>' : '';
+}
 
 function productUrl(product, link) {
   let url;
@@ -46,11 +61,13 @@ export function collectRedwolfProducts(dashboards, {showPrices}) {
         console.warn('Skipped a selected Redwolf item with no matching managed Coupang URL or model.');
         continue;
       }
+      const specifications = productSpecifications(product.specifications);
       products.push({
         brand,
         model,
         category: product.category?.trim() || '',
         url,
+        ...(Object.keys(specifications).length && {specifications}),
         ...(showPrices && {price: finalPrice(offers[0])}),
       });
     }
@@ -59,11 +76,12 @@ export function collectRedwolfProducts(dashboards, {showPrices}) {
 }
 
 export function renderRedwolfCatalog(template, products) {
-  const card = ({brand, model, category, price, url}) => `      <li>
+  const card = ({brand, model, category, specifications, price, url}) => `      <li>
         <a class="card" href="${escape(url)}">
           <span class="brand">${escape(brand)}</span>
           <h3>${escape(model)}</h3>
           ${category ? `<p class="category">${escape(category)}</p>` : ''}
+          ${renderSpecifications(specifications)}
           ${Number.isSafeInteger(price) ? `<p class="price"><span>카드 혜택 반영 최종가</span><strong>${won.format(price)}원</strong></p>` : ''}
           <span class="action">쿠팡에서 보기 <span aria-hidden="true">↗</span></span>
         </a>

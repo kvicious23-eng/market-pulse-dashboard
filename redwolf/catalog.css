@@ -101,3 +101,14 @@ a:focus-visible { outline: 3px solid #bf6071; outline-offset: 4px; }
 @media (prefers-reduced-motion: reduce) {
   .card { transition: none; }
 }
+
+.product-specifications {
+  display: grid;
+  gap: .3rem;
+  margin: .85rem 0;
+  color: #685b5e;
+  font-size: .85rem;
+}
+.product-specifications div { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: .5rem; }
+.product-specifications dt { font-weight: 700; }
+.product-specifications dd { margin: 0; overflow-wrap: anywhere; }

@@ -49,12 +49,18 @@ function validate(product,index){
   try{if(product.competitors)CompetitorModels.links(product);}catch(e){errors.push(e.message);}
   return errors;
 }
+const SPECIFICATION_KEYS=['cpu','ram','gpu','screen','os'];
 function readCard(card){
   const ids=parseCoupangUrl(card.querySelector('.url').value.trim());
   const previous={...products[Number(card.dataset.index)]},skuId=card.querySelector('.skuId').value.trim();
   // A single editor updates existing aliases too, preserving unrelated metadata.
   for(const key of Object.keys(previous))if(isSkuKey(key))previous[key]=skuId;
-  return {...previous,skuId,brand:card.querySelector('.brand').value.trim(),category:card.querySelector('.category').value.trim(),mtm:card.querySelector('.mtm').value.trim().toUpperCase(),srp:parseManagedSrp(card.querySelector('.srp').value),enabled:card.querySelector('.enabled').checked,redwolfPublic:card.querySelector('.redwolfPublic')?.checked===true,url:card.querySelector('.url').value.trim(),competitors:card.querySelectorAll?[...card.querySelectorAll('.competitor-row')].map(row=>({brand:row.querySelector('.competitor-brand').value.trim(),model:row.querySelector('.competitor-model').value.trim(),url:row.querySelector('.competitor-url').value.trim(),note:row.querySelector('.competitor-note').value.trim(),enabled:row.querySelector('.competitor-enabled').checked})):(previous.competitors||[]),...ids};
+  const specifications={};
+  for(const key of SPECIFICATION_KEYS){
+    const value=card.querySelector('.spec-'+key)?.value?.trim();
+    if(value)specifications[key]=value;
+  }
+  return {...previous,skuId,specifications,brand:card.querySelector('.brand').value.trim(),category:card.querySelector('.category').value.trim(),mtm:card.querySelector('.mtm').value.trim().toUpperCase(),srp:parseManagedSrp(card.querySelector('.srp').value),enabled:card.querySelector('.enabled').checked,redwolfPublic:card.querySelector('.redwolfPublic')?.checked===true,url:card.querySelector('.url').value.trim(),competitors:card.querySelectorAll?[...card.querySelectorAll('.competitor-row')].map(row=>({brand:row.querySelector('.competitor-brand').value.trim(),model:row.querySelector('.competitor-model').value.trim(),url:row.querySelector('.competitor-url').value.trim(),note:row.querySelector('.competitor-note').value.trim(),enabled:row.querySelector('.competitor-enabled').checked})):(previous.competitors||[]),...ids};
 }
 function syncCard(card,index){
   const p=readCard(card); products[index]=p;
@@ -78,6 +84,10 @@ function render(){
     if(query&&!`${p.brand} ${p.mtm}`.toLowerCase().includes(query))return;
     const card=template.content.firstElementChild.cloneNode(true);card.dataset.index=index;
     for(const key of ['brand','category','mtm','url'])card.querySelector('.'+key).value=p[key]??'';
+    for(const key of SPECIFICATION_KEYS){
+      const value=p.specifications?.[key];
+      card.querySelector('.spec-'+key).value=typeof value==='string'?value:'';
+    }
     card.querySelector('.skuId').value=registeredSku(p);
     card.querySelector('.srp').value=p.srp?Number(p.srp).toLocaleString('ko-KR'):'';card.querySelector('.enabled').checked=p.enabled!==false;
     const mtmInput=card.querySelector('.mtm');

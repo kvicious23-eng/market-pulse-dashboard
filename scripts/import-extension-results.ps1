@@ -549,12 +549,21 @@ if ($alreadyImported) {
   foreach ($spec in $specs) {
     $existingPath=Join-Path $RepoPath $spec.Path
     $existingData=Read-Data $existingPath
-    if (Set-BrandSupplierMetrics -Data $existingData -Batch $supplierBatch -PublishedAt $metricPublishedAt -PreserveExistingOnSourceFailure) { Write-Data $existingPath $existingData }
+    $changed=Set-BrandSupplierMetrics -Data $existingData -Batch $supplierBatch -PublishedAt $metricPublishedAt -PreserveExistingOnSourceFailure
+    $activeByItem=@{}
+    foreach ($config in @($catalog.products | Where-Object {$_.brand -ceq $spec.Brand -and $_.enabled -ne $false})) {
+      $activeByItem[[string]$config.itemId]=$config
+    }
+    foreach ($product in $existingData.products) {
+      $config=$activeByItem[[string]$product.itemId]
+      if ($config -and (Set-ManagedProductSpecifications $product $config)) { $changed=$true }
+    }
+    if ($changed) { Write-Data $existingPath $existingData }
   }
   Invoke-Git -Arguments @('add','--','brand') | Out-Null
   $metricDiff=Invoke-Git -Arguments @('diff','--cached','--quiet') -AcceptedExitCodes @(0,1)
   Prepare-PricePublicationCommit $RepoPath
-  if ($metricDiff -eq 1) { Invoke-Git -Arguments @('commit','-m','data: refresh Supplier Hub product metrics') | Out-Null }
+  if ($metricDiff -eq 1) { Invoke-Git -Arguments @('commit','-m','data: refresh product metadata and Supplier Hub metrics') | Out-Null }
   Write-Host "This price scan was already imported at $scanKst; publishing pending data without repeating price history."
   Invoke-Git -Arguments @('pull','--rebase','origin','main') | Out-Null
   Invoke-Git -Arguments @('push','origin','main') | Out-Null
@@ -597,6 +606,7 @@ foreach ($spec in $specs) {
       }
       $mine=$product.offers | Where-Object {$_.role -eq 'mine'} | Select-Object -First 1
       if ($mine) { $mine.url=[string]$config.url }
+      [void](Set-ManagedProductSpecifications $product $config)
       if ($config.redwolfPublic -is [bool] -and $config.redwolfPublic) {
         $product | Add-Member -NotePropertyName redwolfPublic -NotePropertyValue $true -Force
       } else {

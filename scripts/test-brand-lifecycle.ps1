@@ -24,6 +24,14 @@ function Must-Fail($block) {
   if (-not $failed) {throw 'An inconsistent catalogue was accepted.'}
 }
 try {
+  $specProduct=[pscustomobject]@{mtm='SpecTest';offers=@('unchanged-price');specifications=[pscustomobject]@{cpu='Last'}}
+  if (Set-ManagedProductSpecifications $specProduct ([pscustomobject]@{})) {throw 'Legacy catalogue modified specs'}
+  if ($specProduct.specifications.cpu -ne 'Last') {throw 'Legacy specs were removed'}
+  $specEditor=[pscustomobject]@{specifications=[pscustomobject]@{cpu=' Ryzen 7 ';ram='16 GB';gpu='Radeon';screen='14 inch';os=' ';extra='not approved'}}
+  if (!(Set-ManagedProductSpecifications $specProduct $specEditor)) {throw 'New specs did not propagate'}
+  if ($specProduct.specifications.cpu -ne 'Ryzen 7' -or $specProduct.specifications.ram -ne '16 GB' -or $specProduct.specifications.gpu -ne 'Radeon' -or $specProduct.specifications.screen -ne '14 inch' -or $specProduct.specifications.PSObject.Properties['os'] -or $specProduct.specifications.PSObject.Properties['extra']) {throw 'Invalid specification data in public product'}
+  if (Set-ManagedProductSpecifications $specProduct $specEditor) {throw 'Unchanged specs caused a duplicate update'}
+  if (!(Set-ManagedProductSpecifications $specProduct ([pscustomobject]@{specifications=[pscustomobject]@{}})) -or $specProduct.PSObject.Properties['specifications'] -or $specProduct.offers[0] -ne 'unchanged-price') {throw 'Clear specifications modified unrelated data'}
   Seed 'Acer' '1';Seed 'Old Brand' '2'
   $history=Join-Path $RepoPath 'history.csv'
   [IO.File]::WriteAllText($history,'old-brand-history-preserved')

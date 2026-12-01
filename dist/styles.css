@@ -348,3 +348,15 @@ td:first-child { min-width: 0; text-align: left; }
 
 /* Keep the previous observation time below its reference price at every width. */
 .offer-table .price-checked-at { display: block; margin-top: 4px; color: var(--muted); font-size: 9px; line-height: 1.5; white-space: normal; overflow-wrap: anywhere; }
+
+.product-specifications {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 9px;
+  margin: 5px 0;
+  line-height: 1.45;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.overview-model .product-specifications { font-size: 10px; }
+.product-specifications b { color: var(--muted); font-weight: 700; }

@@ -14,6 +14,26 @@ function Assert-ScanCatalog($Catalog,$Results) {
   }
 }
 
+function Set-ManagedProductSpecifications($Product,$Config) {
+  # An older catalogue has no specifications field. An explicit empty form clears it.
+  $source=$Config.PSObject.Properties['specifications']
+  if (!$source) { return $false }
+  $next=[ordered]@{}
+  foreach ($key in @('cpu','ram','gpu','screen','os')) {
+    $value=$source.Value.$key
+    if ($value -is [string] -and ![string]::IsNullOrWhiteSpace($value)) { $next[$key]=$value.Trim() }
+  }
+  $current=$Product.PSObject.Properties['specifications']
+  if ($next.Count -eq 0) {
+    if (!$current) { return $false }
+    $Product.PSObject.Properties.Remove('specifications')
+    return $true
+  }
+  if ($current -and ($current.Value | ConvertTo-Json -Compress) -ceq ($next | ConvertTo-Json -Compress)) { return $false }
+  $Product | Add-Member -NotePropertyName specifications -NotePropertyValue ([pscustomobject]$next) -Force
+  return $true
+}
+
 function Get-BrandSpecs($Catalog,[string]$RepositoryPath) {
   $bySlug=@{}
   $brandRoot=Join-Path $RepositoryPath 'brand'
