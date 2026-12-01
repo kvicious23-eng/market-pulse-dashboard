@@ -58,9 +58,35 @@ const connector=new SupplierConnector({
 const supplierBrowser=/Edg\//.test(navigator.userAgent)?'edge':'chrome';
 async function handoff(action){
   const reply=await native('daily_status',{browser:supplierBrowser,handoff:action,day:kstDay(Date.now())});
+  if(reply?.ready && reply.status==='inspect_only'){
+    await inspectEdgeSession(reply.day);
+    return false;
+  }
   return reply?.ready===true;
 }
+// Observe the official page already loaded in this profile without submitting credentials.
+async function inspectEdgeSession(day){
+  const tabs=await chrome.tabs.query({url:['https://supplier.coupang.com/*','https://xauth.coupang.com/*']});
+  if(!tabs.length){
+    const previous=(await chrome.storage.local.get('supplierRecoveryCheck')).supplierRecoveryCheck;
+    if(previous?.day!==day){
+      await chrome.storage.local.set({supplierRecoveryCheck:{day,browser:'edge',state:'opening_dashboard',checkedAt:new Date().toISOString()}});
+      await open('https://supplier.coupang.com/dashboard/KR',false);
+      return;
+    }
+  }
+  let state='no_official_tab';
+  for(const t of tabs){
+    if(t.status!=='complete'){if(state==='no_official_tab')state='loading';continue;}
+    const result=await chrome.scripting.executeScript({target:{tabId:t.id},func:inspectSupplierPage}).catch(()=>[]);
+    const observed=result[0]?.result?.state||'unverified';
+    if(observed==='authenticated'){state=observed;break;}
+    if(!['access_blocked','verification'].includes(state))state=observed;
+  }
+  await chrome.storage.local.set({supplierRecoveryCheck:{day,browser:'edge',state,checkedAt:new Date().toISOString()}});
+}
 const daily=new DailyCsv({
+  inspect:()=>handoff('inspect'),
   claim:()=>handoff('claim'),
   reserve:()=>handoff('reserve'),
   release:()=>handoff('release'),

@@ -138,6 +138,7 @@ export class DailyCsv {
     }finally{
       try{
         const state=await this.read();
+        if(state.day===kstDay(this.io.now()) && state.requestedAt && ['stopped','uncertain'].includes(state.stage))await this.io.inspect?.();
         if(state.day===kstDay(this.io.now()) && state.stage==='stopped' && !state.requestedAt){
           const hold=state.holdHandoff || /access_(?:blocked|message)|verification|credential|captcha|automatic_login_disabled|retry_blocked|interrupted_attempt/.test(state.reason||'');
           if(hold)await this.io.blocked?.();
