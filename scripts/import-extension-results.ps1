@@ -557,6 +557,7 @@ if ($alreadyImported) {
     foreach ($product in $existingData.products) {
       $config=$activeByItem[[string]$product.itemId]
       if (!$config) { continue }
+      if (Set-ManagedProductNickname $product $config) { $changed=$true }
       if (Set-ManagedProductSpecifications $product $config) { $changed=$true }
       if (Set-ManagedRedwolfSelection $product $config) { $changed=$true }
     }
@@ -608,6 +609,7 @@ foreach ($spec in $specs) {
       }
       $mine=$product.offers | Where-Object {$_.role -eq 'mine'} | Select-Object -First 1
       if ($mine) { $mine.url=[string]$config.url }
+      [void](Set-ManagedProductNickname $product $config)
       [void](Set-ManagedProductSpecifications $product $config)
       [void](Set-ManagedRedwolfSelection $product $config)
 

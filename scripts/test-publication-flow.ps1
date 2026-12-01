@@ -21,7 +21,7 @@ try{
  $null=Git-Flow @('init','-q','--initial-branch=main');$null=Git-Flow @('config','user.name','Audit');$null=Git-Flow @('config','user.email','audit@example.invalid')
  $null=Git-Flow @('add','.');$null=Git-Flow @('commit','-qm','baseline');$null=Git-Flow @('init','--bare','--initial-branch=main',$remote);$null=Git-Flow @('remote','add','origin',$remote);$null=Git-Flow @('push','-u','origin','main')
  $slot='2026-11-03T16:00+09:00'
- $target=[pscustomobject]@{brand='Test';mtm='TEST1';category='Test';srp=1000000;enabled=$true;productId='1';itemId='2';vendorItemId='3';url='https://www.coupang.com/vp/products/1?itemId=2&vendorItemId=3'}
+ $target=[pscustomobject]@{brand='Test';mtm='TeSt1';category='Test';srp=1000000;enabled=$true;productId='1';itemId='2';vendorItemId='3';url='https://www.coupang.com/vp/products/1?itemId=2&vendorItemId=3'}
  Write-ScanRecoveryJson (Join-Path $folder 'product-catalog.json') ([pscustomobject]@{products=@($target)})
  $q=[pscustomobject]@{version=1;browser='chrome';primaryProtocolId='windows-primary-v2';policyId=(Get-ScanSlotPolicy $slot).id;scanSlot=$slot;requestId=('a'*32);requestedAt=$slot;targets=@($target)}
  Write-ScanRecoveryJson (Get-CommonRequestPath $repo $slot) $q
@@ -47,7 +47,7 @@ function Invoke-MarketPulseGit {
  try{& $importer -RepoPath $repo -ExpectedSlotStart $slot}catch{$failed=$_.Exception.Message -match 'Git operation failed'}
  Check $failed 'The injected post-commit push failure was not reached'
  Check (-not(Test-Path (Join-Path $repo 'reports\price-publication-transaction.json'))) 'Verified committed publication was not retained after push failure'
- $history=Join-Path $repo 'reports\my-coupang-price-history.csv';$rows=@(Import-Csv $history -Encoding UTF8);Check (@($rows|Where-Object {$_.MTM -ceq 'TEST1'}).Count -eq 1) 'Initial synthetic failed-price history was not recorded once';$historyCount=$rows.Count
+ $history=Join-Path $repo 'reports\my-coupang-price-history.csv';$rows=@(Import-Csv $history -Encoding UTF8);Check (@($rows|Where-Object {$_.MTM -ceq 'TeSt1'}).Count -eq 1) 'Initial synthetic failed-price history was not recorded once';$historyCount=$rows.Count
  $dataPath=Join-Path $repo 'brand\test\market-data.js';$published=Get-Content $dataPath -Raw -Encoding UTF8
  Check ($published -match 'review-needed') 'Failed model was not published with review status'
  # Switch the private Git wrapper to success; the fixture source change is
@@ -57,7 +57,7 @@ function Invoke-MarketPulseGit {
  $beforeRetry=(@(Git-Flow @('rev-parse','HEAD')) -join '')
  & $importer -RepoPath $repo -ExpectedSlotStart $slot
  Check ((@(Git-Flow @('rev-parse','HEAD')) -join '') -ceq $beforeRetry) 'Retry created a duplicate price/history commit'
- Check (@(Import-Csv $history -Encoding UTF8).Count -eq $historyCount) 'Retry duplicated failed-price history';Check (@(Import-Csv $history -Encoding UTF8|Where-Object {$_.MTM -ceq 'TEST1'}).Count -eq 1) 'Retry duplicated the synthetic failed-price row'
+ Check (@(Import-Csv $history -Encoding UTF8).Count -eq $historyCount) 'Retry duplicated failed-price history';Check (@(Import-Csv $history -Encoding UTF8|Where-Object {$_.MTM -ceq 'TeSt1'}).Count -eq 1) 'Retry duplicated the synthetic failed-price row'
  Check ((Get-Content $dataPath -Raw -Encoding UTF8) -ceq $published) 'Retry recalculated the existing failed model'
  Check (-not(Test-Path (Join-Path $repo 'reports\price-publication-transaction.json'))) 'Retry left a recovery journal'
  Check (-not(@(Git-Flow @('status','--porcelain')).Count)) 'Full importer left a dirty fixture'
@@ -89,18 +89,22 @@ function Invoke-MarketPulseGit {
  $historyFile=Join-Path $repo 'dist\price-history.js'
  $historyHash=(Get-FileHash -LiteralPath $historyFile -Algorithm SHA256).Hash
  $currentTarget|Add-Member redwolfPublic $true
+ $currentTarget|Add-Member nickname "  Game & Work  "
  $currentTarget|Add-Member specifications ([pscustomobject]@{cpu='Fixture CPU';ram='16 GB';ssd='512 GB';gpu='Fixture GPU';screen='14 inch';os='Fixture OS'})
  Write-ScanRecoveryJson (Join-Path $folder 'product-catalog.json') ([pscustomobject]@{products=@($currentTarget)})
  & $importer -RepoPath $repo -ExpectedSlotStart $slot
  $sameScan=(Get-Content $dataPath -Raw -Encoding UTF8) -replace '^\s*window\.MARKET_DATA\s*=\s*','' -replace ';\s*$',''|ConvertFrom-Json
  Check ($sameScan.products[0].redwolfPublic -eq $true -and $sameScan.products[0].specifications.os -ceq 'Fixture OS' -and $sameScan.products[0].specifications.ssd -ceq '512 GB' -and !$sameScan.products[0].specifications.PSObject.Properties['screen']) 'Same-scan retry failed to apply opt-in and specifications.'
+ Check ($sameScan.products[0].nickname -ceq 'Game & Work' -and $sameScan.products[0].mtm -ceq 'TeSt1') 'Same-scan retry lost nickname or exact model spelling.'
  Check ($sameScan.meta.snapshotAt -ceq $current.meta.snapshotAt) 'Catalogue edits replaced the scan timestamp.'
  Check (($sameScan.products[0].offers[0]|ConvertTo-Json -Depth 20 -Compress) -ceq $priceEvidence) 'Catalogue changes altered price evidence.'
  $currentTarget.redwolfPublic=$false
+ $currentTarget.nickname=""
  $currentTarget.specifications=[pscustomobject]@{}
  Write-ScanRecoveryJson (Join-Path $folder 'product-catalog.json') ([pscustomobject]@{products=@($currentTarget)})
  & $importer -RepoPath $repo -ExpectedSlotStart $slot
  $sameScan=(Get-Content $dataPath -Raw -Encoding UTF8) -replace '^\s*window\.MARKET_DATA\s*=\s*','' -replace ';\s*$',''|ConvertFrom-Json
+ Check (!$sameScan.products[0].PSObject.Properties['nickname']) 'Same-scan retry retained cleared nickname.'
  Check (!$sameScan.products[0].PSObject.Properties['redwolfPublic'] -and !$sameScan.products[0].PSObject.Properties['specifications']) 'Same-scan retry retained deselected product or cleared specs.'
  Check (($sameScan.products[0].offers[0]|ConvertTo-Json -Depth 20 -Compress) -ceq $priceEvidence) 'Removing public metadata altered price evidence.'
  Check ((Get-FileHash -LiteralPath $historyFile -Algorithm SHA256).Hash -ceq $historyHash) 'Same-scan catalogue update changed public price history.'

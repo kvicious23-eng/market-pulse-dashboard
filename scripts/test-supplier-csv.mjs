@@ -51,7 +51,7 @@ const readEditor=vm.runInNewContext(editor.slice(editor.indexOf('function parseC
 const inputs={brand:'Godox',category:'Camera',mtm:'c100',skuId:' 00080556250 ',srp:'42000',url:'https://www.coupang.com/vp/products/9738958594?itemId=29147698397&vendorItemId=96070924334',danawaUrl:'',enuriUrl:''};
 const fakeCard={dataset:{index:'0'},querySelector:s=>{if(s==='.enabled')return {checked:true};return {value:inputs[s.slice(1)]};}};
 const product=readEditor(fakeCard);
-assert.equal(product.SKUID,'00080556250');assert.equal(product.productCode,'00080556250');assert.equal(product.registrationNote,previous.registrationNote);assert.equal(product.mtm,'C100');
+assert.equal(product.SKUID,'00080556250');assert.equal(product.productCode,'00080556250');assert.equal(product.registrationNote,previous.registrationNote);assert.equal(product.mtm,'c100');
 assert.equal(readCatalog(JSON.stringify({version:1,products:[product]})).products[0].skuId,'00080556250');
 assert.equal(product.skuId,'00080556250');
 assert.equal(readFileSync(new URL('../chrome-extension/options.html',import.meta.url),'utf8').match(/class="skuId"/g).length,1);
@@ -72,7 +72,7 @@ assert.equal(validateWorker([product]).length,0);assert.equal(validateWorker([{.
 const getTargets=vm.runInNewContext(worker.slice(worker.indexOf('const TARGETS ='),worker.indexOf('function validateProductCatalog('))+'\ngetTargets;', {chrome:{storage:{local:{get:async()=>({products:[product]})}}}});
 assert.equal((await getTargets())[0].SKUID,'00080556250');
 const priceTargets=vm.runInNewContext(worker.match(/const targets=configuredTargets[^\n]+/)[0]+'\ntargets;', {configuredTargets:[{...product,skuId:'00080556250','상품코드':'00080556250'}]});
-assert.equal(priceTargets[0].itemId,product.itemId);assert.equal(priceTargets[0].mtm,'C100');
+assert.equal(priceTargets[0].itemId,product.itemId);assert.equal(priceTargets[0].mtm,'c100');
 for(const key of ['SKUID','productCode','skuId','상품코드'])assert.equal(key in priceTargets[0],false,'Local SKU code excluded from price JSON');
 
 const original={document:global.document,location:global.location,getComputedStyle:global.getComputedStyle,chrome:global.chrome};

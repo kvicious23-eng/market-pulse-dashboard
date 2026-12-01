@@ -20,6 +20,7 @@ const product = {
   itemId: '200',
   vendorItemId: '300',
   mtm: 'Model <Zoom>',
+  nickname: '  HP & Gear  ',
   category: 'Notebook',
   offers: [offer, {...offer, role: 'competitor', finalPrice: 1}],
   supplierMetrics: {stock: 78942, sku: 'private-sku'},
@@ -32,11 +33,10 @@ const current = collectRedwolfProducts(dashboards([product, {...product, redwolf
 assert.deepEqual(current, [{
   brand: 'Example',
   model: 'Model <Zoom>',
+  nickname: 'HP & Gear',
   category: 'Notebook',
   url: 'https://www.coupang.com/vp/products/100?itemId=200&vendorItemId=300',
   price: 600_000,
-  listPrice: 700_000,
-  cardDiscountApplied: true,
 }]);
 const html = renderRedwolfCatalog(template, current, {trackViews: true});
 const staticHtml = renderRedwolfCatalog(template, current);
@@ -51,8 +51,8 @@ assert.match(priceCopy, /\uAE08\uC561\uC740<\/span><span class="guide-line"><spa
 assert.doesNotMatch(introCopy.replace(/<[^>]*>/g, '') + priceCopy.replace(/<[^>]*>/g, ''), /\./);
 assert.doesNotMatch(html.match(/<footer\b[\s\S]*?<\/footer>/)[0], /pricing-note/);
 assert.match(html, /600,000원/);
-assert.match(html, /Model &lt;Zoom&gt;/);
-assert.match(html, /class="list-price">[^<]*700,000[^<]*<\/span>[\s\S]*?<strong>~600,000/);
+assert.match(html, /data-brand-key="[^"]+">Example<\/span>\s*<p class="nickname">HP &amp; Gear<\/p>\s*<h3>Model &lt;Zoom&gt;<\/h3>/);
+assert.doesNotMatch(html, /class="list-price"|700,000/);
 assert.match(html, /class="social-icon social-icon--instagram"[\s\S]+class="social-icon social-icon--youtube"/);
 assert.match(html, /<a class="card" href="\/go\/[a-f\d]{24}">/);
 assert.doesNotMatch(html, /78942|private|tracking|9876543|supplier|stock|inventory/i);
@@ -91,13 +91,10 @@ const withoutCardDiscount = collectRedwolfProducts(dashboards([{...product, offe
   {...offer, cardBenefitStatus: 'none', cardDiscount: 0, finalPrice: 650_000},
 ]}]), includePrices);
 const discountLabel = '\uCD5C\uB300 \uAD6C\uB9E4\uD61C\uD0DD\uAC00';
-const finalLabel = '\uCD5C\uC885\uAC00';
 assert.match(html, new RegExp('<span>' + discountLabel + '</span>'));
-assert.equal(withoutCardDiscount[0].cardDiscountApplied, false);
 const noDiscountHtml = renderRedwolfCatalog(template, withoutCardDiscount);
-assert.match(noDiscountHtml, new RegExp('<span>' + finalLabel + '</span>'));
-assert.doesNotMatch(noDiscountHtml, new RegExp(discountLabel));
-assert.equal(Object.hasOwn(noPrices[0], 'cardDiscountApplied'), false);
+assert.match(noDiscountHtml, new RegExp("<span>" + discountLabel + "</span><strong>~650,000"));
+assert.doesNotMatch(noDiscountHtml, />최종가</);
 
 const id = html.match(/href="\/go\/([a-f\d]{24})"/)[1];
 assert.match(html, new RegExp('data-model-views="' + id + '"'));
@@ -143,7 +140,6 @@ assert.equal(soldOutProducts[0].soldOut, true);
 assert.equal(soldOutProducts[0].price, null);
 const soldOutHtml = renderRedwolfCatalog(template, soldOutProducts);
 assert.match(soldOutHtml, /class="sold-out">\uC77C\uC2DC\uD488\uC808 \uC911<\/span>/);
-assert.match(soldOutHtml, /class="list-price"/);
 assert.doesNotMatch(soldOutHtml, /<strong>~600,000/);
 const reviewProducts = collectRedwolfProducts(dashboards([{...product, offers: [
   {...soldOutOffer, collectionStatus: 'review-needed', alertEligible: false},

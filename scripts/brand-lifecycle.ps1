@@ -14,6 +14,21 @@ function Assert-ScanCatalog($Catalog,$Results) {
   }
 }
 
+function Set-ManagedProductNickname($Product,$Config) {
+  $source=$Config.PSObject.Properties['nickname']
+  if (!$source) { return $false }
+  $nickname=([string]$source.Value).Trim()
+  $current=$Product.PSObject.Properties['nickname']
+  if (!$nickname) {
+    if (!$current) { return $false }
+    $Product.PSObject.Properties.Remove('nickname')
+    return $true
+  }
+  if ($current -and $current.Value -ceq $nickname) { return $false }
+  $Product | Add-Member -NotePropertyName nickname -NotePropertyValue $nickname -Force
+  return $true
+}
+
 function Set-ManagedProductSpecifications($Product,$Config) {
   # An older catalogue has no specifications field. An explicit empty form clears it.
   $source=$Config.PSObject.Properties['specifications']

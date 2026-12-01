@@ -72,43 +72,37 @@ export function collectRedwolfProducts(dashboards, {showPrices}) {
       const specifications = productSpecifications(product.specifications);
       const soldOut = isSoldOut(offers[0]);
       const price = showPrices && !soldOut ? finalPrice(offers[0]) : null;
-      const listPrice = Number.isSafeInteger(offers[0].observedListPrice) && offers[0].observedListPrice > 0
-        ? offers[0].observedListPrice : null;
+      const nickname = typeof product.nickname === 'string' ? product.nickname.trim() : '';
       products.push({
         brand,
         model,
+        ...(nickname && {nickname}),
         category: product.category?.trim() || '',
         url,
         ...(soldOut && {soldOut}),
         ...(Object.keys(specifications).length && {specifications}),
-        ...(showPrices && {price, listPrice, cardDiscountApplied: price !== null && offers[0].cardDiscount > 0}),
+        ...(showPrices && {price}),
       });
     }
   }
   return products.sort((a, b) => a.brand.localeCompare(b.brand, 'ko') || a.model.localeCompare(b.model, 'ko'));
 }
 
-function renderPrices({price, listPrice, cardDiscountApplied, soldOut}) {
-  if (!soldOut && !Number.isSafeInteger(listPrice) && !Number.isSafeInteger(price)) return '';
-  const list = Number.isSafeInteger(listPrice)
-    ? '<span class="list-price">\uD45C\uC2DC\uAC00 ' + won.format(listPrice) + '\uC6D0</span>' : '';
-  const label = cardDiscountApplied
-    ? '\uCD5C\uB300 \uAD6C\uB9E4\uD61C\uD0DD\uAC00' : '\uCD5C\uC885\uAC00';
-  const final = soldOut
-    ? '<span class="sold-out">\uC77C\uC2DC\uD488\uC808 \uC911</span>'
-    : Number.isSafeInteger(price)
-    ? '<span>' + label + '</span><strong>~' + won.format(price) + '\uC6D0</strong>' : '';
-  return '<p class="price">' + list + final + '</p>';
+function renderPrices({price, soldOut}) {
+  if (soldOut) return '<p class="price"><span class="sold-out">일시품절 중</span></p>';
+  if (!Number.isSafeInteger(price)) return '';
+  return '<p class="price"><span>최대 구매혜택가</span><strong>~' + won.format(price) + '원</strong></p>';
 }
 
 export function renderRedwolfCatalog(template, products, {trackViews = false} = {}) {
-  const card = ({brand, model, category, specifications, price, listPrice, cardDiscountApplied, soldOut, url}) => `      <li>
+  const card = ({brand, nickname, model, category, specifications, price, soldOut, url}) => `      <li>
         <a class="card" href="${trackViews ? "/go/" + modelId({brand, model}) : escape(url)}">
           <span class="brand" data-brand-key="${brandKey(brand)}">${escape(brand)}</span>
+          ${nickname ? `<p class="nickname">${escape(nickname)}</p>` : ''}
           <h3>${escape(model)}</h3>
           ${category ? `<p class="category">${escape(category)}</p>` : ''}
           ${renderSpecifications(specifications)}
-          ${renderPrices({price, listPrice, cardDiscountApplied, soldOut})}
+          ${renderPrices({price, soldOut})}
           ${trackViews ? `<p class="model-views">&#45572;&#51201; &#51312;&#54924;&#49688; <strong data-model-views="${modelId({brand, model})}">&mdash;</strong></p>` : ''}
           <span class="action">쿠팡에서 보기 <span aria-hidden="true">↗</span></span>
         </a>
@@ -116,8 +110,8 @@ export function renderRedwolfCatalog(template, products, {trackViews = false} = 
   const listing = products.length
     ? `<ul class="cards">\n${products.map(card).join('\n')}\n    </ul>`
     : '<p class="empty">현재 공개된 상품이 없어요.</p>';
-  const note = products.some(product => Number.isSafeInteger(product.price) || Number.isSafeInteger(product.listPrice))
-    ? '<p class="pricing-note"><span class="guide-line">최종가격은 다를 수 있으니 카드 혜택과 결제 금액은</span><span class="guide-line"><span class="coupang-delivery"><img src="/coupang-logo.svg" width="307" height="70" alt="쿠팡">로켓배송에서</span> 직접 확인하세요</span></p>'
+  const note = products.some(product => Number.isSafeInteger(product.price))
+    ? '<p class="pricing-note"><span class="guide-line">안내된 금액은 다를 수 있으니 카드 혜택과 결제 금액은</span><span class="guide-line"><span class="coupang-delivery"><img src="/coupang-logo.svg" width="307" height="70" alt="쿠팡">로켓배송에서</span> 직접 확인하세요</span></p>'
     : '';
   const shell = trackViews ? template : template
     .replace(/\s*<section class="visit-counts"[\s\S]*?<\/section>/, '')

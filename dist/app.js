@@ -56,9 +56,7 @@
   }
 
   const hashMtm = decodeURIComponent(location.hash.replace(/^#/, ""));
-  let activeMtm = data.products.some((product) => product.mtm === hashMtm)
-    ? hashMtm
-    : data.products[0].mtm;
+  let activeMtm = data.products.find((product) => product.mtm.toLowerCase() === hashMtm.toLowerCase())?.mtm ?? data.products[0].mtm;
   let activeView = "current";
 
   function escapeHtml(value) {
@@ -502,8 +500,9 @@
       return `
         <button class="overview-row ${trend.className} ${reviewRequired(mine) ? "overview-row--card-review" : ""}" type="button" role="tab" data-mtm="${escapeHtml(product.mtm)}" aria-selected="${product.mtm === activeMtm}"${trend.label ? ` title="${escapeHtml(trend.label)}"` : ""}>
           <span class="overview-model" data-label="내 쿠팡상품">
-            <strong>${escapeHtml(product.mtm)}</strong>
-            <small>${escapeHtml([data.meta.brand, ...legacyProductDetails(product)].filter(Boolean).join(" · "))}</small>
+            <small>${escapeHtml(data.meta.brand || "")}</small>
+            <strong>${escapeHtml([product.nickname, product.mtm].filter(Boolean).join(" · "))}</strong>
+            ${legacyProductDetails(product).length ? `<small>${escapeHtml(legacyProductDetails(product).join(" · "))}</small>` : ""}
             ${renderSpecifications(product)}
             <i class="overview-status ${reviewRequired(mine) ? "overview-status--card-review" : offerStatus(mine) !== "현재가 직접 확인" || mine.alertEligible !== true ? "overview-status--soldout" : ""}">${escapeHtml(reviewRequired(mine) ? reviewLabel(mine) : offerStatus(mine))}</i>
             ${renderSupplierMetrics(product)}
@@ -642,7 +641,7 @@
   function renderDetail() {
     const product = activeProduct();
     const details = [...legacyProductDetails(product), "Item ID " + product.itemId];
-    refs.productMeta.innerHTML = `<strong>${escapeHtml([data.meta.brand, product.mtm].filter(Boolean).join(" "))}</strong> · ${escapeHtml(details.join(" · "))}${renderSpecifications(product)}`;
+    refs.productMeta.innerHTML = `<strong>${escapeHtml([data.meta.brand, product.nickname, product.mtm].filter(Boolean).join(" "))}</strong> · ${escapeHtml(details.join(" · "))}${renderSpecifications(product)}`;
     refs.referenceCount.textContent = product.references.length;
     document.querySelectorAll("[data-view]").forEach((button) => {
       button.classList.toggle("is-active", button.dataset.view === activeView);

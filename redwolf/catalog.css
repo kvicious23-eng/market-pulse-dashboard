@@ -111,11 +111,11 @@ h2 { margin: 0 0 1.3rem; font-size: clamp(1.25rem, 3vw, 1.75rem); letter-spacing
 .card:hover { border-color: #95aac5; box-shadow: 0 7px 24px #17243a14; }
 a:focus-visible { outline: 3px solid #597ba7; outline-offset: 4px; }
 .brand { color: var(--accent); font-size: .85rem; font-weight: 800; }
+.nickname { margin: .35rem 0 0; font-size: 1rem; font-weight: 700; overflow-wrap: anywhere; }
 .card h3 { font-size: 1.35rem; font-weight: 700; margin: .55rem 0 .35rem; overflow-wrap: anywhere; }
 .category, .price span { color: #4d5d74; font-size: .85rem; margin: 0; }
 .price { margin: 1.25rem 0 .8rem; display: flex; flex-direction: column; gap: .15rem; }
-.price .list-price { font-size: .78rem; margin-bottom: .16rem; }
-.hero-title-brand, .brand, .card h3, .price .list-price, .price strong { font-family: var(--font-model-price); }
+.hero-title-brand, .brand, .card h3, .price strong { font-family: var(--font-model-price); }
 .price .list-price, .price strong { font-variant-numeric: tabular-nums; }
 .price strong { font-size: 1.55rem; letter-spacing: -.035em; }
 .action {
