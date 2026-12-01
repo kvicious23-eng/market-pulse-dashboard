@@ -8,7 +8,7 @@ import {readTestFile} from './test-source.mjs';
 
 const sourceRoot=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const temp=fs.mkdtempSync(path.join(os.tmpdir(),'market-pulse-eol-'));
-const roots=['scripts','chrome-extension','supplier-hub-extension','supplier-hub-native','dist','brand','acer'];
+const roots=['scripts','chrome-extension','supplier-hub-extension','supplier-hub-native','dist','brand','acer','redwolf'];
 const textExtensions=new Set(['.mjs','.js','.json','.ps1','.html','.css','.cs']);
 const tests=fs.readdirSync(path.join(sourceRoot,'scripts'))
   .filter(name=>/^test-.*\.mjs$/.test(name)&&name!=='test-line-endings.mjs').sort();

@@ -2,9 +2,9 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import {spawnSync} from 'node:child_process';
 
-const project = 'official';
-const branch = 'redwolfcorp';
-const origin = 'https://redwolfcorp.official.pages.dev/';
+const project = 'redwolfcorp';
+const branch = 'main';
+const origin = 'https://redwolfcorp.pages.dev/';
 const marker = 'MARKET_PULSE_REDWOLF_CATALOG';
 const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
 const token = process.env.CLOUDFLARE_API_TOKEN;
@@ -48,8 +48,8 @@ let result = await request(endpoint + '/' + project, 'GET');
 if (result.status === 404) {
   result = await request(endpoint, 'POST', {
     name: project,
-    production_branch: 'main',
-    deployment_configs: {production: {env_vars: {[marker]: {type: 'plain_text', value: branch}}}},
+    production_branch: branch,
+    deployment_configs: {production: {env_vars: {[marker]: {type: 'plain_text', value: project}}}},
   });
 }
 if (!result.data.success) {
@@ -58,13 +58,13 @@ if (!result.data.success) {
 }
 const owned = result.data.result;
 if (owned.name !== project || owned.subdomain !== project + '.pages.dev' || owned.source ||
-    owned.production_branch !== 'main' || owned.deployment_configs?.production?.env_vars?.[marker]?.value !== branch) {
+    owned.production_branch !== branch || owned.deployment_configs?.production?.env_vars?.[marker]?.value !== project) {
   const details = {
     requested: project + '.pages.dev',
     assigned: owned.subdomain,
     productionBranch: owned.production_branch,
     source: owned.source?.type ?? null,
-    marked: owned.deployment_configs?.production?.env_vars?.[marker]?.value === branch,
+    marked: owned.deployment_configs?.production?.env_vars?.[marker]?.value === project,
     createdOn: owned.created_on,
   };
   throw Error('Unexpected Cloudflare project metadata: ' + JSON.stringify(details));
@@ -80,6 +80,6 @@ if (await matchesPublishedSite()) {
     if (await matchesPublishedSite()) { verified = true; break; }
     await new Promise(resolve => setTimeout(resolve, 5000));
   }
-  if (!verified) throw Error('Redwolf branch alias did not return the deployed HTML and stylesheet');
+  if (!verified) throw Error('Redwolf Pages production address did not return the deployed HTML and stylesheet');
   console.log('Redwolf public site verified at ' + origin);
 }
