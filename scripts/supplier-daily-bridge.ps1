@@ -23,7 +23,7 @@ try {
     if($browser -cnotin @('chrome','edge') -or $action -cnotin @('claim','reserve','release','unclicked','blocked','inspect','restored') -or $request.day -cne $date){throw 'Invalid handoff request'}
     $lock=Enter-MarketPulseRepositoryLock $RepoPath 3
     try {
-      $file=Join-Path $RepoPath 'reportssupplier-browser-owner.json'
+      $file=Join-Path $RepoPath 'reports\supplier-browser-owner.json'
       $owner=Read-SupplierLocalState $file
       $queue=Read-SupplierLocalState $queuePath
       if(!$owner -or $owner.day -cne $date){

@@ -74,7 +74,7 @@ try {
     New-Item -ItemType Directory -Path $empty | Out-Null
     $queuePath=Join-Path $sandbox 'reports\supplier-daily-queue.json'
     $failurePath=Join-Path $sandbox 'reports\supplier-inventory-deadline.json'
-    $ownerPath=Join-Path $sandbox 'reportssupplier-browser-owner.json'
+    $ownerPath=Join-Path $sandbox 'reports\supplier-browser-owner.json'
     $ast=[Management.Automation.Language.Parser]::ParseFile((Join-Path $PSScriptRoot 'supplier-daily-bridge.ps1'),[ref]$null,[ref]$null)
     $handoffAst=$ast.Find({param($n) $n -is [Management.Automation.Language.IfStatementAst] -and $n.Clauses[0].Item1.Extent.Text -eq '$request.operation -eq ''daily_status'' -and $request.handoff'},$true)
     Check ($null -ne $handoffAst) 'Supplier handoff branch was unavailable.'

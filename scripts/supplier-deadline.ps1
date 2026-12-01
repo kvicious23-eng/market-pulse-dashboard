@@ -27,7 +27,7 @@ function Invoke-SupplierDeadline($RepoPath,$DownloadRoot,[DateTimeOffset]$Now) {
     if (!$failure -or $failure.day -ne $date) {
       Save-SupplierLocalState $failurePath @{day=$date;status='publication_failed';reason='validated_csv_missing';checkedAt=$local.ToString('o');recoveryBrowser='edge'}
     }
-    $ownerPath=Join-Path $RepoPath 'reportssupplier-browser-owner.json'
+    $ownerPath=Join-Path $RepoPath 'reports\supplier-browser-owner.json'
     $owner=Read-SupplierLocalState $ownerPath
     if (!$owner -or $owner.day -ne $date) {
       $owner=[pscustomobject]@{day=$date;browser='chrome';claimed=$false;reserved=$false;blocked=$false;seenAt=$null}
