@@ -34,6 +34,18 @@ function Set-ManagedProductSpecifications($Product,$Config) {
   return $true
 }
 
+function Set-ManagedRedwolfSelection($Product,$Config) {
+  $current=$Product.PSObject.Properties['redwolfPublic']
+  if ($Config.redwolfPublic -is [bool] -and $Config.redwolfPublic) {
+    if ($current -and $current.Value -is [bool] -and $current.Value) { return $false }
+    $Product | Add-Member -NotePropertyName redwolfPublic -NotePropertyValue $true -Force
+    return $true
+  }
+  if (!$current) { return $false }
+  $Product.PSObject.Properties.Remove('redwolfPublic')
+  return $true
+}
+
 function Get-BrandSpecs($Catalog,[string]$RepositoryPath) {
   $bySlug=@{}
   $brandRoot=Join-Path $RepositoryPath 'brand'

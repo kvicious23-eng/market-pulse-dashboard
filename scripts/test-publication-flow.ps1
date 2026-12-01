@@ -85,6 +85,26 @@ function Invoke-MarketPulseGit {
  Check ($null -eq $current.products[0].srp -and $null -eq $mine.srp -and $null -eq $mine.displayPrice -and $null -eq $mine.instantDiscount) 'Cleared manual SRP was resurrected from an older scan.'
  Check ($mine.finalPrice -eq 600000 -and $mine.alertEligible -eq $true) 'Missing manual SRP damaged independently verified selling price.'
  Check ((Get-FileHash $rawPath -Algorithm SHA256).Hash -ceq $rawHash) 'SRP clear rewrote source evidence.'
+ $priceEvidence=$mine|ConvertTo-Json -Depth 20 -Compress
+ $historyFile=Join-Path $repo 'dist\price-history.js'
+ $historyHash=(Get-FileHash -LiteralPath $historyFile -Algorithm SHA256).Hash
+ $currentTarget|Add-Member redwolfPublic $true
+ $currentTarget|Add-Member specifications ([pscustomobject]@{cpu='Fixture CPU';ram='16 GB';gpu='Fixture GPU';screen='14 inch';os='Fixture OS'})
+ Write-ScanRecoveryJson (Join-Path $folder 'product-catalog.json') ([pscustomobject]@{products=@($currentTarget)})
+ & $importer -RepoPath $repo -ExpectedSlotStart $slot
+ $sameScan=(Get-Content $dataPath -Raw -Encoding UTF8) -replace '^\s*window\.MARKET_DATA\s*=\s*','' -replace ';\s*$',''|ConvertFrom-Json
+ Check ($sameScan.products[0].redwolfPublic -eq $true -and $sameScan.products[0].specifications.os -ceq 'Fixture OS') 'Same-scan retry failed to apply opt-in and specifications.'
+ Check ($sameScan.meta.snapshotAt -ceq $current.meta.snapshotAt) 'Catalogue edits replaced the scan timestamp.'
+ Check (($sameScan.products[0].offers[0]|ConvertTo-Json -Depth 20 -Compress) -ceq $priceEvidence) 'Catalogue changes altered price evidence.'
+ $currentTarget.redwolfPublic=$false
+ $currentTarget.specifications=[pscustomobject]@{}
+ Write-ScanRecoveryJson (Join-Path $folder 'product-catalog.json') ([pscustomobject]@{products=@($currentTarget)})
+ & $importer -RepoPath $repo -ExpectedSlotStart $slot
+ $sameScan=(Get-Content $dataPath -Raw -Encoding UTF8) -replace '^\s*window\.MARKET_DATA\s*=\s*','' -replace ';\s*$',''|ConvertFrom-Json
+ Check (!$sameScan.products[0].PSObject.Properties['redwolfPublic'] -and !$sameScan.products[0].PSObject.Properties['specifications']) 'Same-scan retry retained deselected product or cleared specs.'
+ Check (($sameScan.products[0].offers[0]|ConvertTo-Json -Depth 20 -Compress) -ceq $priceEvidence) 'Removing public metadata altered price evidence.'
+ Check ((Get-FileHash -LiteralPath $historyFile -Algorithm SHA256).Hash -ceq $historyHash) 'Same-scan catalogue update changed public price history.'
+ Write-Host 'Same-scan public opt-in, opt-out, specification save and clear preserved price evidence and history.'
  Write-Host 'Whole importer preserves an explicitly cleared manual SRP despite older embedded scan SRP.'
  Write-Host 'Full common-result importer -> new brand -> failed-model history -> commit -> injected push failure -> retained output -> idempotent retry passed; local bare remote only.'
 }finally{Remove-Item $root -Recurse -Force -ErrorAction SilentlyContinue;Remove-Variable PublicationFlowNow -Scope Global -ErrorAction SilentlyContinue}

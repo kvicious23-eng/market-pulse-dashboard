@@ -62,13 +62,14 @@ export function collectRedwolfProducts(dashboards, {showPrices}) {
         continue;
       }
       const specifications = productSpecifications(product.specifications);
+      const price = showPrices ? finalPrice(offers[0]) : null;
       products.push({
         brand,
         model,
         category: product.category?.trim() || '',
         url,
         ...(Object.keys(specifications).length && {specifications}),
-        ...(showPrices && {price: finalPrice(offers[0])}),
+        ...(showPrices && {price, cardDiscountApplied: price !== null && offers[0].cardDiscount > 0}),
       });
     }
   }
@@ -76,13 +77,13 @@ export function collectRedwolfProducts(dashboards, {showPrices}) {
 }
 
 export function renderRedwolfCatalog(template, products) {
-  const card = ({brand, model, category, specifications, price, url}) => `      <li>
+  const card = ({brand, model, category, specifications, price, cardDiscountApplied, url}) => `      <li>
         <a class="card" href="${escape(url)}">
           <span class="brand">${escape(brand)}</span>
           <h3>${escape(model)}</h3>
           ${category ? `<p class="category">${escape(category)}</p>` : ''}
           ${renderSpecifications(specifications)}
-          ${Number.isSafeInteger(price) ? `<p class="price"><span>카드 혜택 반영 최종가</span><strong>${won.format(price)}원</strong></p>` : ''}
+          ${Number.isSafeInteger(price) ? `<p class="price"><span>${cardDiscountApplied ? '카드 혜택 반영 최종가' : '최종가'}</span><strong>${won.format(price)}원</strong></p>` : ''}
           <span class="action">쿠팡에서 보기 <span aria-hidden="true">↗</span></span>
         </a>
       </li>`;

@@ -34,6 +34,7 @@ assert.deepEqual(current, [{
   category: 'Notebook',
   url: 'https://www.coupang.com/vp/products/100?itemId=200&vendorItemId=300',
   price: 600_000,
+  cardDiscountApplied: true,
 }]);
 const html = renderRedwolfCatalog(template, current);
 assert.match(html, /600,000원/);
@@ -68,3 +69,15 @@ assert.match(specsHtml, /<dt>GPU<\/dt><dd>&lt;graphics&gt;<\/dd>/);
 assert.match(specsHtml, /<dd>Windows 11<\/dd>/);
 assert.doesNotMatch(specsHtml, /private-sku|<graphics>/);
 assert.doesNotMatch(renderRedwolfCatalog(template, current), /class="product-specifications"/);
+
+const withoutCardDiscount = collectRedwolfProducts(dashboards([{...product, offers: [
+  {...offer, cardBenefitStatus: 'none', cardDiscount: 0, finalPrice: 650_000},
+]}]), includePrices);
+const discountLabel = '\uCE74\uB4DC \uD61C\uD0DD \uBC18\uC601 \uCD5C\uC885\uAC00';
+const finalLabel = '\uCD5C\uC885\uAC00';
+assert.match(html, new RegExp('<span>' + discountLabel + '</span>'));
+assert.equal(withoutCardDiscount[0].cardDiscountApplied, false);
+const noDiscountHtml = renderRedwolfCatalog(template, withoutCardDiscount);
+assert.match(noDiscountHtml, new RegExp('<span>' + finalLabel + '</span>'));
+assert.doesNotMatch(noDiscountHtml, new RegExp(discountLabel));
+assert.equal(Object.hasOwn(noPrices[0], 'cardDiscountApplied'), false);

@@ -544,7 +544,7 @@ foreach ($spec in $specs) {
   }
 }
 if ($alreadyImported) {
-  # New CSVs or SKU registrations can refresh the three approved metrics without
+  # Apply catalogue changes and inventory metrics without
   # recalculating a price scan against itself or adding duplicate history rows.
   foreach ($spec in $specs) {
     $existingPath=Join-Path $RepoPath $spec.Path
@@ -556,7 +556,9 @@ if ($alreadyImported) {
     }
     foreach ($product in $existingData.products) {
       $config=$activeByItem[[string]$product.itemId]
-      if ($config -and (Set-ManagedProductSpecifications $product $config)) { $changed=$true }
+      if (!$config) { continue }
+      if (Set-ManagedProductSpecifications $product $config) { $changed=$true }
+      if (Set-ManagedRedwolfSelection $product $config) { $changed=$true }
     }
     if ($changed) { Write-Data $existingPath $existingData }
   }
@@ -607,11 +609,7 @@ foreach ($spec in $specs) {
       $mine=$product.offers | Where-Object {$_.role -eq 'mine'} | Select-Object -First 1
       if ($mine) { $mine.url=[string]$config.url }
       [void](Set-ManagedProductSpecifications $product $config)
-      if ($config.redwolfPublic -is [bool] -and $config.redwolfPublic) {
-        $product | Add-Member -NotePropertyName redwolfPublic -NotePropertyValue $true -Force
-      } else {
-        $product.PSObject.Properties.Remove('redwolfPublic')
-      }
+      [void](Set-ManagedRedwolfSelection $product $config)
 
     }
   }
