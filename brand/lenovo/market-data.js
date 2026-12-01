@@ -1,6 +1,6 @@
 window.MARKET_DATA = {
   "meta": {
-    "snapshotAt": "2026-12-01T20:11:13+09:00",
+    "snapshotAt": "2026-12-02T07:11:09+09:00",
     "sourceFile": "Lenovo_Slim3x_3MTM_온라인시장_가격조사_20260910_v4_마켓확장(1).xlsx",
     "comparisonBasis": "사용자가 지정한 쿠팡 경쟁모델의 가격 구성과 실제 확인시각 비교",
     "exclusions": "품절·수집 오류·이전 회차 가격은 현재 순위와 차액에서 제외. 카드사별 조건은 개별 확인.",
@@ -9,17 +9,17 @@ window.MARKET_DATA = {
       "quickWatch": "매일 07:00 · 12:00 · 15:00 · 20:00 KST",
       "fullResearch": "기본+정밀 동시 실행",
       "dashboardSync": "GitHub Pages 자동 반영",
-      "lastAttemptAt": "2026-12-01T20:11:13+09:00",
+      "lastAttemptAt": "2026-12-02T07:11:09+09:00",
       "lastAttemptStatus": "success",
       "lastAttemptText": "Lenovo 수집 결과: 검증 1, 품절 2, 일부 0 / 전체 3",
-      "collectionRoute": "Windows PC · 일반 Whale 확장프로그램",
+      "collectionRoute": "Windows PC · 일반 Chrome 확장프로그램",
       "competitionValidationStatus": "coupang-models",
       "alertEvaluation": ""
     },
     "updatedAt": "2026-09-14T19:42:57+09:00",
     "competitorPhase": {
-      "scanSlot": "2026-12-01T20:00+09:00",
-      "state": "scheduled-skip",
+      "scanSlot": "2026-12-02T07:00+09:00",
+      "state": "waiting",
       "count": 3,
       "sourceRunId": null,
       "completedAt": null
@@ -30,19 +30,19 @@ window.MARKET_DATA = {
     "wowCouponPolicyAppliedAt": "2026-11-16T06:41:54.182Z",
     "brand": "Lenovo",
     "collectionEvidence": {
-      "browser": "whale",
-      "extensionVersion": "1.9.84",
-      "scanSlot": "2026-12-01T20:00+09:00",
+      "browser": "chrome",
+      "extensionVersion": "1.9.85",
+      "scanSlot": "2026-12-02T07:00+09:00",
       "policyId": "chrome-07-15-whale-12-20-v1",
-      "runId": "e442daf47f534ebcae84492848183a7a",
-      "sourceRunId": "e442daf47f534ebcae84492848183a7a",
-      "startedAt": "2026-12-01T11:00:09.944Z",
-      "completedAt": "2026-12-01T11:11:13.896Z",
+      "runId": "1c8e6ed9a6a24d2db9029287ac18eb97",
+      "sourceRunId": "1c8e6ed9a6a24d2db9029287ac18eb97",
+      "startedAt": "2026-12-01T22:00:06.429Z",
+      "completedAt": "2026-12-01T22:11:09.736Z",
       "targetCount": 16,
       "resultCount": 16
     },
     "recoveryEvidence": null,
-    "publishedAt": "2026-12-01T20:11:13+09:00",
+    "publishedAt": "2026-12-02T07:11:09+09:00",
     "historyBrands": [
       "Lenovo"
     ],
@@ -65,7 +65,7 @@ window.MARKET_DATA = {
           "wowPrice": null,
           "wowStatus": "현재 미확인",
           "membershipCondition": "현재 공개 WOW 가격 미확인",
-          "checkedAt": "2026-12-01 20:06",
+          "checkedAt": "2026-12-02 07:06",
           "condition": "정확한 Item ID 확인. 품절 상품의 주문서 쿠폰은 미확인.",
           "instantDiscount": 0,
           "finalPrice": 789000,
@@ -73,16 +73,16 @@ window.MARKET_DATA = {
           "confidence": "A",
           "cardDiscount": null,
           "status": "품절",
-          "confidenceText": "동일 Item ID의 일반 Whale 화면에서 가격 확인",
+          "confidenceText": "동일 Item ID의 일반 Chrome 화면에서 가격 확인",
           "collectionEvidence": {
-            "browser": "whale",
-            "extensionVersion": "1.9.84",
-            "runId": "e442daf47f534ebcae84492848183a7a",
-            "checkedAt": "2026-12-01T11:06:10.246Z"
+            "browser": "chrome",
+            "extensionVersion": "1.9.85",
+            "runId": "1c8e6ed9a6a24d2db9029287ac18eb97",
+            "checkedAt": "2026-12-01T22:06:09.450Z"
           },
           "lastVerifiedFinalPrice": 789000,
           "lastVerifiedPriceCheckedAt": "2026-11-26 20:05",
-          "availabilityCheckedAt": "2026-12-01 20:06",
+          "availabilityCheckedAt": "2026-12-02 07:06",
           "srp": 1109000,
           "observedListPrice": 1109000,
           "productPagePrice": 789000,
@@ -115,7 +115,7 @@ window.MARKET_DATA = {
           "priceChange": null,
           "priceTrend": "unavailable",
           "priceComparisonAt": "2026-11-26 20:05",
-          "priceCheckedAt": "2026-12-01 20:06"
+          "priceCheckedAt": "2026-12-02 07:06"
         }
       ],
       "sourceSellerCount": 6,
@@ -138,9 +138,9 @@ window.MARKET_DATA = {
           "alertEligible": false,
           "cardBenefitStatus": "unverified",
           "checkoutDiscountStatus": "missing",
-          "status": "직전 경쟁 조사 참고",
-          "collectionStatus": null,
-          "collectionIssue": null,
+          "status": "경쟁모델 업데이트 중",
+          "collectionStatus": "review-needed",
+          "collectionIssue": "competitor-pending",
           "priceCheckedAt": "2026-12-01 07:19:31",
           "checkedAt": "2026-12-01 07:19:31",
           "priceBasisType": "top-visible",
@@ -173,8 +173,8 @@ window.MARKET_DATA = {
           },
           "brand": "ASUS",
           "note": "16GB/512GB/W11 Home",
-          "comparisonSlot": "2026-12-01T15:00+09:00",
-          "phaseState": "scheduled-reference",
+          "comparisonSlot": "2026-12-02T07:00+09:00",
+          "phaseState": "pending",
           "lastVerifiedFinalPrice": 1699000,
           "lastVerifiedPriceCheckedAt": "2026-12-01 07:19:31"
         },
@@ -196,9 +196,9 @@ window.MARKET_DATA = {
           "alertEligible": false,
           "cardBenefitStatus": "unverified",
           "checkoutDiscountStatus": "missing",
-          "status": "직전 경쟁 조사 참고",
-          "collectionStatus": null,
-          "collectionIssue": null,
+          "status": "경쟁모델 업데이트 중",
+          "collectionStatus": "review-needed",
+          "collectionIssue": "competitor-pending",
           "priceCheckedAt": "2026-12-01 07:20:21",
           "checkedAt": "2026-12-01 07:20:21",
           "priceBasisType": "crossed-out",
@@ -296,8 +296,8 @@ window.MARKET_DATA = {
           },
           "brand": "HP",
           "note": "16GB/512GB/W11 Home",
-          "comparisonSlot": "2026-12-01T15:00+09:00",
-          "phaseState": "scheduled-reference",
+          "comparisonSlot": "2026-12-02T07:00+09:00",
+          "phaseState": "pending",
           "lastVerifiedFinalPrice": 989100,
           "lastVerifiedPriceCheckedAt": "2026-12-01 07:20:21"
         },
@@ -319,9 +319,9 @@ window.MARKET_DATA = {
           "alertEligible": false,
           "cardBenefitStatus": "unverified",
           "checkoutDiscountStatus": "missing",
-          "status": "직전 경쟁 조사 참고",
-          "collectionStatus": null,
-          "collectionIssue": null,
+          "status": "경쟁모델 업데이트 중",
+          "collectionStatus": "review-needed",
+          "collectionIssue": "competitor-pending",
           "priceCheckedAt": "2026-12-01 07:20:51",
           "checkedAt": "2026-12-01 07:20:51",
           "priceBasisType": "top-visible",
@@ -335,8 +335,8 @@ window.MARKET_DATA = {
           },
           "brand": "ASUS",
           "note": "비보북/16GB/512GB/W11 Home",
-          "comparisonSlot": "2026-12-01T15:00+09:00",
-          "phaseState": "scheduled-reference",
+          "comparisonSlot": "2026-12-02T07:00+09:00",
+          "phaseState": "pending",
           "lastVerifiedFinalPrice": 1098000,
           "lastVerifiedPriceCheckedAt": "2026-11-05 20:36:04",
           "couponDiscount": null,
@@ -346,13 +346,6 @@ window.MARKET_DATA = {
           "cardDiscount": null
         }
       ],
-      "mtm": "83N30037KR",
-      "productId": "9235110727",
-      "itemId": "27303279355",
-      "vendorItemId": "95415897534",
-      "category": "Notebook",
-      "srp": 1109000,
-      "references": [],
       "supplierMetrics": {
         "stock": null,
         "dailySales": null,
@@ -366,7 +359,14 @@ window.MARKET_DATA = {
         "sourceDate": "2026-11-30",
         "salesBasis": "outbound",
         "source": "Supplier Hub CSV"
-      }
+      },
+      "mtm": "83N30037KR",
+      "productId": "9235110727",
+      "itemId": "27303279355",
+      "vendorItemId": "95415897534",
+      "category": "Notebook",
+      "srp": 1109000,
+      "references": []
     },
     {
       "storage": "1TB",
@@ -383,7 +383,7 @@ window.MARKET_DATA = {
           "wowPrice": null,
           "wowStatus": "현재 미확인",
           "membershipCondition": "현재 공개 WOW 가격 미확인",
-          "checkedAt": "2026-12-01 20:06",
+          "checkedAt": "2026-12-02 07:06",
           "condition": "정확한 Item ID 확인. 품절 상품의 주문서 쿠폰은 미확인.",
           "instantDiscount": 0,
           "finalPrice": 839000,
@@ -391,16 +391,16 @@ window.MARKET_DATA = {
           "confidence": "A",
           "cardDiscount": null,
           "status": "품절",
-          "confidenceText": "동일 Item ID의 일반 Whale 화면에서 가격 확인",
+          "confidenceText": "동일 Item ID의 일반 Chrome 화면에서 가격 확인",
           "collectionEvidence": {
-            "browser": "whale",
-            "extensionVersion": "1.9.84",
-            "runId": "e442daf47f534ebcae84492848183a7a",
-            "checkedAt": "2026-12-01T11:06:40.511Z"
+            "browser": "chrome",
+            "extensionVersion": "1.9.85",
+            "runId": "1c8e6ed9a6a24d2db9029287ac18eb97",
+            "checkedAt": "2026-12-01T22:06:40.658Z"
           },
           "lastVerifiedFinalPrice": 839000,
           "lastVerifiedPriceCheckedAt": "2026-11-26 07:05",
-          "availabilityCheckedAt": "2026-12-01 20:06",
+          "availabilityCheckedAt": "2026-12-02 07:06",
           "srp": 1159000,
           "observedListPrice": 1159000,
           "productPagePrice": 839000,
@@ -433,18 +433,11 @@ window.MARKET_DATA = {
           "priceChange": null,
           "priceTrend": "unavailable",
           "priceComparisonAt": "2026-11-26 07:05",
-          "priceCheckedAt": "2026-12-01 20:06"
+          "priceCheckedAt": "2026-12-02 07:06"
         }
       ],
       "sourceSellerCount": 6,
       "competitorModels": [],
-      "mtm": "83N3003DKR",
-      "productId": "9235110727",
-      "itemId": "27303268765",
-      "vendorItemId": "95415897535",
-      "category": "Notebook",
-      "srp": 1159000,
-      "references": [],
       "supplierMetrics": {
         "stock": null,
         "dailySales": null,
@@ -458,7 +451,14 @@ window.MARKET_DATA = {
         "sourceDate": "2026-11-30",
         "salesBasis": "outbound",
         "source": "Supplier Hub CSV"
-      }
+      },
+      "mtm": "83N3003DKR",
+      "productId": "9235110727",
+      "itemId": "27303268765",
+      "vendorItemId": "95415897535",
+      "category": "Notebook",
+      "srp": 1159000,
+      "references": []
     },
     {
       "storage": "512GB",
@@ -475,7 +475,7 @@ window.MARKET_DATA = {
           "wowPrice": null,
           "wowStatus": "현재 미확인",
           "membershipCondition": "현재 공개 WOW 가격 미확인",
-          "checkedAt": "2026-12-01 20:07",
+          "checkedAt": "2026-12-02 07:07",
           "condition": "정확한 Item ID와 상품페이지·주문서 할인을 직접 확인.",
           "instantDiscount": 0,
           "finalPrice": 879000,
@@ -483,14 +483,14 @@ window.MARKET_DATA = {
           "confidence": "A",
           "cardDiscount": 0,
           "status": "현재가 직접 확인",
-          "confidenceText": "동일 Item ID의 일반 Whale 화면에서 가격 확인",
+          "confidenceText": "동일 Item ID의 일반 Chrome 화면에서 가격 확인",
           "collectionEvidence": {
-            "browser": "whale",
-            "extensionVersion": "1.9.84",
-            "runId": "e442daf47f534ebcae84492848183a7a",
-            "checkedAt": "2026-12-01T11:07:11.765Z"
+            "browser": "chrome",
+            "extensionVersion": "1.9.85",
+            "runId": "1c8e6ed9a6a24d2db9029287ac18eb97",
+            "checkedAt": "2026-12-01T22:07:11.858Z"
           },
-          "availabilityCheckedAt": "2026-12-01 20:07",
+          "availabilityCheckedAt": "2026-12-02 07:07",
           "srp": 1199000,
           "observedListPrice": 1199000,
           "productPagePrice": 879000,
@@ -515,7 +515,7 @@ window.MARKET_DATA = {
           "wowCouponTreatment": "none",
           "excludedWowCouponDiscount": null,
           "wowCouponDiscount": 0,
-          "checkoutDiscountCheckedAt": "2026-12-01T11:07:26.983Z",
+          "checkoutDiscountCheckedAt": "2026-12-01T22:07:26.513Z",
           "checkoutUnparsedFields": [],
           "checkoutDiscountFieldStatus": null,
           "checkoutDiscountEvidence": [
@@ -529,21 +529,14 @@ window.MARKET_DATA = {
           "alertEligible": true,
           "priceChange": 0,
           "priceTrend": "same",
-          "priceComparisonAt": "2026-12-01 15:07",
+          "priceComparisonAt": "2026-12-01 20:07",
           "lastVerifiedFinalPrice": 879000,
-          "lastVerifiedPriceCheckedAt": "2026-12-01 20:07",
-          "priceCheckedAt": "2026-12-01 20:07"
+          "lastVerifiedPriceCheckedAt": "2026-12-02 07:07",
+          "priceCheckedAt": "2026-12-02 07:07"
         }
       ],
       "sourceSellerCount": 6,
       "competitorModels": [],
-      "mtm": "83N30046KR",
-      "productId": "8708708250",
-      "itemId": "25515648568",
-      "vendorItemId": "95415897536",
-      "category": "Notebook",
-      "srp": 1199000,
-      "references": [],
       "supplierMetrics": {
         "stock": null,
         "dailySales": null,
@@ -557,7 +550,14 @@ window.MARKET_DATA = {
         "sourceDate": "2026-11-30",
         "salesBasis": "outbound",
         "source": "Supplier Hub CSV"
-      }
+      },
+      "mtm": "83N30046KR",
+      "productId": "8708708250",
+      "itemId": "25515648568",
+      "vendorItemId": "95415897536",
+      "category": "Notebook",
+      "srp": 1199000,
+      "references": []
     }
   ],
   "history": [
