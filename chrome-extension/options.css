@@ -7,31 +7,15 @@
 .competitor-row{grid-template-columns:minmax(100px,.65fr) minmax(180px,1.35fr)}.competitor-row label{min-width:0}.competitor-url-field{grid-column:1 / -1}@media(max-width:700px){.competitor-row{grid-template-columns:minmax(0,1fr)}}
 
 .grid label{min-width:0}.grid input{width:100%}@media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.mtm-field {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+.cardHead { gap: 12px; }
+.cardHead .cardIdentity {
   min-width: 0;
-}
-.mtm-heading {
-  display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 10px;
+  row-gap: 6px;
 }
-.mtm-heading label { white-space: nowrap; }
-.grid .redwolf-control {
-  flex: none;
-  flex-direction: row;
-  align-items: center;
-  gap: 5px;
-  cursor: pointer;
-}
-.redwolf-control input {
-  flex: none;
-  margin: 0;
-  accent-color: #963346;
-}
+.cardIdentity .title { min-width: 0; overflow-wrap: anywhere; }
+.cardHead .toggle { flex: none; white-space: nowrap; cursor: pointer; }
+.redwolf-control input { margin: 0; accent-color: #963346; }
 
 .specification-fields {
   min-width: 0;

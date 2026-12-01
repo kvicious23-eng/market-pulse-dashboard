@@ -7,15 +7,12 @@
   <section id="cards" aria-label="등록 상품 목록"></section>
   <footer><button id="saveBottom" class="primary" disabled>변경사항 저장</button><p>저장 후 다음 정기 수집부터 적용돼. 경쟁모델은 내 상품 게시 완료 뒤 자동으로 수집돼.</p></footer>
 </main><template id="cardTemplate"><article class="card">
-  <div class="cardHead"><div><span class="brandBadge"></span><strong class="title"></strong></div><label class="toggle"><input class="enabled" type="checkbox"><span>사용</span></label></div>
+  <div class="cardHead"><div class="cardIdentity">
+      <span class="brandBadge"></span><strong class="title"></strong>
+      <label class="toggle redwolf-control"><input class="redwolfPublic" type="checkbox"><span>레드울프 공개</span></label>
+    </div><label class="toggle"><input class="enabled" type="checkbox"><span>사용</span></label></div>
   <div class="grid">
-    <label>Brand<input class="brand" placeholder="Acer"></label><label>Category<input class="category" placeholder="Notebook"></label><div class="mtm-field">
-      <div class="mtm-heading">
-        <label class="mtm-label">Model Name (MTM)</label>
-        <label class="redwolf-control"><input class="redwolfPublic" type="checkbox"><span>레드울프 공개</span></label>
-      </div>
-      <input class="mtm" placeholder="AG14-I71M-972S">
-    </div><label>SRP<input class="srp" inputmode="numeric" placeholder="예: 1429000"></label>
+    <label>Brand<input class="brand" placeholder="Acer"></label><label>Category<input class="category" placeholder="Notebook"></label><label>Model Name (MTM)<input class="mtm" placeholder="AG14-I71M-972S"></label><label>SRP<input class="srp" inputmode="numeric" placeholder="예: 1429000"></label>
     <fieldset class="wide specification-fields">
       <legend>상품 사양</legend>
       <label>CPU<input class="spec-cpu" type="text"></label>
