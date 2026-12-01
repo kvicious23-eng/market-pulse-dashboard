@@ -80,6 +80,9 @@ function render(){
     for(const key of ['brand','category','mtm','url'])card.querySelector('.'+key).value=p[key]??'';
     card.querySelector('.skuId').value=registeredSku(p);
     card.querySelector('.srp').value=p.srp?Number(p.srp).toLocaleString('ko-KR'):'';card.querySelector('.enabled').checked=p.enabled!==false;
+    const mtmInput=card.querySelector('.mtm');
+    mtmInput.id='market-pulse-mtm-'+index;
+    card.querySelector('.mtm-label').htmlFor=mtmInput.id;
     card.querySelector('.redwolfPublic').checked=p.redwolfPublic===true;
     card.querySelectorAll('input').forEach(input=>input.addEventListener('input',()=>syncCard(card,index)));
     for(const c of p.competitors||[])appendCompetitor(card,c,index);
