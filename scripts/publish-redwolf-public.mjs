@@ -14,14 +14,14 @@ if (!/^[a-f\d]{32}$/.test(accountId ?? '') || !token || !directory) {
 }
 
 const trackViews = process.env.REDWOLF_VIEWS_ENABLED === 'true';
-const assetFiles = trackViews ? ['index.html', 'catalog.css', 'views.js'] : ['index.html', 'catalog.css'];
+const assetFiles = trackViews ? ['index.html', 'catalog.css', 'young4ty-squad.webp', 'views.js'] : ['index.html', 'catalog.css', 'young4ty-squad.webp'];
 const files = [...assetFiles, '_headers', ...(trackViews ? ['_worker.js'] : [])];
 const entries = await fs.readdir(directory, {withFileTypes: true});
 if (entries.length !== files.length || entries.some(entry => !entry.isFile() || !files.includes(entry.name))) {
   throw Error('Redwolf upload contains unexpected files');
 }
 const assets = await Promise.all(assetFiles.map(async file =>
-  [file === 'index.html' ? '' : file, await fs.readFile(path.join(directory, file), 'utf8')]));
+  [file === 'index.html' ? '' : file, await fs.readFile(path.join(directory, file))]));
 
 const accountApi = 'https://api.cloudflare.com/client/v4/accounts/' + accountId;
 const endpoint = accountApi + '/pages/projects';
@@ -43,7 +43,7 @@ async function matchesPublishedSite() {
       const url = new URL(file, origin);
       url.searchParams.set('verify', String(Date.now()));
       const response = await fetch(url, {redirect: 'manual', cache: 'no-store', signal: AbortSignal.timeout(12_000)});
-      return response.ok && await response.text() === source;
+      return response.ok && Buffer.from(await response.arrayBuffer()).equals(source);
     }));
     if (!matches.every(Boolean)) return false;
     if (!trackViews) return true;

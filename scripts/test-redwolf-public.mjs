@@ -130,3 +130,17 @@ assert.equal(opened.headers.get('Location'), current[0].url);
 assert.equal((await (await call(stats)).json()).models[id], 1);
 assert.equal((await call('/go/' + '0'.repeat(24))).status, 404);
 assert.equal((await call(link, undefined, {})).status, 302);
+
+const soldOutOffer = {...offer, status: '\uD488\uC808', checkoutDiscountReason: 'buy-now-button-not-found'};
+const soldOutProducts = collectRedwolfProducts(dashboards([{...product, offers: [soldOutOffer]}]), includePrices);
+assert.equal(soldOutProducts[0].soldOut, true);
+assert.equal(soldOutProducts[0].price, null);
+const soldOutHtml = renderRedwolfCatalog(template, soldOutProducts);
+assert.match(soldOutHtml, /class="sold-out">\uC77C\uC2DC\uD488\uC808 \uC911<\/span>/);
+assert.match(soldOutHtml, /class="list-price"/);
+assert.doesNotMatch(soldOutHtml, /<strong>~600,000/);
+const reviewProducts = collectRedwolfProducts(dashboards([{...product, offers: [
+  {...soldOutOffer, collectionStatus: 'review-needed', alertEligible: false},
+]}]), includePrices);
+assert.doesNotMatch(renderRedwolfCatalog(template, reviewProducts), /class="sold-out"/);
+assert.match(html, /class="hero-title-brand"><img[^>]+src="\/young4ty-squad\.webp"[^>]*>Young4ty Sqaud<\/span>\s*<span class="hero-title-guide">SNS /);

@@ -39,6 +39,11 @@ function productUrl(product, link) {
   return canonical.href;
 }
 
+function isSoldOut(offer) {
+  return offer.collectionStatus !== 'review-needed' &&
+    (offer.status === '\uD488\uC808' || ['buy-now-button-not-found', 'buy-now-button-sold-out'].includes(offer.checkoutDiscountReason));
+}
+
 function finalPrice(offer) {
   if (offer.alertEligible !== true || offer.publishedPriceBasis !== 'final' ||
       offer.checkoutDiscountStatus !== 'captured' ||
@@ -65,7 +70,8 @@ export function collectRedwolfProducts(dashboards, {showPrices}) {
         continue;
       }
       const specifications = productSpecifications(product.specifications);
-      const price = showPrices ? finalPrice(offers[0]) : null;
+      const soldOut = isSoldOut(offers[0]);
+      const price = showPrices && !soldOut ? finalPrice(offers[0]) : null;
       const listPrice = Number.isSafeInteger(offers[0].observedListPrice) && offers[0].observedListPrice > 0
         ? offers[0].observedListPrice : null;
       products.push({
@@ -73,6 +79,7 @@ export function collectRedwolfProducts(dashboards, {showPrices}) {
         model,
         category: product.category?.trim() || '',
         url,
+        ...(soldOut && {soldOut}),
         ...(Object.keys(specifications).length && {specifications}),
         ...(showPrices && {price, listPrice, cardDiscountApplied: price !== null && offers[0].cardDiscount > 0}),
       });
@@ -81,25 +88,27 @@ export function collectRedwolfProducts(dashboards, {showPrices}) {
   return products.sort((a, b) => a.brand.localeCompare(b.brand, 'ko') || a.model.localeCompare(b.model, 'ko'));
 }
 
-function renderPrices({price, listPrice, cardDiscountApplied}) {
-  if (!Number.isSafeInteger(listPrice) && !Number.isSafeInteger(price)) return '';
+function renderPrices({price, listPrice, cardDiscountApplied, soldOut}) {
+  if (!soldOut && !Number.isSafeInteger(listPrice) && !Number.isSafeInteger(price)) return '';
   const list = Number.isSafeInteger(listPrice)
     ? '<span class="list-price">\uD45C\uC2DC\uAC00 ' + won.format(listPrice) + '\uC6D0</span>' : '';
   const label = cardDiscountApplied
     ? '\uCD5C\uB300 \uAD6C\uB9E4\uD61C\uD0DD\uAC00' : '\uCD5C\uC885\uAC00';
-  const final = Number.isSafeInteger(price)
+  const final = soldOut
+    ? '<span class="sold-out">\uC77C\uC2DC\uD488\uC808 \uC911</span>'
+    : Number.isSafeInteger(price)
     ? '<span>' + label + '</span><strong>~' + won.format(price) + '\uC6D0</strong>' : '';
   return '<p class="price">' + list + final + '</p>';
 }
 
 export function renderRedwolfCatalog(template, products, {trackViews = false} = {}) {
-  const card = ({brand, model, category, specifications, price, listPrice, cardDiscountApplied, url}) => `      <li>
+  const card = ({brand, model, category, specifications, price, listPrice, cardDiscountApplied, soldOut, url}) => `      <li>
         <a class="card" href="${trackViews ? "/go/" + modelId({brand, model}) : escape(url)}">
           <span class="brand" data-brand-key="${brandKey(brand)}">${escape(brand)}</span>
           <h3>${escape(model)}</h3>
           ${category ? `<p class="category">${escape(category)}</p>` : ''}
           ${renderSpecifications(specifications)}
-          ${renderPrices({price, listPrice, cardDiscountApplied})}
+          ${renderPrices({price, listPrice, cardDiscountApplied, soldOut})}
           ${trackViews ? `<p class="model-views">&#45572;&#51201; &#51312;&#54924;&#49688; <strong data-model-views="${modelId({brand, model})}">&mdash;</strong></p>` : ''}
           <span class="action">쿠팡에서 보기 <span aria-hidden="true">↗</span></span>
         </a>
@@ -108,7 +117,7 @@ export function renderRedwolfCatalog(template, products, {trackViews = false} = 
     ? `<ul class="cards">\n${products.map(card).join('\n')}\n    </ul>`
     : '<p class="empty">현재 공개된 상품이 없어요.</p>';
   const note = products.some(product => Number.isSafeInteger(product.price) || Number.isSafeInteger(product.listPrice))
-    ? '<p class="pricing-note">표시 가격은 수집 시점 기준이에요. 카드 혜택과 결제 금액은 쿠팡에서 확인해 주세요.</p>'
+    ? '<p class="pricing-note">최종가격은 다를 수 있으니 카드 혜택과 결제 금액은 쿠팡에서 직접 확인해 주세요.</p>'
     : '';
   const shell = trackViews ? template : template
     .replace(/\s*<section class="visit-counts"[\s\S]*?<\/section>/, '')
@@ -143,6 +152,7 @@ export async function buildRedwolfCatalog(output, {trackViews = false} = {}) {
   await fs.writeFile(path.join(output, 'index.html'), renderRedwolfCatalog(template, products, {trackViews}));
   const styles = await fs.readFile(new URL('catalog.css', assets), 'utf8');
   await fs.writeFile(path.join(output, 'catalog.css'), styles + '\n' + brandStyles.join('\n') + '\n');
+  await fs.copyFile(new URL('young4ty-squad.webp', assets), path.join(output, 'young4ty-squad.webp'));
   if (trackViews) {
     await fs.copyFile(new URL('views.js', assets), path.join(output, 'views.js'));
     const worker = await fs.readFile(new URL('view-worker.js', assets), 'utf8');
@@ -156,7 +166,7 @@ export async function buildRedwolfCatalog(output, {trackViews = false} = {}) {
     '  Cache-Control: no-cache',
     '  X-Content-Type-Options: nosniff',
     '  Referrer-Policy: no-referrer',
-    "  Content-Security-Policy: default-src 'none'; style-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'",
+    "  Content-Security-Policy: default-src 'none'; style-src 'self'; img-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'",
     '',
   ].join('\n'));
   console.log('Redwolf public products: ' + products.length);
