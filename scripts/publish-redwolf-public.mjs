@@ -118,26 +118,7 @@ if (await matchesPublishedSite()) {
   }
   let verified = false;
   for (let attempt = 0; attempt < 12; attempt++) {
-    async function configureDatabase() {
-  const name = 'redwolf-catalog-views';
-  const d1Token = process.env.CLOUDFLARE_D1_API_TOKEN;
-  const endpoint = accountApi + '/d1/database';
-  const found = await request(endpoint + '?name=' + name, 'GET', undefined, d1Token);
-  if (!found.data.success) throw Error('Cannot list Redwolf D1 database (HTTP ' + found.status + '; requires D1 Read or Write)');
-  let database = found.data.result.find(entry => entry.name === name);
-  if (!database) {
-    const created = await request(endpoint, 'POST', {name}, d1Token);
-    if (!created.data.success) throw Error('Cannot create Redwolf D1 database (HTTP ' + created.status + '; requires D1 Write)');
-    database = created.data.result;
-  }
-  const schema = await request(endpoint + '/' + database.uuid + '/query', 'POST', {
-    sql: 'CREATE TABLE IF NOT EXISTS views (key TEXT PRIMARY KEY, count INTEGER NOT NULL)',
-  }, d1Token);
-  if (!schema.data.success || schema.data.result?.[0]?.success !== true) throw Error('Cannot initialize Redwolf D1 database (HTTP ' + schema.status + '; requires D1 Write)');
-  return database.uuid;
-}
-
-if (await matchesPublishedSite()) { verified = true; break; }
+    if (await matchesPublishedSite()) { verified = true; break; }
     await new Promise(resolve => setTimeout(resolve, 5000));
   }
   if (!verified) throw Error('Redwolf Pages production address did not return the deployed HTML and stylesheet');
