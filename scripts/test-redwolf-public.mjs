@@ -37,6 +37,7 @@ assert.deepEqual(current, [{
   category: 'Notebook',
   url: 'https://www.coupang.com/vp/products/100?itemId=200&vendorItemId=300',
   price: 600_000,
+  listPrice: 700_000,
 }]);
 const html = renderRedwolfCatalog(template, current, {trackViews: true});
 const staticHtml = renderRedwolfCatalog(template, current);
@@ -52,12 +53,14 @@ assert.doesNotMatch(introCopy.replace(/<[^>]*>/g, '') + priceCopy.replace(/<[^>]
 assert.doesNotMatch(html.match(/<footer\b[\s\S]*?<\/footer>/)[0], /pricing-note/);
 assert.match(html, /600,000원/);
 assert.match(html, /data-brand-key="[^"]+">Example<\/span>\s*<p class="nickname">HP &amp; Gear<\/p>\s*<h3>Model &lt;Zoom&gt;<\/h3>/);
-assert.doesNotMatch(html, /class="list-price"|700,000/);
+assert.match(html, /class="list-price">\uD45C\uC2DC\uAC00 700,000\uC6D0<\/span><span>\uCD5C\uB300 \uAD6C\uB9E4\uD61C\uD0DD\uAC00<\/span>/);
 assert.match(html, /class="social-icon social-icon--instagram"[\s\S]+class="social-icon social-icon--youtube"/);
 assert.match(html, /<a class="card" href="\/go\/[a-f\d]{24}">/);
 assert.doesNotMatch(html, /78942|private|tracking|9876543|supplier|stock|inventory/i);
 const noPrices = collectRedwolfProducts(dashboards([product]), {showPrices: false});
 assert.equal(Object.hasOwn(noPrices[0], 'price'), false);
+assert.equal(Object.hasOwn(noPrices[0], 'listPrice'), false);
+assert.doesNotMatch(renderRedwolfCatalog(template, noPrices), /class="list-price"/);
 assert.equal(Object.hasOwn(noPrices[0], 'listPrice'), false);
 assert.doesNotMatch(renderRedwolfCatalog(template, noPrices), /600,000원|표시 가격/);
 for (const fields of [{publishedPriceBasis: 'last-verified'}, {publishedPriceBasis: 'pre-card'},
@@ -140,6 +143,7 @@ assert.equal(soldOutProducts[0].soldOut, true);
 assert.equal(soldOutProducts[0].price, null);
 const soldOutHtml = renderRedwolfCatalog(template, soldOutProducts);
 assert.match(soldOutHtml, /class="sold-out">\uC77C\uC2DC\uD488\uC808 \uC911<\/span>/);
+assert.match(soldOutHtml, /class="list-price">[^<]*700,000[^<]*<\/span><span class="sold-out">/);
 assert.doesNotMatch(soldOutHtml, /<strong>~600,000/);
 const reviewProducts = collectRedwolfProducts(dashboards([{...product, offers: [
   {...soldOutOffer, collectionStatus: 'review-needed', alertEligible: false},

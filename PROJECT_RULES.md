@@ -1304,7 +1304,7 @@ In Market Pulse product management, Redwolf public is opt-in and defaults to off
 
 - **최대 구매혜택가.** Use this label and the tilde prefix for every verified public purchase amount, including a verified amount with zero card deduction. Keep the existing checkout, price and card evidence checks. Omit the amount when evidence is unverified.
 - **일시품절 중.** Show this badge when the collected status is sold out or the checkout check reports the buy button as missing or sold out, provided the result is not marked for review. Preserve the Coupang link.
-- The consumer catalog omits the observed list-price row. Price visibility can be turned off using showPrices in config/redwolf-public.json. The sold-out badge and product link can still appear.
+- **표시가.** Show the positive observed product-page list price in a smaller row above the verified purchase amount or sold-out badge. The reference price can still appear if the verified purchase amount is unavailable. Set showPrices to false in config/redwolf-public.json to hide both price amounts. The sold-out badge and product link can still appear.
 
 Save an optional nickname of up to 12 characters in product management. It appears between the brand and model name in the internal and consumer dashboards. Enter the model name with its official letter case. Preserve that spelling in exported data and published titles, and continue to resolve legacy dashboard links independently of case. Model spelling changes take effect with a fresh scan under the normal catalogue identity checks.
 

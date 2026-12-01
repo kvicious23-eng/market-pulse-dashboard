@@ -115,7 +115,8 @@ a:focus-visible { outline: 3px solid #597ba7; outline-offset: 4px; }
 .card h3 { font-size: 1.35rem; font-weight: 700; margin: .55rem 0 .35rem; overflow-wrap: anywhere; }
 .category, .price span { color: #4d5d74; font-size: .85rem; margin: 0; }
 .price { margin: 1.25rem 0 .8rem; display: flex; flex-direction: column; gap: .15rem; }
-.hero-title-brand, .brand, .card h3, .price strong { font-family: var(--font-model-price); }
+.hero-title-brand, .brand, .card h3, .price .list-price, .price strong { font-family: var(--font-model-price); }
+.price .list-price, .price .list-price { font-size: .78rem; margin-bottom: .16rem; }
 .price .list-price, .price strong { font-variant-numeric: tabular-nums; }
 .price strong { font-size: 1.55rem; letter-spacing: -.035em; }
 .action {
