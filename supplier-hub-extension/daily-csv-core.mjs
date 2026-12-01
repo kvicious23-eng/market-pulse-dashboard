@@ -57,20 +57,22 @@ export class DailyCsv {
       if(job.stage==='authentication'){
         const auth=await this.io.authenticate();
         if(auth?.status!=='connected'){
-          if(['access_blocked','verification_required','login_failed'].includes(auth?.status))await this.io.blocked?.();
+          const holdHandoff=['access_blocked','verification_required','credentials_required'].includes(auth?.status);
+          if(holdHandoff)await this.io.blocked?.();
           const waiting=['checking','logging_in','connection_error','unverified'].includes(auth?.status);
           const retries=(job.authChecks||0)+1;
-          return this.set(job,{stage:waiting&&retries<5?'authentication':'stopped',authChecks:retries,reason:auth?.reason||'authentication_unconfirmed'});
+          return this.set(job,{stage:waiting&&retries<5?'authentication':'stopped',authChecks:retries,holdHandoff,reason:auth?.reason||'authentication_unconfirmed'});
         }
         job=await this.set(job,{stage:'page',reason:'authentication_confirmed'});
       }
       if(job.stage==='page'){
         const page=await this.io.openPage(!job.pageChecks);
         if(page?.status!=='page_opened'){
-          if(['access_blocked','verification'].includes(page?.status))await this.io.blocked?.();
+          const holdHandoff=['access_blocked','verification'].includes(page?.status);
+          if(holdHandoff)await this.io.blocked?.();
           if(page?.status==='login_required')return this.set(job,{stage:'authentication',reason:'premium_login_required'});
           const retries=(job.pageChecks||0)+1;
-          return this.set(job,{stage:page?.status==='unverified'&&retries<5?'page':'stopped',pageChecks:retries,reason:page?.reason||'csv_page_not_ready'});
+          return this.set(job,{stage:page?.status==='unverified'&&retries<5?'page':'stopped',pageChecks:retries,holdHandoff,reason:page?.reason||'csv_page_not_ready'});
         }
         const ready=await this.io.prepare?.()||{ok:true};
         if(!ready.ok){
@@ -131,8 +133,17 @@ export class DailyCsv {
         return this.set(job,{stage:'complete',reason:'csv_validated_publish_queued',asOfDate:checked.asOfDate,monthThrough:checked.monthThrough});
       }
       return job;
-    }catch{return this.set(job,{reason:'daily_local_connection_error'});}finally{
-      try{const state=await this.read();if(state.day===kstDay(this.io.now())&&state.stage==='stopped'&&!state.requestedAt&&['local_host_or_browser_error','supplier_tab_error','supplier_open_error','supplier_probe_error','supplier_tab_refresh_error'].includes(state.reason))await this.io.release?.();}finally{this.running=false;}
+    }catch{
+      return this.set(job,{stage:job.day&&!job.requestedAt?'stopped':job.stage,reason:'daily_local_connection_error'});
+    }finally{
+      try{
+        const state=await this.read();
+        if(state.day===kstDay(this.io.now()) && state.stage==='stopped' && !state.requestedAt){
+          const hold=state.holdHandoff || /access_(?:blocked|message)|verification|credential|captcha|automatic_login_disabled|retry_blocked|interrupted_attempt/.test(state.reason||'');
+          if(hold)await this.io.blocked?.();
+          else await this.io.release?.();
+        }
+      }finally{this.running=false;}
     }
   }
 }
