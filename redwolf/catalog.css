@@ -57,16 +57,23 @@ h1 {
   font-weight: 750;
 }
 .hero p { margin: 0; color: #46566c; line-height: 1.65; }
-.hero .link-guide { font-size: clamp(.875rem, 3.85vw, 1rem); }
-.hero .pricing-note { margin-top: .5rem; font-size: clamp(.8rem, 3.75vw, .875rem); }
-.coupang-delivery {
-  display: inline-flex;
-  align-items: center;
-  gap: .24em;
-  vertical-align: baseline;
-  white-space: nowrap;
+.hero .link-guide, .hero .pricing-note {
+  font-size: clamp(.71875rem, 3.55vw, 1rem);
+  line-height: 2;
+  letter-spacing: -.025em;
 }
-.coupang-delivery img { width: 4.1em; height: auto; flex: none; }
+.guide-line { display: block; }
+.guide-connection { white-space: nowrap; }
+.coupang-delivery { white-space: nowrap; }
+.coupang-delivery img {
+  width: 4.1em;
+  height: auto;
+  margin-inline-end: .24em;
+  vertical-align: -.04em;
+}
+@media (max-width: 319px) {
+  .guide-connection { white-space: normal; }
+}
 main { padding-block: clamp(2.35rem, 6vw, 4.5rem); }
 h2 { margin: 0 0 1.3rem; font-size: clamp(1.25rem, 3vw, 1.75rem); letter-spacing: -.04em; }
 .social-heading, .social-channel { display: flex; align-items: center; }
