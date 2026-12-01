@@ -112,3 +112,11 @@ a:focus-visible { outline: 3px solid #bf6071; outline-offset: 4px; }
 .product-specifications div { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: .5rem; }
 .product-specifications dt { font-weight: 700; }
 .product-specifications dd { margin: 0; overflow-wrap: anywhere; }
+
+.model-views { margin: auto 0 .75rem; padding-top: .45rem; color: #685b5e; font-size: .82rem; }
+.model-views + .action { margin-top: 0; }
+.visit-counts { margin-bottom: 1.25rem; }
+.visit-counts h2 { font-size: 1rem; margin: 0 0 .6rem; }
+.visit-counts dl { display: flex; flex-wrap: wrap; gap: .65rem 1.5rem; margin: 0; }
+.visit-counts dl div { min-width: 5rem; }
+.visit-counts dd { margin: .1rem 0 0; font-size: 1.1rem; font-weight: 750; color: #241e20; font-variant-numeric: tabular-nums; }

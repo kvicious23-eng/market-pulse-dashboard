@@ -41,7 +41,7 @@ assert.match(html, /<header\b[\s\S]*?<p>[^<]+<\/p>\s*<p class="pricing-note">[^<
 assert.doesNotMatch(html.match(/<footer\b[\s\S]*?<\/footer>/)[0], /pricing-note/);
 assert.match(html, /600,000원/);
 assert.match(html, /Model &lt;Zoom&gt;/);
-assert.match(html, /<a class="card" href="https:\/\/www\.coupang\.com\/vp\/products\/100\?itemId=200&amp;vendorItemId=300">/);
+assert.match(html, /<a class="card" href="\/go\/[a-f\d]{24}">/);
 assert.doesNotMatch(html, /78942|private|tracking|9876543|supplier|stock|inventory/i);
 const noPrices = collectRedwolfProducts(dashboards([product]), {showPrices: false});
 assert.equal(Object.hasOwn(noPrices[0], 'price'), false);
@@ -83,3 +83,41 @@ const noDiscountHtml = renderRedwolfCatalog(template, withoutCardDiscount);
 assert.match(noDiscountHtml, new RegExp('<span>' + finalLabel + '</span>'));
 assert.doesNotMatch(noDiscountHtml, new RegExp(discountLabel));
 assert.equal(Object.hasOwn(noPrices[0], 'cardDiscountApplied'), false);
+
+const id = html.match(/href="\/go\/([a-f\d]{24})"/)[1];
+assert.match(html, new RegExp('data-model-views="' + id + '"'));
+for (const period of ['today', 'month', 'total']) assert(html.includes('data-catalog-views="' + period + '"'));
+
+const workerSource = await fs.readFile(new URL('../redwolf/view-worker.js', import.meta.url), 'utf8');
+const worker = (await import('data:text/javascript;base64,' + Buffer.from(
+  'const revision = "test"; const destinations = ' + JSON.stringify({[id]: current[0].url}) + ';\n' + workerSource
+).toString('base64'))).default;
+const counters = new Map();
+const VIEWS = {
+  prepare: sql => ({bind: (...keys) => ({
+    async run() { counters.set(keys[0], (counters.get(keys[0]) ?? 0) + 1); },
+    async all() {
+      assert.match(sql, /^SELECT/);
+      return {results: keys.filter(key => counters.has(key)).map(key => ({key, count: counters.get(key)}))};
+    },
+    sql,
+  })}),
+  batch: statements => Promise.all(statements.map(statement => statement.sql.startsWith('SELECT') ? statement.all() : statement.run())),
+};
+const call = (pathname, init, env = {VIEWS}) => worker.fetch(new Request('https://redwolfcorp.pages.dev' + pathname, init), env);
+const stats = '/api/catalog-views';
+const visit = {method: 'POST', headers: {'Sec-Fetch-Site': 'same-origin'}};
+assert.equal((await (await call(stats)).json()).total, 0);
+assert.equal((await call(stats, {method: 'POST'})).status, 403);
+for (let i = 0; i < 2; i++) await call(stats, visit);
+const before = await (await call(stats)).json();
+assert.deepEqual([before.today, before.month, before.total, before.models[id]], [2, 2, 2, 0]);
+const link = '/go/' + id;
+assert.equal((await call(link, {method: 'HEAD'})).status, 302);
+assert.equal((await call(link, {headers: {'Sec-Purpose': 'prefetch'}})).status, 302);
+const opened = await call(link);
+assert.equal(opened.status, 302);
+assert.equal(opened.headers.get('Location'), current[0].url);
+assert.equal((await (await call(stats)).json()).models[id], 1);
+assert.equal((await call('/go/' + '0'.repeat(24))).status, 404);
+assert.equal((await call(link, undefined, {})).status, 302);

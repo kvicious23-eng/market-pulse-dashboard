@@ -1,11 +1,13 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {discoverPublicBrands} from './build-public-dashboard.mjs';
 
 const escape = value => String(value).replace(/[&<>"']/g, char =>
   ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[char]);
 const won = new Intl.NumberFormat('ko-KR');
+const modelId = ({brand, model}) => createHash('sha256').update(JSON.stringify([brand.toLowerCase(), model.toLowerCase()])).digest('hex').slice(0, 24);
 const specificationLabels = {cpu: 'CPU', ram: 'RAM', gpu: 'GPU', screen: '\uD654\uBA74 \uC0AC\uC591', os: '\uC6B4\uC601\uCCB4\uC81C'};
 
 function productSpecifications(values) {
@@ -77,13 +79,14 @@ export function collectRedwolfProducts(dashboards, {showPrices}) {
 }
 
 export function renderRedwolfCatalog(template, products) {
-  const card = ({brand, model, category, specifications, price, cardDiscountApplied, url}) => `      <li>
-        <a class="card" href="${escape(url)}">
+  const card = ({brand, model, category, specifications, price, cardDiscountApplied}) => `      <li>
+        <a class="card" href="/go/${modelId({brand, model})}">
           <span class="brand">${escape(brand)}</span>
           <h3>${escape(model)}</h3>
           ${category ? `<p class="category">${escape(category)}</p>` : ''}
           ${renderSpecifications(specifications)}
           ${Number.isSafeInteger(price) ? `<p class="price"><span>${cardDiscountApplied ? '카드 혜택 반영 최종가' : '최종가'}</span><strong>${won.format(price)}원</strong></p>` : ''}
+          <p class="model-views">&#45572;&#51201; &#51312;&#54924;&#49688; <strong data-model-views="${modelId({brand, model})}">&mdash;</strong></p>
           <span class="action">쿠팡에서 보기 <span aria-hidden="true">↗</span></span>
         </a>
       </li>`;
@@ -111,12 +114,18 @@ export async function buildRedwolfCatalog(output) {
   if ((await fs.readdir(output)).length) throw Error('Redwolf output directory must be empty');
   await fs.writeFile(path.join(output, 'index.html'), renderRedwolfCatalog(template, products));
   await fs.copyFile(new URL('catalog.css', assets), path.join(output, 'catalog.css'));
+  await fs.copyFile(new URL('views.js', assets), path.join(output, 'views.js'));
+  const worker = await fs.readFile(new URL('view-worker.js', assets), 'utf8');
+  const routes = JSON.stringify(Object.fromEntries(products.map(product => [modelId(product), product.url])));
+  const revision = createHash('sha256').update(worker).update(routes).digest('hex');
+  await fs.writeFile(path.join(output, '_worker.js'), 'const revision = ' + JSON.stringify(revision) +
+    ';\nconst destinations = ' + routes + ';\n' + worker);
   await fs.writeFile(path.join(output, '_headers'), [
     '/*',
     '  Cache-Control: no-cache',
     '  X-Content-Type-Options: nosniff',
     '  Referrer-Policy: no-referrer',
-    "  Content-Security-Policy: default-src 'none'; style-src 'self'; base-uri 'none'; frame-ancestors 'none'",
+    "  Content-Security-Policy: default-src 'none'; style-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'",
     '',
   ].join('\n'));
   console.log('Redwolf public products: ' + products.length);
