@@ -1,6 +1,6 @@
 param([string]$RepoPath=(Split-Path $PSScriptRoot -Parent))
 $ErrorActionPreference='Stop'
-$edge=Join-Path ${env:ProgramFiles(x86)} 'Microsoft\Edge\Application\msedge.exe'
+$edge=Join-Path (Join-Path $env:SystemDrive 'Program Files (x86)') 'Microsoft\Edge\Application\msedge.exe'
 $profile=Join-Path $env:LOCALAPPDATA 'MarketPulse\SupplierEdgeDaily'
 $extension=Join-Path $RepoPath 'supplier-hub-extension'
 if(!(Test-Path -LiteralPath (Join-Path $extension 'manifest.json'))){throw 'Supplier extension missing'}
