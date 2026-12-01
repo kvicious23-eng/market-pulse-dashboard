@@ -78,15 +78,15 @@ export function collectRedwolfProducts(dashboards, {showPrices}) {
   return products.sort((a, b) => a.brand.localeCompare(b.brand, 'ko') || a.model.localeCompare(b.model, 'ko'));
 }
 
-export function renderRedwolfCatalog(template, products) {
-  const card = ({brand, model, category, specifications, price, cardDiscountApplied}) => `      <li>
-        <a class="card" href="/go/${modelId({brand, model})}">
+export function renderRedwolfCatalog(template, products, {trackViews = false} = {}) {
+  const card = ({brand, model, category, specifications, price, cardDiscountApplied, url}) => `      <li>
+        <a class="card" href="${trackViews ? "/go/" + modelId({brand, model}) : escape(url)}">
           <span class="brand">${escape(brand)}</span>
           <h3>${escape(model)}</h3>
           ${category ? `<p class="category">${escape(category)}</p>` : ''}
           ${renderSpecifications(specifications)}
           ${Number.isSafeInteger(price) ? `<p class="price"><span>${cardDiscountApplied ? '카드 혜택 반영 최종가' : '최종가'}</span><strong>${won.format(price)}원</strong></p>` : ''}
-          <p class="model-views">&#45572;&#51201; &#51312;&#54924;&#49688; <strong data-model-views="${modelId({brand, model})}">&mdash;</strong></p>
+          ${trackViews ? `<p class="model-views">&#45572;&#51201; &#51312;&#54924;&#49688; <strong data-model-views="${modelId({brand, model})}">&mdash;</strong></p>` : ''}
           <span class="action">쿠팡에서 보기 <span aria-hidden="true">↗</span></span>
         </a>
       </li>`;
@@ -96,10 +96,13 @@ export function renderRedwolfCatalog(template, products) {
   const note = products.some(product => Number.isSafeInteger(product.price))
     ? '<p class="pricing-note">표시 가격은 수집 시점 기준이에요. 카드 혜택과 결제 금액은 쿠팡에서 확인해 주세요.</p>'
     : '';
-  return template.replace('<!-- catalog -->', () => listing).replace('<!-- pricing-note -->', () => note);
+  const shell = trackViews ? template : template
+    .replace(/\s*<section class="visit-counts"[\s\S]*?<\/section>/, '')
+    .replace(/\s*<script src="\/views\.js" defer><\/script>/, '');
+  return shell.replace('<!-- catalog -->', () => listing).replace('<!-- pricing-note -->', () => note);
 }
 
-export async function buildRedwolfCatalog(output) {
+export async function buildRedwolfCatalog(output, {trackViews = false} = {}) {
   const root = new URL('../brand/', import.meta.url);
   const assets = new URL('../redwolf/', import.meta.url);
   const config = JSON.parse(await fs.readFile(new URL('../config/redwolf-public.json', import.meta.url), 'utf8'));
@@ -112,14 +115,16 @@ export async function buildRedwolfCatalog(output) {
   const template = await fs.readFile(new URL('index.html', assets), 'utf8');
   await fs.mkdir(output, {recursive: true});
   if ((await fs.readdir(output)).length) throw Error('Redwolf output directory must be empty');
-  await fs.writeFile(path.join(output, 'index.html'), renderRedwolfCatalog(template, products));
+  await fs.writeFile(path.join(output, 'index.html'), renderRedwolfCatalog(template, products, {trackViews}));
   await fs.copyFile(new URL('catalog.css', assets), path.join(output, 'catalog.css'));
-  await fs.copyFile(new URL('views.js', assets), path.join(output, 'views.js'));
-  const worker = await fs.readFile(new URL('view-worker.js', assets), 'utf8');
-  const routes = JSON.stringify(Object.fromEntries(products.map(product => [modelId(product), product.url])));
-  const revision = createHash('sha256').update(worker).update(routes).digest('hex');
-  await fs.writeFile(path.join(output, '_worker.js'), 'const revision = ' + JSON.stringify(revision) +
-    ';\nconst destinations = ' + routes + ';\n' + worker);
+  if (trackViews) {
+    await fs.copyFile(new URL('views.js', assets), path.join(output, 'views.js'));
+    const worker = await fs.readFile(new URL('view-worker.js', assets), 'utf8');
+    const routes = JSON.stringify(Object.fromEntries(products.map(product => [modelId(product), product.url])));
+    const revision = createHash('sha256').update(worker).update(routes).digest('hex');
+    await fs.writeFile(path.join(output, '_worker.js'), 'const revision = ' + JSON.stringify(revision) +
+      ';\nconst destinations = ' + routes + ';\n' + worker);
+  }
   await fs.writeFile(path.join(output, '_headers'), [
     '/*',
     '  Cache-Control: no-cache',
@@ -134,5 +139,5 @@ export async function buildRedwolfCatalog(output) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const output = process.argv[2];
   if (!output) throw Error('Explicit empty Redwolf output directory required');
-  await buildRedwolfCatalog(output);
+  await buildRedwolfCatalog(output, {trackViews: process.env.REDWOLF_VIEWS_ENABLED === 'true'});
 }

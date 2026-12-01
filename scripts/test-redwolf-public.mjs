@@ -36,7 +36,10 @@ assert.deepEqual(current, [{
   price: 600_000,
   cardDiscountApplied: true,
 }]);
-const html = renderRedwolfCatalog(template, current);
+const html = renderRedwolfCatalog(template, current, {trackViews: true});
+const staticHtml = renderRedwolfCatalog(template, current);
+assert(!staticHtml.includes('data-catalog-views') && !staticHtml.includes('/views.js'));
+assert(staticHtml.includes(current[0].url.replace('&', '&amp;')));
 assert.match(html, /<header\b[\s\S]*?<p>[^<]+<\/p>\s*<p class="pricing-note">[^<]+<\/p>\s*<\/div>\s*<\/header>/);
 assert.doesNotMatch(html.match(/<footer\b[\s\S]*?<\/footer>/)[0], /pricing-note/);
 assert.match(html, /600,000원/);
