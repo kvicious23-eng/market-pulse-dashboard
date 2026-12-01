@@ -14,7 +14,7 @@ if (!/^[a-f\d]{32}$/.test(accountId ?? '') || !token || !directory) {
 }
 
 const trackViews = process.env.REDWOLF_VIEWS_ENABLED === 'true';
-const assetFiles = trackViews ? ['index.html', 'catalog.css', 'young4ty-squad.webp', 'views.js'] : ['index.html', 'catalog.css', 'young4ty-squad.webp'];
+const assetFiles = trackViews ? ['index.html', 'catalog.css', 'young4ty-squad.webp', 'coupang-logo.svg', 'views.js'] : ['index.html', 'catalog.css', 'young4ty-squad.webp', 'coupang-logo.svg'];
 const files = [...assetFiles, '_headers', ...(trackViews ? ['_worker.js'] : [])];
 const entries = await fs.readdir(directory, {withFileTypes: true});
 if (entries.length !== files.length || entries.some(entry => !entry.isFile() || !files.includes(entry.name))) {

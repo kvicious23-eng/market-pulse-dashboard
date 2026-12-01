@@ -117,7 +117,7 @@ export function renderRedwolfCatalog(template, products, {trackViews = false} = 
     ? `<ul class="cards">\n${products.map(card).join('\n')}\n    </ul>`
     : '<p class="empty">현재 공개된 상품이 없어요.</p>';
   const note = products.some(product => Number.isSafeInteger(product.price) || Number.isSafeInteger(product.listPrice))
-    ? '<p class="pricing-note">최종가격은 다를 수 있으니 카드 혜택과 결제 금액은 쿠팡에서 직접 확인해 주세요.</p>'
+    ? '<p class="pricing-note">최종가격은 다를 수 있으니 카드 혜택과 결제 금액은<br><span class="coupang-delivery"><img src="/coupang-logo.svg" width="307" height="70" alt="쿠팡">로켓배송에서</span> 직접 확인하세요</p>'
     : '';
   const shell = trackViews ? template : template
     .replace(/\s*<section class="visit-counts"[\s\S]*?<\/section>/, '')
@@ -153,6 +153,7 @@ export async function buildRedwolfCatalog(output, {trackViews = false} = {}) {
   const styles = await fs.readFile(new URL('catalog.css', assets), 'utf8');
   await fs.writeFile(path.join(output, 'catalog.css'), styles + '\n' + brandStyles.join('\n') + '\n');
   await fs.copyFile(new URL('young4ty-squad.webp', assets), path.join(output, 'young4ty-squad.webp'));
+  await fs.copyFile(new URL('coupang-logo.svg', assets), path.join(output, 'coupang-logo.svg'));
   if (trackViews) {
     await fs.copyFile(new URL('views.js', assets), path.join(output, 'views.js'));
     const worker = await fs.readFile(new URL('view-worker.js', assets), 'utf8');
