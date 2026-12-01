@@ -55,10 +55,23 @@ const connector=new SupplierConnector({
     return (await chrome.scripting.executeScript({target:{tabId:id},func:submitSupplierLogin,args:[username,password]}))[0]?.result;
   }
 });
+const supplierBrowser=/Edg\//.test(navigator.userAgent)?'edge':'chrome';
+async function handoff(action){
+  const reply=await native('daily_status',{browser:supplierBrowser,handoff:action,day:kstDay(Date.now())});
+  return reply?.ready===true;
+}
 const daily=new DailyCsv({
+  claim:()=>handoff('claim'),
+  reserve:()=>handoff('reserve'),
+  release:()=>handoff('release'),
+  unclicked:()=>handoff('unclicked'),
+  blocked:()=>handoff('blocked'),
   now:()=>Date.now(),load:async()=>(await chrome.storage.local.get('dailyCsv')).dailyCsv,
   save:async value=>chrome.storage.local.set({dailyCsv:value}),
-  signal:()=>native('morning_status'),authenticate:()=>connector.check(),authState:()=>connector.read(),
+  signal:()=>native('morning_status'),authenticate:async()=>{
+    if(supplierBrowser==='edge' && !(await connector.read()).enabled)await connector.save({...await connector.read(),enabled:true});
+    return connector.check();
+  },authState:()=>connector.read(),
   prepare:async()=>{
     const id=(await chrome.storage.local.get('premium')).premium?.tabId;
     if(!await tab(id))return {ok:false,reason:'csv_page_not_ready'};
@@ -113,7 +126,7 @@ chrome.runtime.onInstalled.addListener(()=>schedule());
 chrome.runtime.onStartup.addListener(async()=>{await schedule();await daily.tick();});
 chrome.alarms.onAlarm.addListener(async alarm=>{
   if(alarm.name===DAILY_CSV_ALARM)await daily.tick();
-  else if(alarm.name===CHECK_ALARM && (await daily.read()).day===kstDay(Date.now()) && (await connector.read()).enabled){await connector.check();await daily.tick();}
+  else if(alarm.name===CHECK_ALARM && (await daily.read()).day===kstDay(Date.now()) && (await connector.read()).enabled){if(supplierBrowser==='chrome'||await handoff('claim'))await connector.check();await daily.tick();}
 });
 // Observe actual file completion, not the scanner's initial download request.
 chrome.downloads.onChanged.addListener(async delta=>{

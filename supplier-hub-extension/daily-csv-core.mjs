@@ -34,6 +34,7 @@ export class DailyCsv {
     try {
       const day=kstDay(this.io.now());
       if(job.day===day&&job.stage==='complete') {await this.io.publishStatus();return job;}
+      if(this.io.claim && !await this.io.claim())return job;
       if(job.day!==day){
         const signal=await this.io.signal();
         if(!signal?.ready||signal.day!==day)return job;
@@ -56,6 +57,7 @@ export class DailyCsv {
       if(job.stage==='authentication'){
         const auth=await this.io.authenticate();
         if(auth?.status!=='connected'){
+          if(['access_blocked','verification_required','login_failed'].includes(auth?.status))await this.io.blocked?.();
           const waiting=['checking','logging_in','connection_error','unverified'].includes(auth?.status);
           const retries=(job.authChecks||0)+1;
           return this.set(job,{stage:waiting&&retries<5?'authentication':'stopped',authChecks:retries,reason:auth?.reason||'authentication_unconfirmed'});
@@ -65,6 +67,7 @@ export class DailyCsv {
       if(job.stage==='page'){
         const page=await this.io.openPage(!job.pageChecks);
         if(page?.status!=='page_opened'){
+          if(['access_blocked','verification'].includes(page?.status))await this.io.blocked?.();
           if(page?.status==='login_required')return this.set(job,{stage:'authentication',reason:'premium_login_required'});
           const retries=(job.pageChecks||0)+1;
           return this.set(job,{stage:page?.status==='unverified'&&retries<5?'page':'stopped',pageChecks:retries,reason:page?.reason||'csv_page_not_ready'});
@@ -78,11 +81,15 @@ export class DailyCsv {
         }
         // Arm only after readiness, before the actual click. Unknown click errors
         // remain durable and must never be blindly retried after worker restart.
+        if(this.io.reserve && !await this.io.reserve())return job;
         job=await this.set(job,{stage:'download',reason:'awaiting_download',requestedAt:new Date(this.io.now()).toISOString()});
         const click=await this.io.click();
         if(!click?.ok){
           const retries=(job.pageChecks||0)+1;
-          if(click?.clicked===false&&['csv_button_missing','csv_page_not_ready'].includes(click.reason))return this.set(job,{stage:retries<5?'page':'stopped',pageChecks:retries,reason:click.reason,previousRequestedAt:job.requestedAt,requestedAt:null,noClickConfirmed:true});
+          if(click?.clicked===false&&['csv_button_missing','csv_page_not_ready'].includes(click.reason)){
+            await this.io.unclicked?.();
+            return this.set(job,{stage:retries<5?'page':'stopped',pageChecks:retries,reason:click.reason,previousRequestedAt:job.requestedAt,requestedAt:null,noClickConfirmed:true});
+          }
           return this.set(job,{stage:'stopped',reason:click?.reason||'csv_click_error'});
         }
       }
@@ -124,6 +131,8 @@ export class DailyCsv {
         return this.set(job,{stage:'complete',reason:'csv_validated_publish_queued',asOfDate:checked.asOfDate,monthThrough:checked.monthThrough});
       }
       return job;
-    }catch{return this.set(job,{reason:'daily_local_connection_error'});}finally{this.running=false;}
+    }catch{return this.set(job,{reason:'daily_local_connection_error'});}finally{
+      try{const state=await this.read();if(state.day===kstDay(this.io.now())&&state.stage==='stopped'&&!state.requestedAt&&['local_host_or_browser_error','supplier_tab_error','supplier_open_error','supplier_probe_error','supplier_tab_refresh_error'].includes(state.reason))await this.io.release?.();}finally{this.running=false;}
+    }
   }
 }

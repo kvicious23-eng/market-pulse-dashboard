@@ -22,6 +22,10 @@ $hostJson = @{name='com.marketpulse.supplierhub';description='Market Pulse Suppl
 $registry = 'HKCU:\Software\Google\Chrome\NativeMessagingHosts\com.marketpulse.supplierhub'
 New-Item -Path $registry -Force | Out-Null
 Set-Item -Path $registry -Value $hostManifest
+$edgeRegistry='HKCU:\Software\Microsoft\Edge\NativeMessagingHosts\com.marketpulse.supplierhub'
+New-Item -Path $edgeRegistry -Force | Out-Null
+Set-Item -Path $edgeRegistry -Value $hostManifest
+. (Join-Path $PSScriptRoot 'register-supplier-edge.ps1')
 $runner=Join-Path $RepoPath 'scripts\run-supplier-metrics-upload.ps1'
 $arguments='-NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File "'+$runner+'" -RepoPath "'+$RepoPath+'"'
 $action=New-ScheduledTaskAction -Execute "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -Argument $arguments

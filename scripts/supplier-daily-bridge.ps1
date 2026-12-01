@@ -17,7 +17,32 @@ function Start-PendingSupplierPublication($Queue) {
 try {
   $request=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($RequestBase64)) | ConvertFrom-Json
   $result=@{ok=$false;reason='invalid_operation'}
-  if ($request.operation -eq 'morning_status') {
+  if ($request.operation -eq 'daily_status' -and $request.handoff) {
+    $browser=[string]$request.browser
+    $action=[string]$request.handoff
+    if($browser -cnotin @('chrome','edge') -or $action -cnotin @('claim','reserve','release','unclicked','blocked') -or $request.day -cne $date){throw 'Invalid handoff request'}
+    $lock=Enter-MarketPulseRepositoryLock $RepoPath 3
+    try {
+      $file=Join-Path $RepoPath 'reportssupplier-browser-owner.json'
+      $owner=Read-SupplierLocalState $file
+      $queue=Read-SupplierLocalState $queuePath
+      if(!$owner -or $owner.day -cne $date){
+        $owner=[pscustomobject]@{day=$date;browser='chrome';claimed=$false;reserved=$false;blocked=$false;seenAt=$null}
+      }
+      $ready=$now.Hour -ge 8 -and !($queue -and $queue.day -ceq $date)
+      if($ready -and $action -ceq 'claim' -and $browser -ceq 'edge' -and !$owner.blocked -and (!$owner.claimed -or (!$owner.seenAt -or ($now-[DateTimeOffset]::Parse($owner.seenAt)).TotalMinutes -ge 5)) -and !$owner.reserved -and $now.TimeOfDay -ge [timespan]'08:05:00'){$owner.browser='edge'}
+      $allowed=$ready -and $owner.browser -ceq $browser
+      if($allowed){
+        if($action -ceq 'claim'){$owner.claimed=$true;$owner.seenAt=$now.ToString('o')}
+        if($action -ceq 'blocked'){$owner.blocked=$true}
+        if($action -ceq 'unclicked'){$owner.reserved=$false}
+        if($action -ceq 'reserve'){$allowed=!$owner.reserved;$owner.reserved=$true}
+        if($action -ceq 'release' -and $browser -ceq 'chrome' -and !$owner.blocked -and !$owner.reserved){$owner.browser='edge';$owner.claimed=$false}
+        Save-SupplierLocalState $file $owner
+      }
+      $result=@{ok=$true;ready=$allowed;day=$date}
+    } finally {$lock.ReleaseMutex();$lock.Dispose()}
+  } elseif ($request.operation -eq 'morning_status') {
     $signal=Get-SupplierInventorySignal $now
     # Preserve the trusted Edge acknowledgement when available, without making
     # inventory depend on a price run or a pending/failed recovery receipt.
