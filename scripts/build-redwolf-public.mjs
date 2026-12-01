@@ -7,6 +7,7 @@ import {discoverPublicBrands} from './build-public-dashboard.mjs';
 const escape = value => String(value).replace(/[&<>"']/g, char =>
   ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[char]);
 const won = new Intl.NumberFormat('ko-KR');
+const brandKey = brand => createHash('sha256').update(brand).digest('hex').slice(0, 16);
 const modelId = ({brand, model}) => createHash('sha256').update(JSON.stringify([brand.toLowerCase(), model.toLowerCase()])).digest('hex').slice(0, 24);
 const specificationLabels = {cpu: 'CPU', ram: 'RAM', ssd: 'SSD', gpu: 'GPU', os: '\uC6B4\uC601\uCCB4\uC81C'};
 
@@ -65,27 +66,40 @@ export function collectRedwolfProducts(dashboards, {showPrices}) {
       }
       const specifications = productSpecifications(product.specifications);
       const price = showPrices ? finalPrice(offers[0]) : null;
+      const listPrice = Number.isSafeInteger(offers[0].observedListPrice) && offers[0].observedListPrice > 0
+        ? offers[0].observedListPrice : null;
       products.push({
         brand,
         model,
         category: product.category?.trim() || '',
         url,
         ...(Object.keys(specifications).length && {specifications}),
-        ...(showPrices && {price, cardDiscountApplied: price !== null && offers[0].cardDiscount > 0}),
+        ...(showPrices && {price, listPrice, cardDiscountApplied: price !== null && offers[0].cardDiscount > 0}),
       });
     }
   }
   return products.sort((a, b) => a.brand.localeCompare(b.brand, 'ko') || a.model.localeCompare(b.model, 'ko'));
 }
 
+function renderPrices({price, listPrice, cardDiscountApplied}) {
+  if (!Number.isSafeInteger(listPrice) && !Number.isSafeInteger(price)) return '';
+  const list = Number.isSafeInteger(listPrice)
+    ? '<span class="list-price">\uD45C\uC2DC\uAC00 ' + won.format(listPrice) + '\uC6D0</span>' : '';
+  const label = cardDiscountApplied
+    ? '\uCD5C\uB300 \uAD6C\uB9E4\uD61C\uD0DD\uAC00' : '\uCD5C\uC885\uAC00';
+  const final = Number.isSafeInteger(price)
+    ? '<span>' + label + '</span><strong>~' + won.format(price) + '\uC6D0</strong>' : '';
+  return '<p class="price">' + list + final + '</p>';
+}
+
 export function renderRedwolfCatalog(template, products, {trackViews = false} = {}) {
-  const card = ({brand, model, category, specifications, price, cardDiscountApplied, url}) => `      <li>
+  const card = ({brand, model, category, specifications, price, listPrice, cardDiscountApplied, url}) => `      <li>
         <a class="card" href="${trackViews ? "/go/" + modelId({brand, model}) : escape(url)}">
-          <span class="brand">${escape(brand)}</span>
+          <span class="brand" data-brand-key="${brandKey(brand)}">${escape(brand)}</span>
           <h3>${escape(model)}</h3>
           ${category ? `<p class="category">${escape(category)}</p>` : ''}
           ${renderSpecifications(specifications)}
-          ${Number.isSafeInteger(price) ? `<p class="price"><span>${cardDiscountApplied ? '카드 혜택 반영 최종가' : '최종가'}</span><strong>${won.format(price)}원</strong></p>` : ''}
+          ${renderPrices({price, listPrice, cardDiscountApplied})}
           ${trackViews ? `<p class="model-views">&#45572;&#51201; &#51312;&#54924;&#49688; <strong data-model-views="${modelId({brand, model})}">&mdash;</strong></p>` : ''}
           <span class="action">쿠팡에서 보기 <span aria-hidden="true">↗</span></span>
         </a>
@@ -93,7 +107,7 @@ export function renderRedwolfCatalog(template, products, {trackViews = false} = 
   const listing = products.length
     ? `<ul class="cards">\n${products.map(card).join('\n')}\n    </ul>`
     : '<p class="empty">현재 공개된 상품이 없어요.</p>';
-  const note = products.some(product => Number.isSafeInteger(product.price))
+  const note = products.some(product => Number.isSafeInteger(product.price) || Number.isSafeInteger(product.listPrice))
     ? '<p class="pricing-note">표시 가격은 수집 시점 기준이에요. 카드 혜택과 결제 금액은 쿠팡에서 확인해 주세요.</p>'
     : '';
   const shell = trackViews ? template : template
@@ -107,16 +121,28 @@ export async function buildRedwolfCatalog(output, {trackViews = false} = {}) {
   const assets = new URL('../redwolf/', import.meta.url);
   const config = JSON.parse(await fs.readFile(new URL('../config/redwolf-public.json', import.meta.url), 'utf8'));
   if (typeof config.showPrices !== 'boolean') throw Error('Explicit Redwolf price visibility required');
-  const dashboards = await Promise.all((await discoverPublicBrands(root)).map(async brand => {
-    const source = await fs.readFile(new URL(encodeURIComponent(brand) + '/market-data.js', root), 'utf8');
-    return JSON.parse(source.replace(/^\s*window\.MARKET_DATA\s*=\s*/, '').replace(/;\s*$/, ''));
+  const sources = await Promise.all((await discoverPublicBrands(root)).map(async slug => {
+    const folder = new URL(encodeURIComponent(slug) + '/', root);
+    const [data, html] = await Promise.all([
+      fs.readFile(new URL('market-data.js', folder), 'utf8'),
+      fs.readFile(new URL('index.html', folder), 'utf8'),
+    ]);
+    const dashboard = JSON.parse(data.replace(/^\s*window\.MARKET_DATA\s*=\s*/, '').replace(/;\s*$/, ''));
+    const color = html.match(/data-brand-color="(#[a-f\d]{6})"/i)?.[1];
+    return {dashboard, color};
   }));
-  const products = collectRedwolfProducts(dashboards, config);
+  const products = collectRedwolfProducts(sources.map(source => source.dashboard), config);
+  const brandStyles = sources.filter(source => source.color).map(({dashboard, color}) => {
+    const key = brandKey(dashboard.meta.brand.trim());
+    return '.brand[data-brand-key="' + key + '"] { color: ' + color +
+      '; color: color-mix(in srgb, ' + color + ' 82%, #17243a); }';
+  });
   const template = await fs.readFile(new URL('index.html', assets), 'utf8');
   await fs.mkdir(output, {recursive: true});
   if ((await fs.readdir(output)).length) throw Error('Redwolf output directory must be empty');
   await fs.writeFile(path.join(output, 'index.html'), renderRedwolfCatalog(template, products, {trackViews}));
-  await fs.copyFile(new URL('catalog.css', assets), path.join(output, 'catalog.css'));
+  const styles = await fs.readFile(new URL('catalog.css', assets), 'utf8');
+  await fs.writeFile(path.join(output, 'catalog.css'), styles + '\n' + brandStyles.join('\n') + '\n');
   if (trackViews) {
     await fs.copyFile(new URL('views.js', assets), path.join(output, 'views.js'));
     const worker = await fs.readFile(new URL('view-worker.js', assets), 'utf8');

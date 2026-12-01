@@ -10,6 +10,7 @@ const offer = {
   checkoutDiscountStatus: 'captured',
   cardBenefitStatus: 'captured',
   cardDiscount: 50_000,
+  observedListPrice: 700_000,
   preCardPrice: 650_000,
   finalPrice: 600_000,
 };
@@ -34,6 +35,7 @@ assert.deepEqual(current, [{
   category: 'Notebook',
   url: 'https://www.coupang.com/vp/products/100?itemId=200&vendorItemId=300',
   price: 600_000,
+  listPrice: 700_000,
   cardDiscountApplied: true,
 }]);
 const html = renderRedwolfCatalog(template, current, {trackViews: true});
@@ -44,10 +46,13 @@ assert.match(html, /<header\b[\s\S]*?<p>[^<]+<\/p>\s*<p class="pricing-note">[^<
 assert.doesNotMatch(html.match(/<footer\b[\s\S]*?<\/footer>/)[0], /pricing-note/);
 assert.match(html, /600,000원/);
 assert.match(html, /Model &lt;Zoom&gt;/);
+assert.match(html, /class="list-price">[^<]*700,000[^<]*<\/span>[\s\S]*?<strong>~600,000/);
+assert.match(html, /class="social-icon social-icon--instagram"[\s\S]+class="social-icon social-icon--youtube"/);
 assert.match(html, /<a class="card" href="\/go\/[a-f\d]{24}">/);
 assert.doesNotMatch(html, /78942|private|tracking|9876543|supplier|stock|inventory/i);
 const noPrices = collectRedwolfProducts(dashboards([product]), {showPrices: false});
 assert.equal(Object.hasOwn(noPrices[0], 'price'), false);
+assert.equal(Object.hasOwn(noPrices[0], 'listPrice'), false);
 assert.doesNotMatch(renderRedwolfCatalog(template, noPrices), /600,000원|표시 가격/);
 for (const fields of [{publishedPriceBasis: 'last-verified'}, {publishedPriceBasis: 'pre-card'},
   {alertEligible: false}, {cardBenefitStatus: 'review-needed'}, {finalPrice: 640_000}]) {
@@ -79,7 +84,7 @@ assert.doesNotMatch(renderRedwolfCatalog(template, current), /class="product-spe
 const withoutCardDiscount = collectRedwolfProducts(dashboards([{...product, offers: [
   {...offer, cardBenefitStatus: 'none', cardDiscount: 0, finalPrice: 650_000},
 ]}]), includePrices);
-const discountLabel = '\uCE74\uB4DC \uD61C\uD0DD \uBC18\uC601 \uCD5C\uC885\uAC00';
+const discountLabel = '\uCD5C\uB300 \uAD6C\uB9E4\uD61C\uD0DD\uAC00';
 const finalLabel = '\uCD5C\uC885\uAC00';
 assert.match(html, new RegExp('<span>' + discountLabel + '</span>'));
 assert.equal(withoutCardDiscount[0].cardDiscountApplied, false);
