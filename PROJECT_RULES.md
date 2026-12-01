@@ -1300,7 +1300,16 @@ The 08:05 standby task allows two Windows Task Scheduler retries at two-minute i
 
 ### Redwolf consumer catalog
 
-In Market Pulse product management, Redwolf public is opt-in and defaults to off. The next regular catalog/price publication carries opted-in active items into the consumer build; deselecting or disabling an item removes it at the next publication. Save selections in the operating Chrome profile. The catalog at https://redwolfcorp.pages.dev/ uploads only its generated HTML, stylesheet and headers. It exposes brand, model, category, the canonical managed Coupang link and, when valid, the verified final price after card benefits. The displayed price requires consistent current checkout and card evidence; items without it remain links. The catalog excludes inventory, competitor offers, private notes and price history. To hide prices across this catalog, set showPrices to false in config/redwolf-public.json and publish.
+In Market Pulse product management, Redwolf public is opt-in and defaults to off. Save selections in the operating Chrome profile. The next regular catalog/price publication includes opted-in active products and removes products that were deselected or disabled. The catalog at https://redwolfcorp.pages.dev/ exposes brand, model, category, saved product specifications and the canonical managed Coupang link. Keep inventory, competitor offers, private notes and price history out of the consumer build.
+
+- **표시가 (list price).** Show it when prices are enabled and the observed product-page list price is a positive integer. It can appear while the final price is unavailable or the product is sold out.
+- **Final price.** Show a verified final price for an in-stock product when the current checkout and card evidence is consistent and the pre-card price minus the card deduction matches the final price. Use 최대 구매혜택가 only when the verified card deduction is positive. Use 최종가 for a verified final price with no card deduction. Apply the tilde prefix to either final amount.
+- **일시품절 중 (temporarily sold out).** Show the badge when the collected status is sold out or the checkout check reports the buy button as missing or sold out, provided the result is not marked for review. Suppress the final amount on those cards and retain the Coupang link.
+- **Price visibility.** Set showPrices to false in config/redwolf-public.json and publish to hide both price amounts and the price disclosure. The sold-out badge and product link can still appear.
+
+**Visit counts.** The Pages worker uses the VIEWS binding for the redwolf-catalog-views Cloudflare D1 database. A page open or reload triggers a same-origin POST that adds one to Today, Month and all-time totals. Today and Month follow Asia/Seoul calendar boundaries. These totals count page loads, including repeat loads by the same visitor. A GET to a published model link adds one to that model's all-time count and redirects to the managed Coupang URL. HEAD requests, model prefetch or prerender requests and read-only GET requests to /api/catalog-views do not add counts. A prerendered catalog page counts once when activated.
+
+GitHub Actions uses the CLOUDFLARE_D1_API_TOKEN secret to provision the database and initialize the table. With the secret configured, the build includes the Pages worker, client script and counters. Without it, the catalog builds with direct Coupang links and no counter controls.
 
 ### Managed product specifications
 
