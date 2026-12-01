@@ -20,7 +20,7 @@ try {
   if ($request.operation -eq 'daily_status' -and $request.handoff) {
     $browser=[string]$request.browser
     $action=[string]$request.handoff
-    if($browser -cnotin @('chrome','edge') -or $action -cnotin @('claim','reserve','release','unclicked','blocked','inspect') -or $request.day -cne $date){throw 'Invalid handoff request'}
+    if($browser -cnotin @('chrome','edge') -or $action -cnotin @('claim','reserve','release','unclicked','blocked','inspect','restored') -or $request.day -cne $date){throw 'Invalid handoff request'}
     $lock=Enter-MarketPulseRepositoryLock $RepoPath 3
     try {
       $file=Join-Path $RepoPath 'reportssupplier-browser-owner.json'
@@ -30,6 +30,13 @@ try {
         $owner=[pscustomobject]@{day=$date;browser='chrome';claimed=$false;reserved=$false;blocked=$false;seenAt=$null}
       }
       $ready=$now.Hour -ge 8 -and !($queue -and $queue.day -ceq $date)
+      # A fresh successful check by the previously blocked browser clears the hold.
+      if($action -ceq 'restored'){
+        $restored=$ready -and $browser -ceq 'chrome' -and $owner.browser -ceq 'edge' -and $owner.blocked -and !$owner.reserved
+        if($restored){$owner.blocked=$false;Save-SupplierLocalState $file $owner}
+        @{ok=$true;ready=$restored;day=$date}|ConvertTo-Json -Compress
+        return
+      }
       $checkOnly=$false
       if($ready -and $action -ceq 'claim' -and $browser -ceq 'edge' -and $owner.browser -ceq 'chrome' -and ($owner.blocked -or $owner.reserved) -and $owner.seenAt -and ($now-[DateTimeOffset]::Parse($owner.seenAt)).TotalMinutes -ge 5){$owner.browser='edge';$owner.claimed=$false;if($owner.reserved){$owner|Add-Member -Force NoteProperty watchOnly $true}}
       if($ready -and $action -ceq 'claim' -and $browser -ceq 'edge' -and !$owner.blocked -and (!$owner.claimed -or (!$owner.seenAt -or ($now-[DateTimeOffset]::Parse($owner.seenAt)).TotalMinutes -ge 5)) -and !$owner.reserved -and $now.TimeOfDay -ge [timespan]'08:05:00'){$owner.browser='edge'}

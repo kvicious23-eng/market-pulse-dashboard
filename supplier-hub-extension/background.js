@@ -152,7 +152,11 @@ chrome.runtime.onInstalled.addListener(()=>schedule());
 chrome.runtime.onStartup.addListener(async()=>{await schedule();await daily.tick();});
 chrome.alarms.onAlarm.addListener(async alarm=>{
   if(alarm.name===DAILY_CSV_ALARM)await daily.tick();
-  else if(alarm.name===CHECK_ALARM && (await daily.read()).day===kstDay(Date.now()) && (await connector.read()).enabled){if(supplierBrowser==='chrome'||await handoff('claim'))await connector.check();await daily.tick();}
+  else if(alarm.name===CHECK_ALARM && (await daily.read()).day===kstDay(Date.now()) && (await connector.read()).enabled){if(supplierBrowser==='chrome'||await handoff('claim')){
+      const auth=await connector.check();
+      if(supplierBrowser==='chrome' && auth.status==='connected')await handoff('restored');
+    }
+    await daily.tick();}
 });
 // Observe actual file completion, not the scanner's initial download request.
 chrome.downloads.onChanged.addListener(async delta=>{
@@ -183,7 +187,7 @@ chrome.runtime.onMessage.addListener((message,sender,reply)=>{
       return {state:await connector.read(),vault,premium:(await chrome.storage.local.get('premium')).premium?.report,daily:await daily.read(),publication};
     }
     if(message.type==='CHECK') {const result=await connector.check();await daily.tick();return result;}
-    if(message.type==='RETRY_LOGIN') {const result=await connector.check({manualRetry:true});if(result.status==='connected')await daily.tick();return result;}
+    if(message.type==='RETRY_LOGIN') {const result=await connector.check({manualRetry:true});if(result.status==='connected'){if(supplierBrowser==='chrome')await handoff('restored');await daily.tick();}return result;}
     if(message.type==='OPEN_PREMIUM') return premium.check(true);
     if(message.type==='CHECK_PREMIUM') return premium.check();
     if(message.type==='DOWNLOAD_CSV') {
