@@ -1,4 +1,4 @@
-﻿param([string]$RequestBase64,[string]$RepoPath=(Split-Path $PSScriptRoot -Parent))
+param([string]$RequestBase64,[string]$RepoPath=(Split-Path $PSScriptRoot -Parent))
 $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot 'supplier-daily.ps1')
 $root=Join-Path ([Environment]::GetFolderPath('UserProfile')) 'Downloads'
@@ -70,11 +70,14 @@ try {
       $check=Test-SupplierDailyCsv -Path ([string]$request.filename) -DownloadRoot $root -Day $day -RequestedAt ([DateTimeOffset]::Parse([string]$request.requestedAt))
       $result=$check
       if ($check.ok) {
-        $queue=Read-SupplierLocalState $queuePath
-        if (-not $queue -or $queue.day -ne $date) {
-          $queue=[pscustomobject]@{day=$date;filename=[string]$request.filename;requestedAt=[string]$request.requestedAt;status='queued';attempts=0;reason='csv_validated';checkedAt=$now.ToString('o')}
-          Save-SupplierLocalState $queuePath $queue
-        }
+        $lock=Enter-MarketPulseRepositoryLock $RepoPath
+        try {
+          $queue=Read-SupplierLocalState $queuePath
+          if (-not $queue -or $queue.day -ne $date) {
+            $queue=[pscustomobject]@{day=$date;filename=[string]$request.filename;requestedAt=[string]$request.requestedAt;status='queued';attempts=0;reason='csv_validated';checkedAt=$now.ToString('o')}
+            Save-SupplierLocalState $queuePath $queue
+          }
+        } finally { $lock.ReleaseMutex();$lock.Dispose() }
         Start-PendingSupplierPublication $queue
       }
     }
