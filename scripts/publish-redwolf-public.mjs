@@ -59,7 +59,15 @@ if (!result.data.success) {
 const owned = result.data.result;
 if (owned.name !== project || owned.subdomain !== project + '.pages.dev' || owned.source ||
     owned.production_branch !== 'main' || owned.deployment_configs?.production?.env_vars?.[marker]?.value !== branch) {
-  throw Error('The Cloudflare project official exists but is not marked as the Redwolf consumer site');
+  const details = {
+    requested: project + '.pages.dev',
+    assigned: owned.subdomain,
+    productionBranch: owned.production_branch,
+    source: owned.source?.type ?? null,
+    marked: owned.deployment_configs?.production?.env_vars?.[marker]?.value === branch,
+    createdOn: owned.created_on,
+  };
+  throw Error('Unexpected Cloudflare project metadata: ' + JSON.stringify(details));
 }
 if (await matchesPublishedSite()) {
   console.log('Redwolf public site already matches ' + origin);
