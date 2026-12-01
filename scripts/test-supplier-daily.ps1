@@ -65,6 +65,42 @@ try {
   (Get-Item -LiteralPath $csv).LastWriteTimeUtc=$request.UtcDateTime.AddSeconds(5)
   $valid=Test-SupplierDailyCsv $csv $root $day $request
   Check $valid.ok 'Valid all-center daily export rejected.'
+  # Exercise the 08:05 watchdog with the actual bridge decision and no site calls.
+  . (Join-Path $PSScriptRoot 'supplier-deadline.ps1')
+  & {
+    $now=[DateTimeOffset]'2026-10-04T08:04:59+09:00';$date=$now.ToString('yyyy-MM-dd')
+    $sandbox=Join-Path $temp 'deadline-test'
+    $empty=Join-Path $sandbox 'Downloads'
+    New-Item -ItemType Directory -Path $empty | Out-Null
+    $queuePath=Join-Path $sandbox 'reports\supplier-daily-queue.json'
+    $failurePath=Join-Path $sandbox 'reports\supplier-inventory-deadline.json'
+    $ownerPath=Join-Path $sandbox 'reportssupplier-browser-owner.json'
+    $ast=[Management.Automation.Language.Parser]::ParseFile((Join-Path $PSScriptRoot 'supplier-daily-bridge.ps1'),[ref]$null,[ref]$null)
+    $handoffAst=$ast.Find({param($n) $n -is [Management.Automation.Language.IfStatementAst] -and $n.Clauses[0].Item1.Extent.Text -eq '$request.operation -eq ''daily_status'' -and $request.handoff'},$true)
+    Check ($null -ne $handoffAst) 'Supplier handoff branch was unavailable.'
+    $handoff=[scriptblock]::Create($handoffAst.Clauses[0].Item2.Statements.Extent.Text -join [Environment]::NewLine)
+    $RepoPath=$sandbox
+    function Request-Handoff($browser,$action) {
+      $request=@{operation='daily_status';day=$date;browser=$browser;handoff=$action}
+      $result=$null
+      $payload=. $handoff
+      if($payload){return ($payload|ConvertFrom-Json)}
+      return $result
+    }
+    Save-SupplierLocalState $ownerPath @{day=$date;browser='edge';claimed=$false;reserved=$false;blocked=$true;seenAt=$now.ToString('o')}
+    $null=Invoke-SupplierDeadline $sandbox $empty $now
+    Check (!(Test-Path $failurePath) -and (Request-Handoff edge claim).status -eq 'inspect_only') 'Edge began recovery before the deadline with a Chrome access hold.'
+    $now=$now.AddSeconds(1)
+    $null=Invoke-SupplierDeadline $sandbox $empty $now
+    Check ((Read-SupplierLocalState $failurePath).status -eq 'publication_failed' -and (Request-Handoff edge claim).status -eq 'normal') 'Chrome access hold prevented Edge recovery at the deadline.'
+    Check (!(Request-Handoff chrome reserve).ready -and (Request-Handoff edge reserve).ready) 'Edge did not receive exclusive reservation.'
+    $null=Invoke-SupplierDeadline $sandbox $empty $now.AddMinutes(1)
+    Check (!(Request-Handoff edge reserve).ready) 'Repeated deadline reset an active Edge reservation.'
+    $rescued=Invoke-SupplierDeadline $sandbox $root $request.AddSeconds(10)
+    Check ($rescued.status -eq 'queued' -and $rescued.filename -eq $csv) 'A valid CSV was not recovered directly into the existing queue.'
+    Check (!(Request-Handoff edge claim).ready) 'A queued CSV triggered a second download.'
+    Write-Host '08:05 deadline, Chrome hold, exclusive Edge recovery, late CSV queue and repeat guard passed.'
+  }
   $batchCatalog=[pscustomobject]@{products=@([pscustomobject]@{brand='Example';itemId='1';skuId='0001'})}
   $checkedBatch=Get-SupplierMetricBatch -Catalog $batchCatalog -CsvFolders @($root,$folder) -AsOfDay $day -RequireDailyValidation -DownloadRoot $root
   Check ($checkedBatch.ByItemId['1'].stock -eq 14) 'Original CSV did not pass shared publication validation.'

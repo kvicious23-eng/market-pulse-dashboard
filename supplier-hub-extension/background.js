@@ -95,7 +95,11 @@ const daily=new DailyCsv({
   now:()=>Date.now(),load:async()=>(await chrome.storage.local.get('dailyCsv')).dailyCsv,
   save:async value=>chrome.storage.local.set({dailyCsv:value}),
   signal:()=>native('morning_status'),authenticate:async()=>{
-    if(supplierBrowser==='edge' && !(await connector.read()).enabled)await connector.save({...await connector.read(),enabled:true});
+    if(supplierBrowser==='edge'){
+      const state=await connector.read();
+      if(!state.enabled)await connector.save({...state,enabled:true});
+      await schedule();
+    }
     return connector.check();
   },authState:()=>connector.read(),
   prepare:async()=>{

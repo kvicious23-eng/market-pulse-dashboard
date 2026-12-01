@@ -129,6 +129,9 @@ export class DailyCsv {
         if(item.state!=='complete')return job;
         job=await this.set(job,{stage:'validating',reason:'download_complete',downloadId:item.id});
         const checked=await this.io.validate({filename:item.filename,day:job.day,requestedAt:job.requestedAt});
+        if(['csv_queue_busy','daily_bridge_timeout','daily_bridge_failed','daily_local_connection_error'].includes(checked?.reason)){
+          return this.set(job,{reason:checked.reason});
+        }
         if(!checked?.ok)return this.set(job,{stage:'stopped',reason:checked?.reason||'csv_validation_failed'});
         return this.set(job,{stage:'complete',reason:'csv_validated_publish_queued',asOfDate:checked.asOfDate,monthThrough:checked.monthThrough});
       }

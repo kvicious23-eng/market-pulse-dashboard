@@ -87,3 +87,11 @@ assert.deepEqual(supplierCsvNames('2027-01-01'),['basic_operation_rocket_2026120
 assert.deepEqual(supplierCsvNames('2028-03-01'),['basic_operation_rocket_2028020120280229','basic_operation_rocket_2028022920280229']);
 assert.deepEqual(supplierCsvNames('2026-11-02'),['basic_operation_rocket_2026110120261101']);
 assert.throws(()=>supplierCsvNames('2026-02-30'));
+
+f=fixture();daily=new DailyCsv(f.io);await daily.tick();f.items=[download(f)];
+f.valid={ok:false,reason:'csv_queue_busy'};await daily.tick();
+assert.equal(f.saved.stage,'validating');assert.equal(f.saved.downloadId,f.items[0].id);
+f.valid=null;await daily.tick();
+assert.equal(f.saved.stage,'complete');assert.equal(f.clicks,1);assert.equal(f.checks,2);
+assert.match(supplier,/if\(!state\.enabled\)await connector\.save\(\{\.\.\.state,enabled:true\}\);\s+await schedule\(\);/);
+console.log('Transient queue lock retries the same completed download; Edge ensures session monitoring is scheduled.');

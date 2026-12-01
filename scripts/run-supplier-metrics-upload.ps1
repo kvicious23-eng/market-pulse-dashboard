@@ -24,7 +24,7 @@ try {
   Add-Content -LiteralPath $log -Encoding UTF8 -Value ($queue.checkedAt+' Supplier metrics GitHub push completed; Pages deployment is separate.')
   exit 0
 } catch {
-  if ($queue) { $queue.status='failed';$queue.reason='publication_failed';$queue.checkedAt=[DateTimeOffset]::UtcNow.ToString('o');$queue | Add-Member -NotePropertyName nextAttemptAt -NotePropertyValue ([DateTimeOffset]::UtcNow.AddMinutes(15).ToString('o')) -Force;Save-SupplierLocalState $queuePath $queue }
+  if ($mutex -and $queue) { $queue.status='failed';$queue.reason='publication_failed';$queue.checkedAt=[DateTimeOffset]::UtcNow.ToString('o');$queue | Add-Member -NotePropertyName nextAttemptAt -NotePropertyValue ([DateTimeOffset]::UtcNow.AddMinutes(15).ToString('o')) -Force;Save-SupplierLocalState $queuePath $queue }
   $failure=switch ($phase) { 'lock' { 'repository_lock_unavailable' }; 'queue' { 'queue_read_failed' }; default { 'publication_failed' } }
   Add-Content -LiteralPath $log -Encoding UTF8 -Value ([DateTimeOffset]::UtcNow.ToString('o')+' Supplier metrics publication failed: '+$failure+'.')
   exit 1

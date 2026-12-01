@@ -70,7 +70,8 @@ try {
       $check=Test-SupplierDailyCsv -Path ([string]$request.filename) -DownloadRoot $root -Day $day -RequestedAt ([DateTimeOffset]::Parse([string]$request.requestedAt))
       $result=$check
       if ($check.ok) {
-        $lock=Enter-MarketPulseRepositoryLock $RepoPath
+        try { $lock=Enter-MarketPulseRepositoryLock $RepoPath 3 }
+        catch { @{ok=$false;reason='csv_queue_busy'} | ConvertTo-Json -Compress;return }
         try {
           $queue=Read-SupplierLocalState $queuePath
           if (-not $queue -or $queue.day -ne $date) {
