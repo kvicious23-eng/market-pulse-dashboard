@@ -1,6 +1,8 @@
 :root {
   color-scheme: light;
-  font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --font-text: "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif;
+  --font-model-price: "Segoe UI", var(--font-text);
+  font-family: var(--font-text);
   background: #f5f7fa;
   color: #17243a;
   --accent: #294667;
@@ -20,7 +22,7 @@ body { margin: 0; }
   color: inherit;
   border-bottom: 1px solid #b8c8dc;
   padding-bottom: .6rem;
-  font: 800 .95rem/1.2 system-ui, sans-serif;
+  font: 800 .95rem/1.2 var(--font-model-price);
   text-decoration: none;
   letter-spacing: .13em;
 }
@@ -109,11 +111,13 @@ h2 { margin: 0 0 1.3rem; font-size: clamp(1.25rem, 3vw, 1.75rem); letter-spacing
 .card:hover { border-color: #95aac5; box-shadow: 0 7px 24px #17243a14; }
 a:focus-visible { outline: 3px solid #597ba7; outline-offset: 4px; }
 .brand { color: var(--accent); font-size: .85rem; font-weight: 800; }
-.card h3 { font-size: 1.35rem; margin: .55rem 0 .35rem; overflow-wrap: anywhere; }
+.card h3 { font-size: 1.35rem; font-weight: 700; margin: .55rem 0 .35rem; overflow-wrap: anywhere; }
 .category, .price span { color: #4d5d74; font-size: .85rem; margin: 0; }
 .price { margin: 1.25rem 0 .8rem; display: flex; flex-direction: column; gap: .15rem; }
 .price .list-price { font-size: .78rem; margin-bottom: .16rem; }
-.price strong { font-size: 1.55rem; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
+.hero-title-brand, .brand, .card h3, .price .list-price, .price strong { font-family: var(--font-model-price); }
+.price .list-price, .price strong { font-variant-numeric: tabular-nums; }
+.price strong { font-size: 1.55rem; letter-spacing: -.035em; }
 .action {
   display: flex;
   align-items: center;
