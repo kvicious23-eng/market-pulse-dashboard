@@ -476,7 +476,7 @@
   }
 
   function renderSpecifications(product) {
-    const labels = {cpu: "CPU", ram: "RAM", gpu: "GPU", screen: "\uD654\uBA74 \uC0AC\uC591", os: "\uC6B4\uC601\uCCB4\uC81C"};
+    const labels = {cpu: "CPU", ram: "RAM", ssd: "SSD", gpu: "GPU", os: "\uC6B4\uC601\uCCB4\uC81C"};
     const entries = Object.entries(labels)
       .map(([key, label]) => [label, product.specifications?.[key]])
       .filter(([, value]) => typeof value === "string" && value.trim());
@@ -486,7 +486,7 @@
   }
 
   function legacyProductDetails(product) {
-    return [product.storage, product.display].filter(value => value && value !== product.mtm);
+    return product.storage && !product.specifications?.ssd?.trim?.() ? [product.storage] : [];
   }
 
   function renderCards() {

@@ -89,11 +89,11 @@ function Invoke-MarketPulseGit {
  $historyFile=Join-Path $repo 'dist\price-history.js'
  $historyHash=(Get-FileHash -LiteralPath $historyFile -Algorithm SHA256).Hash
  $currentTarget|Add-Member redwolfPublic $true
- $currentTarget|Add-Member specifications ([pscustomobject]@{cpu='Fixture CPU';ram='16 GB';gpu='Fixture GPU';screen='14 inch';os='Fixture OS'})
+ $currentTarget|Add-Member specifications ([pscustomobject]@{cpu='Fixture CPU';ram='16 GB';ssd='512 GB';gpu='Fixture GPU';screen='14 inch';os='Fixture OS'})
  Write-ScanRecoveryJson (Join-Path $folder 'product-catalog.json') ([pscustomobject]@{products=@($currentTarget)})
  & $importer -RepoPath $repo -ExpectedSlotStart $slot
  $sameScan=(Get-Content $dataPath -Raw -Encoding UTF8) -replace '^\s*window\.MARKET_DATA\s*=\s*','' -replace ';\s*$',''|ConvertFrom-Json
- Check ($sameScan.products[0].redwolfPublic -eq $true -and $sameScan.products[0].specifications.os -ceq 'Fixture OS') 'Same-scan retry failed to apply opt-in and specifications.'
+ Check ($sameScan.products[0].redwolfPublic -eq $true -and $sameScan.products[0].specifications.os -ceq 'Fixture OS' -and $sameScan.products[0].specifications.ssd -ceq '512 GB' -and !$sameScan.products[0].specifications.PSObject.Properties['screen']) 'Same-scan retry failed to apply opt-in and specifications.'
  Check ($sameScan.meta.snapshotAt -ceq $current.meta.snapshotAt) 'Catalogue edits replaced the scan timestamp.'
  Check (($sameScan.products[0].offers[0]|ConvertTo-Json -Depth 20 -Compress) -ceq $priceEvidence) 'Catalogue changes altered price evidence.'
  $currentTarget.redwolfPublic=$false

@@ -65,14 +65,15 @@ assert.match(renderRedwolfCatalog(template, []), /현재 공개된 상품이 없
 console.log('Redwolf selection, verified card pricing, price-off mode, link validation, HTML escaping, and data minimization passed.');
 
 const withSpecs = collectRedwolfProducts(dashboards([{...product, specifications: {
-  cpu: ' Ryzen 7 ', ram: '16 GB', gpu: ' <graphics> ', screen: '14 inch', os: 'Windows 11', skuId: 'private-sku',
+  cpu: ' Ryzen 7 ', ram: '16 GB', ssd: ' 512 GB ', gpu: ' <graphics> ', screen: '14 inch', os: 'Windows 11', skuId: 'private-sku',
 }}]), includePrices);
-assert.deepEqual(withSpecs[0].specifications, {cpu: 'Ryzen 7', ram: '16 GB', gpu: '<graphics>', screen: '14 inch', os: 'Windows 11'});
+assert.deepEqual(withSpecs[0].specifications, {cpu: 'Ryzen 7', ram: '16 GB', ssd: '512 GB', gpu: '<graphics>', os: 'Windows 11'});
 const specsHtml = renderRedwolfCatalog(template, withSpecs);
 assert.match(specsHtml, /<dt>CPU<\/dt><dd>Ryzen 7<\/dd>/);
 assert.match(specsHtml, /<dt>GPU<\/dt><dd>&lt;graphics&gt;<\/dd>/);
 assert.match(specsHtml, /<dd>Windows 11<\/dd>/);
-assert.doesNotMatch(specsHtml, /private-sku|<graphics>/);
+assert.match(specsHtml, /<dt>CPU<\/dt>[\s\S]*?<dt>RAM<\/dt>[\s\S]*?<dt>SSD<\/dt>[\s\S]*?<dt>GPU<\/dt>[\s\S]*?Windows 11/);
+assert.doesNotMatch(specsHtml, /private-sku|<graphics>|14 inch/);
 assert.doesNotMatch(renderRedwolfCatalog(template, current), /class="product-specifications"/);
 
 const withoutCardDiscount = collectRedwolfProducts(dashboards([{...product, offers: [

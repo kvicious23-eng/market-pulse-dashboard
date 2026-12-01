@@ -19,7 +19,7 @@ function Set-ManagedProductSpecifications($Product,$Config) {
   $source=$Config.PSObject.Properties['specifications']
   if (!$source) { return $false }
   $next=[ordered]@{}
-  foreach ($key in @('cpu','ram','gpu','screen','os')) {
+  foreach ($key in @('cpu','ram','ssd','gpu','os')) {
     $value=$source.Value.$key
     if ($value -is [string] -and ![string]::IsNullOrWhiteSpace($value)) { $next[$key]=$value.Trim() }
   }

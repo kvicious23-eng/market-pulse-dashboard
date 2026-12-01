@@ -1304,6 +1304,6 @@ In Market Pulse product management, Redwolf public is opt-in and defaults to off
 
 ### Managed product specifications
 
-Product management stores optional CPU, RAM, GPU, display specifications, and operating system as managed product metadata. Entered specifications appear for the same brand and model in the brand dashboard overview and detail and on opted-in Redwolf consumer cards. Blank fields are omitted. A saved empty specification form clears previously entered values on the next publication. The published snapshot preserves the metadata during price-only and inventory updates.
+Product management stores optional CPU, RAM, SSD, GPU, and operating system as managed product metadata. Entered specifications appear for the same brand and model in the brand dashboard overview and detail and on opted-in Redwolf consumer cards. Blank fields are omitted. A saved empty specification form clears previously entered values on the next publication. The published snapshot preserves the metadata during price-only and inventory updates.
 
 When an already-imported scan is retried, reconcile the saved Redwolf selection and specifications before publishing without recalculating price or history. Redwolf labels a verified amount as card-discounted only when the verified card deduction is positive.

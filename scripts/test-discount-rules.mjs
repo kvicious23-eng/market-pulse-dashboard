@@ -16,7 +16,7 @@ const scheduleScript=readTestFile("scripts/set-local-schedule.ps1","utf8");
 const dashboard=readTestFile("dist/app.js","utf8");
 const lenovoRefresh=readTestFile("scripts/update-market-data.mjs","utf8");
 const acerRefresh=readTestFile("scripts/update-acer-data.mjs","utf8");
-assert.equal(manifest.version,"1.9.83");
+assert.equal(manifest.version,"1.9.84");
 // DOM string tables include attributes/CSS/URLs; only rendered text is evidence.
 const debugContext={};
 vm.runInNewContext(source.slice(source.indexOf('function debuggerSnapshotStrings('),source.indexOf('\nasync function captureDebuggerText('))+';this.snapshot=debuggerSnapshotStrings;',debugContext);
@@ -519,12 +519,14 @@ const twoCards={role:'mine',cardBenefitStatus:'captured',cardDiscount:20000,card
   cardTerms:[{providers:['삼성'],rate:10,maxDiscount:10000},{providers:['현대'],rate:5,maxDiscount:30000}],
   srp:500000,observedListPrice:500000,preCardPrice:400000,finalPrice:380000,shipping:0,alertEligible:true,
   checkoutDiscountStatus:'captured',checkoutCouponDiscount:100000,wowInstantDiscount:0,wowCouponDiscount:0,status:'현재가 직접 확인'};
-cardDisplayContext.data.products=[{mtm:'TEST',offers:[twoCards],specifications:{cpu:'Ryzen 7',ram:'16 GB',gpu:'<graphics>',screen:'14 inch',os:'Windows 11'}}];
+cardDisplayContext.data.products=[{mtm:'TEST',offers:[twoCards],specifications:{cpu:'Ryzen 7',ram:'16 GB',ssd:'512 GB',gpu:'<graphics>',screen:'14 inch',os:'Windows 11'}}];
 cardDisplayContext.renderCards();
 assert.match(cardDisplayContext.refs.productGrid.innerHTML,/class="overview-model"[\s\S]*<strong>TEST<\/strong>[\s\S]*<small>Test<\/small>/);
 assert.match(cardDisplayContext.refs.productGrid.innerHTML,/<b>CPU<\/b> Ryzen 7/);
 assert.match(cardDisplayContext.refs.productGrid.innerHTML,/<b>GPU<\/b> &lt;graphics&gt;/);
 assert.match(cardDisplayContext.refs.productGrid.innerHTML,/Windows 11/);
+assert.match(cardDisplayContext.refs.productGrid.innerHTML,/<b>CPU<\/b>[\s\S]*?<b>RAM<\/b>[\s\S]*?<b>SSD<\/b>[\s\S]*?<b>GPU<\/b>[\s\S]*?Windows 11/);
+assert.doesNotMatch(cardDisplayContext.refs.productGrid.innerHTML,/14 inch/);
 assert.equal(cardDisplayContext.renderSpecifications({}),"");
 assert.match(cardDisplayContext.refs.productGrid.innerHTML,/10% · 최대 10,000원/);
 assert.match(cardDisplayContext.refs.productGrid.innerHTML,/5% · 최대 30,000원/);

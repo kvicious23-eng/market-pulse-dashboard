@@ -49,7 +49,7 @@ function validate(product,index){
   try{if(product.competitors)CompetitorModels.links(product);}catch(e){errors.push(e.message);}
   return errors;
 }
-const SPECIFICATION_KEYS=['cpu','ram','gpu','screen','os'];
+const SPECIFICATION_KEYS=['cpu','ram','ssd','gpu','os'];
 function readCard(card){
   const ids=parseCoupangUrl(card.querySelector('.url').value.trim());
   const previous={...products[Number(card.dataset.index)]},skuId=card.querySelector('.skuId').value.trim();

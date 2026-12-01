@@ -8,7 +8,7 @@ const escape = value => String(value).replace(/[&<>"']/g, char =>
   ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[char]);
 const won = new Intl.NumberFormat('ko-KR');
 const modelId = ({brand, model}) => createHash('sha256').update(JSON.stringify([brand.toLowerCase(), model.toLowerCase()])).digest('hex').slice(0, 24);
-const specificationLabels = {cpu: 'CPU', ram: 'RAM', gpu: 'GPU', screen: '\uD654\uBA74 \uC0AC\uC591', os: '\uC6B4\uC601\uCCB4\uC81C'};
+const specificationLabels = {cpu: 'CPU', ram: 'RAM', ssd: 'SSD', gpu: 'GPU', os: '\uC6B4\uC601\uCCB4\uC81C'};
 
 function productSpecifications(values) {
   return Object.fromEntries(Object.keys(specificationLabels)
