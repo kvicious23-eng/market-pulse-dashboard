@@ -55,7 +55,7 @@ function validateProductCatalog(products) {
       if(owner&&owner!==brand) errors.push(`${label}:duplicate-brand-slug`);
       else slugOwners.set(slug,brand);
     }
-    if(product?.nickname!==undefined&&(typeof product.nickname!=='string'||product.nickname.trim().length>12)) errors.push(label+':nickname-invalid');
+    if(product?.nickname!==undefined&&(typeof product.nickname!=='string'||product.nickname.trim().length>18)) errors.push(label+':nickname-invalid');
     if(product?.srp!==null&&product?.srp!==undefined&&(!Number.isSafeInteger(product.srp)||product.srp<=0)) errors.push(`${label}:srp-invalid`);
   }
   return [...new Set(errors)];
