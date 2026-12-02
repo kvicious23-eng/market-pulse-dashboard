@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
+import vm from 'node:vm';
 import {collectRedwolfProducts, renderRedwolfCatalog} from './build-redwolf-public.mjs';
 
 const offer = {
@@ -150,3 +151,39 @@ const reviewProducts = collectRedwolfProducts(dashboards([{...product, offers: [
 ]}]), includePrices);
 assert.doesNotMatch(renderRedwolfCatalog(template, reviewProducts), /class="sold-out"/);
 assert.match(html, /class="hero-title-brand"><img[^>]+src="\/young4ty-squad\.webp"[^>]*>Young4ty Squad<\/span>\s*<span class="hero-title-guide">SNS /);
+
+const rankingProducts = [
+  {...current[0], model: 'Sold Out', price: null, soldOut: true},
+  {...current[0], model: 'High Price', price: 900_000},
+  {...current[0], model: 'Unknown Price', price: null},
+  {...current[0], model: 'Low Price', price: 500_000},
+  {...current[0], model: 'Middle Price', price: 700_000},
+];
+const sortedHtml = renderRedwolfCatalog(template, rankingProducts, {trackViews: true});
+const rankedCards = [...sortedHtml.matchAll(/<h3>([^<]+)<\/h3>[\s\S]*?data-model-views="([^"]+)"/g)]
+  .map(([, model, id]) => {
+    const field = {dataset: {modelViews: id}};
+    return {model, field, querySelector: () => field};
+  });
+const priceOrder = ['Low Price', 'Middle Price', 'High Price', 'Sold Out', 'Unknown Price'];
+assert.deepEqual(rankedCards.map(card => card.model), priceOrder);
+const staticOrder = [...renderRedwolfCatalog(template, rankingProducts).matchAll(/<h3>([^<]+)<\/h3>/g)]
+  .map(([, model]) => model);
+assert.deepEqual(staticOrder, priceOrder);
+const viewsScript = await fs.readFile(new URL("../redwolf/views.js", import.meta.url), "utf8");
+const byModel = {"Low Price": 2, "Middle Price": 1, "High Price": 2, "Sold Out": 3, "Unknown Price": 2};
+const counts = {models: Object.fromEntries(rankedCards.map(card => [card.field.dataset.modelViews, byModel[card.model]]))};
+const list = {children: rankedCards, append(...cards) { this.children = cards; }};
+const requests = [];
+const document = {
+  querySelector: () => list,
+  querySelectorAll: selector => selector === "[data-model-views]" ? rankedCards.map(card => card.field) : [],
+};
+await vm.runInNewContext(viewsScript, {document, fetch: async (_url, options) => {
+  requests.push(options.method ?? "GET");
+  return options.method === "POST" ? {ok: false} : {ok: true, json: async () => counts};
+}});
+assert.deepEqual(requests, ["POST", "GET"]);
+assert.deepEqual(Array.from(list.children, card => card.model), ["Sold Out", "Low Price", "High Price", "Unknown Price", "Middle Price"]);
+assert.equal(rankedCards[0].field.textContent, "2");
+console.log("Redwolf ranks by descending views, then displayed price, with a read-only counter fallback.");

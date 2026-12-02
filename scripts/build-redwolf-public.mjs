@@ -113,8 +113,10 @@ export function renderRedwolfCatalog(template, products, {trackViews = false} = 
           <span class="action">쿠팡에서 보기 <span aria-hidden="true">↗</span></span>
         </a>
       </li>`;
-  const listing = products.length
-    ? `<ul class="cards">\n${products.map(card).join('\n')}\n    </ul>`
+  const purchasePrice = product => !product.soldOut && Number.isSafeInteger(product.price) ? product.price : Infinity;
+  const priceOrder = [...products].sort((a, b) => purchasePrice(a) - purchasePrice(b));
+  const listing = priceOrder.length
+    ? `<ul class="cards">\n${priceOrder.map(card).join('\n')}\n    </ul>`
     : '<p class="empty">현재 공개된 상품이 없어요.</p>';
   const note = products.some(product => Number.isSafeInteger(product.price) || Number.isSafeInteger(product.listPrice))
     ? '<p class="pricing-note"><span class="guide-line">안내된 금액은 다를 수 있으니 카드 혜택과 결제 금액은</span><span class="guide-line"><span class="coupang-delivery"><img src="/coupang-logo.svg" width="307" height="70" alt="쿠팡">로켓배송에서</span> 직접 확인하세요</span></p>'
