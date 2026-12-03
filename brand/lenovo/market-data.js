@@ -19,10 +19,10 @@ window.MARKET_DATA = {
     "updatedAt": "2026-09-14T19:42:57+09:00",
     "competitorPhase": {
       "scanSlot": "2026-12-03T15:00+09:00",
-      "state": "waiting",
+      "state": "complete",
       "count": 3,
-      "sourceRunId": null,
-      "completedAt": null
+      "sourceRunId": "d1386befc8e04701a5ea595e827c71e9",
+      "completedAt": "2026-12-03T06:19:12.060Z"
     },
     "priceCalculationPolicy": "product-page-v1",
     "pricePolicyAppliedAt": "2026-11-16T05:25:29.466Z",
@@ -132,17 +132,17 @@ window.MARKET_DATA = {
           "confidence": "A",
           "srp": null,
           "shipping": 0,
-          "observedListPrice": null,
-          "preCardPrice": null,
-          "finalPrice": null,
-          "alertEligible": false,
-          "cardBenefitStatus": "unverified",
-          "checkoutDiscountStatus": "missing",
-          "status": "경쟁모델 업데이트 중",
-          "collectionStatus": "review-needed",
-          "collectionIssue": "competitor-pending",
-          "priceCheckedAt": "2026-12-03 07:18:34",
-          "checkedAt": "2026-12-03 07:18:34",
+          "observedListPrice": 1699000,
+          "preCardPrice": 1299000,
+          "finalPrice": 1299000,
+          "alertEligible": true,
+          "cardBenefitStatus": "none",
+          "checkoutDiscountStatus": "captured",
+          "status": "현재가 직접 확인",
+          "collectionStatus": null,
+          "collectionIssue": null,
+          "priceCheckedAt": "2026-12-03 15:17:34",
+          "checkedAt": "2026-12-03 15:17:34",
           "priceBasisType": "crossed-out",
           "priceCalculationPolicy": "product-page-v1",
           "productPagePrice": 1299000,
@@ -150,11 +150,11 @@ window.MARKET_DATA = {
           "observedWowCouponDiscount": 0,
           "checkoutPreCardItemPrice": 1299000,
           "wowCouponTreatment": "none",
-          "wowCouponDiscount": null,
+          "wowCouponDiscount": 0,
           "excludedWowCouponDiscount": null,
-          "couponDiscount": null,
-          "checkoutCouponDiscount": null,
-          "wowInstantDiscount": null,
+          "couponDiscount": 400000,
+          "checkoutCouponDiscount": 400000,
+          "wowInstantDiscount": 0,
           "checkoutDiscountReason": "checkout-confirmed-absent-discount-fields-zero",
           "checkoutDiscountFieldStatus": null,
           "checkoutDiscountEvidence": [
@@ -167,20 +167,18 @@ window.MARKET_DATA = {
           "cardRate": null,
           "cardMaxDiscount": null,
           "cardBenefitText": "",
-          "cardDiscount": null,
+          "cardDiscount": 0,
           "collectionEvidence": {
             "browser": "chrome",
             "extensionVersion": "1.9.86",
-            "requestId": "7833004397e248beb6f265629ade0b67",
-            "sourceRunId": "e377c7a01fc146d88723c322e64ac857",
-            "checkedAt": "2026-12-02T22:18:34.475Z"
+            "requestId": "c9b16e488e934f9d9fd1e05d461b8661",
+            "sourceRunId": "d1386befc8e04701a5ea595e827c71e9",
+            "checkedAt": "2026-12-03T06:17:34.448Z"
           },
           "brand": "ASUS",
           "note": "16GB/512GB/W11 Home",
           "comparisonSlot": "2026-12-03T15:00+09:00",
-          "phaseState": "pending",
-          "lastVerifiedFinalPrice": 1299000,
-          "lastVerifiedPriceCheckedAt": "2026-12-03 07:18:34"
+          "phaseState": "collected"
         },
         {
           "role": "competitor",
@@ -194,116 +192,56 @@ window.MARKET_DATA = {
           "confidence": "A",
           "srp": null,
           "shipping": 0,
-          "observedListPrice": null,
-          "preCardPrice": null,
-          "finalPrice": null,
-          "alertEligible": false,
-          "cardBenefitStatus": "unverified",
-          "checkoutDiscountStatus": "missing",
-          "status": "경쟁모델 업데이트 중",
-          "collectionStatus": "review-needed",
-          "collectionIssue": "competitor-pending",
-          "priceCheckedAt": "2026-12-03 07:19:24",
-          "checkedAt": "2026-12-03 07:19:24",
+          "observedListPrice": 1349000,
+          "preCardPrice": 949000,
+          "finalPrice": 949000,
+          "alertEligible": true,
+          "cardBenefitStatus": "none",
+          "checkoutDiscountStatus": "captured",
+          "status": "현재가 직접 확인",
+          "collectionStatus": null,
+          "collectionIssue": null,
+          "priceCheckedAt": "2026-12-03 15:18:20",
+          "checkedAt": "2026-12-03 15:18:20",
           "priceBasisType": "crossed-out",
           "priceCalculationPolicy": "product-page-v1",
-          "productPagePrice": 1099000,
+          "productPagePrice": 949000,
           "checkoutCouponSource": "checkout",
           "observedWowCouponDiscount": 0,
-          "checkoutPreCardItemPrice": 1099000,
+          "checkoutPreCardItemPrice": 949000,
           "wowCouponTreatment": "none",
-          "wowCouponDiscount": null,
+          "wowCouponDiscount": 0,
           "excludedWowCouponDiscount": null,
-          "couponDiscount": null,
-          "checkoutCouponDiscount": null,
-          "wowInstantDiscount": null,
+          "couponDiscount": 400000,
+          "checkoutCouponDiscount": 150000,
+          "wowInstantDiscount": 250000,
           "checkoutDiscountReason": "checkout-confirmed-absent-discount-fields-zero",
           "checkoutDiscountFieldStatus": null,
           "checkoutDiscountEvidence": [
+            "쿠폰할인",
+            "쿠폰할인 변경",
             "와우 전용 즉시할인",
+            "쿠폰할인 변경 -150,000원",
             "와우 전용 즉시할인 -250,000원",
-            "와우회원 총 추가 혜택 -359,900원 와우 전용 즉시할인 -250,000원 와우 전용 카드 즉시할인 -109,900원 배송비 0원",
-            "최종 결제 금액 총 상품 가격 1,349,000원 와우회원 총 추가 혜택 -359,900원 와우 전용 즉시할인 -250,000원 와우 전용 카드 즉시할인 -109,900원 배송비 0원 총 결제 금액 989,100원"
+            "와우회원 총 추가 혜택 -250,000원 와우 전용 즉시할인 -250,000원 배송비 0원"
           ],
-          "cardProviders": [
-            "와우카드(KB)"
-          ],
-          "cardTerms": [
-            {
-              "rate": 10,
-              "maxDiscount": 134900,
-              "providers": [
-                "와우카드(KB)"
-              ]
-            },
-            {
-              "rate": 10,
-              "maxDiscount": 134900,
-              "providers": [
-                "KB국민",
-                "KB"
-              ]
-            },
-            {
-              "rate": 10,
-              "maxDiscount": 134900,
-              "providers": [
-                "삼성"
-              ]
-            },
-            {
-              "rate": 2,
-              "maxDiscount": 17510,
-              "providers": [
-                "신한"
-              ]
-            },
-            {
-              "rate": 10,
-              "maxDiscount": 134900,
-              "providers": [
-                "하나"
-              ]
-            },
-            {
-              "rate": 6,
-              "maxDiscount": 70000,
-              "providers": [
-                "BC"
-              ]
-            },
-            {
-              "rate": 10,
-              "maxDiscount": 134900,
-              "providers": [
-                "우리"
-              ]
-            },
-            {
-              "rate": 6,
-              "maxDiscount": 70000,
-              "providers": [
-                "NH농협"
-              ]
-            }
-          ],
-          "cardRate": 10,
-          "cardMaxDiscount": 134900,
-          "cardBenefitText": "최대 10% 카드 즉시할인 (와우카드(KB), 신한, BC, 우리, KB국민, NH농협, 하나, 삼성) - 와우 전용",
-          "cardDiscount": null,
+          "cardProviders": [],
+          "cardTerms": [],
+          "cardRate": null,
+          "cardMaxDiscount": null,
+          "cardBenefitText": "",
+          "cardDiscount": 0,
           "collectionEvidence": {
             "browser": "chrome",
             "extensionVersion": "1.9.86",
-            "requestId": "7833004397e248beb6f265629ade0b67",
-            "sourceRunId": "e377c7a01fc146d88723c322e64ac857",
-            "checkedAt": "2026-12-02T22:19:24.539Z"
+            "requestId": "c9b16e488e934f9d9fd1e05d461b8661",
+            "sourceRunId": "d1386befc8e04701a5ea595e827c71e9",
+            "checkedAt": "2026-12-03T06:18:20.792Z"
           },
           "brand": "HP",
           "note": "16GB/512GB/W11 Home",
           "comparisonSlot": "2026-12-03T15:00+09:00",
-          "phaseState": "pending",
-          "lastVerifiedFinalPrice": 989100,
-          "lastVerifiedPriceCheckedAt": "2026-12-03 07:19:24"
+          "phaseState": "collected"
         },
         {
           "role": "competitor",
@@ -317,37 +255,32 @@ window.MARKET_DATA = {
           "confidence": "A",
           "srp": null,
           "shipping": null,
-          "observedListPrice": null,
+          "observedListPrice": 1098000,
           "preCardPrice": null,
           "finalPrice": null,
           "alertEligible": false,
           "cardBenefitStatus": "unverified",
-          "checkoutDiscountStatus": "missing",
-          "status": "경쟁모델 업데이트 중",
-          "collectionStatus": "review-needed",
-          "collectionIssue": "competitor-pending",
-          "priceCheckedAt": "2026-12-03 07:19:55",
-          "checkedAt": "2026-12-03 07:19:55",
+          "checkoutDiscountStatus": "soldout",
+          "status": "품절",
+          "collectionStatus": null,
+          "collectionIssue": null,
+          "priceCheckedAt": "2026-12-03 15:18:52",
+          "checkedAt": "2026-12-03 15:18:52",
           "priceBasisType": "top-visible",
           "checkoutDiscountReason": "buy-now-button-not-found",
           "collectionEvidence": {
             "browser": "chrome",
             "extensionVersion": "1.9.86",
-            "requestId": "7833004397e248beb6f265629ade0b67",
-            "sourceRunId": "e377c7a01fc146d88723c322e64ac857",
-            "checkedAt": "2026-12-02T22:19:55.735Z"
+            "requestId": "c9b16e488e934f9d9fd1e05d461b8661",
+            "sourceRunId": "d1386befc8e04701a5ea595e827c71e9",
+            "checkedAt": "2026-12-03T06:18:52.004Z"
           },
           "brand": "ASUS",
           "note": "비보북/16GB/512GB/W11 Home",
           "comparisonSlot": "2026-12-03T15:00+09:00",
-          "phaseState": "pending",
+          "phaseState": "collected",
           "lastVerifiedFinalPrice": 1098000,
-          "lastVerifiedPriceCheckedAt": "2026-11-05 20:36:04",
-          "couponDiscount": null,
-          "checkoutCouponDiscount": null,
-          "wowInstantDiscount": null,
-          "wowCouponDiscount": null,
-          "cardDiscount": null
+          "lastVerifiedPriceCheckedAt": "2026-11-05 20:36:04"
         }
       ],
       "mtm": "83N30037KR",
