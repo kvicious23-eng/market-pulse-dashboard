@@ -1,6 +1,6 @@
 window.MARKET_DATA = {
   "meta": {
-    "snapshotAt": "2026-12-03T20:11:59+09:00",
+    "snapshotAt": "2026-12-04T07:11:49+09:00",
     "sourceFile": "아쎄르_수정.xlsx",
     "comparisonBasis": "사용자가 지정한 쿠팡 경쟁모델의 가격 구성과 실제 확인시각 비교",
     "exclusions": "품절·수집 오류·이전 회차 가격은 현재 순위와 차액에서 제외. 카드사별 조건은 개별 확인.",
@@ -9,16 +9,16 @@ window.MARKET_DATA = {
       "quickWatch": "매일 07:00 · 12:00 · 15:00 · 20:00 KST",
       "fullResearch": "기본+정밀 동시 실행",
       "dashboardSync": "GitHub Pages 자동 반영",
-      "lastAttemptAt": "2026-12-03T20:11:59+09:00",
+      "lastAttemptAt": "2026-12-04T07:11:49+09:00",
       "lastAttemptStatus": "success",
       "lastAttemptText": "Acer 수집 결과: 검증 5, 품절 3, 일부 0 / 전체 8",
-      "collectionRoute": "Windows PC · 일반 Whale 확장프로그램",
+      "collectionRoute": "Windows PC · 일반 Chrome 확장프로그램",
       "competitionValidationStatus": "coupang-models",
       "alertEvaluation": ""
     },
     "competitorPhase": {
-      "scanSlot": "2026-12-03T20:00+09:00",
-      "state": "scheduled-skip",
+      "scanSlot": "2026-12-04T07:00+09:00",
+      "state": "complete",
       "count": 0,
       "sourceRunId": null,
       "completedAt": null
@@ -29,19 +29,19 @@ window.MARKET_DATA = {
     "wowCouponPolicyAppliedAt": "2026-11-16T06:41:54.173Z",
     "brand": "Acer",
     "collectionEvidence": {
-      "browser": "whale",
+      "browser": "chrome",
       "extensionVersion": "1.9.86",
-      "scanSlot": "2026-12-03T20:00+09:00",
+      "scanSlot": "2026-12-04T07:00+09:00",
       "policyId": "chrome-07-15-whale-12-20-v1",
-      "runId": "7bc5531f08a3410dbbf47c7f6480312d",
-      "sourceRunId": "7bc5531f08a3410dbbf47c7f6480312d",
-      "startedAt": "2026-12-03T11:00:11.412Z",
-      "completedAt": "2026-12-03T11:11:59.634Z",
+      "runId": "92b3462223594b72b16065cf88746c87",
+      "sourceRunId": "92b3462223594b72b16065cf88746c87",
+      "startedAt": "2026-12-03T22:00:05.386Z",
+      "completedAt": "2026-12-03T22:11:49.764Z",
       "targetCount": 17,
       "resultCount": 17
     },
     "recoveryEvidence": null,
-    "publishedAt": "2026-12-03T20:11:59+09:00",
+    "publishedAt": "2026-12-04T07:11:49+09:00",
     "historyBrands": [
       "Acer"
     ],
@@ -62,7 +62,7 @@ window.MARKET_DATA = {
           "shipping": 0,
           "sourceType": "관리화면 등록 URL",
           "url": "https://www.coupang.com/vp/products/9681715061?itemId=28951318769&vendorItemId=95881909514",
-          "checkedAt": "2026-12-03 20:08",
+          "checkedAt": "2026-12-04 07:08",
           "condition": "정확한 Item ID와 상품페이지·주문서 할인을 직접 확인.",
           "instantDiscount": 0,
           "finalPrice": 1258140,
@@ -70,14 +70,14 @@ window.MARKET_DATA = {
           "confidence": "A",
           "cardDiscount": 0,
           "status": "현재가 직접 확인",
-          "confidenceText": "동일 Item ID의 일반 Whale 화면에서 가격 확인",
+          "confidenceText": "동일 Item ID의 일반 Chrome 화면에서 가격 확인",
           "collectionEvidence": {
-            "browser": "whale",
+            "browser": "chrome",
             "extensionVersion": "1.9.86",
-            "runId": "7bc5531f08a3410dbbf47c7f6480312d",
-            "checkedAt": "2026-12-03T11:08:50.465Z"
+            "runId": "92b3462223594b72b16065cf88746c87",
+            "checkedAt": "2026-12-03T22:08:39.848Z"
           },
-          "availabilityCheckedAt": "2026-12-03 20:09",
+          "availabilityCheckedAt": "2026-12-04 07:08",
           "srp": 1419000,
           "observedListPrice": 1419000,
           "productPagePrice": 1258140,
@@ -102,7 +102,7 @@ window.MARKET_DATA = {
           "wowCouponTreatment": "none",
           "excludedWowCouponDiscount": null,
           "wowCouponDiscount": 0,
-          "checkoutDiscountCheckedAt": "2026-12-03T11:09:05.661Z",
+          "checkoutDiscountCheckedAt": "2026-12-03T22:08:55.035Z",
           "checkoutUnparsedFields": [],
           "checkoutDiscountFieldStatus": null,
           "checkoutDiscountEvidence": [
@@ -111,12 +111,12 @@ window.MARKET_DATA = {
             "쿠폰할인 변경 -160,860원"
           ],
           "alertEligible": true,
-          "priceChange": 4550,
-          "priceTrend": "up",
-          "priceComparisonAt": "2026-12-03 15:08",
+          "priceChange": 0,
+          "priceTrend": "same",
+          "priceComparisonAt": "2026-12-03 20:08",
           "lastVerifiedFinalPrice": 1258140,
-          "lastVerifiedPriceCheckedAt": "2026-12-03 20:08",
-          "priceCheckedAt": "2026-12-03 20:08"
+          "lastVerifiedPriceCheckedAt": "2026-12-04 07:08",
+          "priceCheckedAt": "2026-12-04 07:08"
         }
       ],
       "competitorModels": [],
@@ -129,13 +129,6 @@ window.MARKET_DATA = {
         "os": "FreeDos"
       },
       "nickname": "아스파이어 GO 14",
-      "mtm": "AG14-I71M-972S",
-      "productId": "9681715061",
-      "itemId": "28951318769",
-      "vendorItemId": "95881909514",
-      "category": "Notebook",
-      "srp": 1419000,
-      "references": [],
       "supplierMetrics": {
         "stock": 3,
         "dailySales": 0,
@@ -149,7 +142,14 @@ window.MARKET_DATA = {
         "sourceDate": "2026-12-02",
         "salesBasis": "outbound",
         "source": "Supplier Hub CSV"
-      }
+      },
+      "mtm": "AG14-I71M-972S",
+      "productId": "9681715061",
+      "itemId": "28951318769",
+      "vendorItemId": "95881909514",
+      "category": "Notebook",
+      "srp": 1419000,
+      "references": []
     },
     {
       "storage": "512GB",
@@ -164,7 +164,7 @@ window.MARKET_DATA = {
           "shipping": 0,
           "sourceType": "관리화면 등록 URL",
           "url": "https://www.coupang.com/vp/products/9681715061?itemId=28951318771&vendorItemId=95881909515",
-          "checkedAt": "2026-12-03 20:09",
+          "checkedAt": "2026-12-04 07:09",
           "condition": "정확한 Item ID와 상품페이지·주문서 할인을 직접 확인.",
           "instantDiscount": 0,
           "finalPrice": 1406300,
@@ -172,14 +172,14 @@ window.MARKET_DATA = {
           "confidence": "A",
           "cardDiscount": 0,
           "status": "현재가 직접 확인",
-          "confidenceText": "동일 Item ID의 일반 Whale 화면에서 가격 확인",
+          "confidenceText": "동일 Item ID의 일반 Chrome 화면에서 가격 확인",
           "collectionEvidence": {
-            "browser": "whale",
+            "browser": "chrome",
             "extensionVersion": "1.9.86",
-            "runId": "7bc5531f08a3410dbbf47c7f6480312d",
-            "checkedAt": "2026-12-03T11:09:36.888Z"
+            "runId": "92b3462223594b72b16065cf88746c87",
+            "checkedAt": "2026-12-03T22:09:26.241Z"
           },
-          "availabilityCheckedAt": "2026-12-03 20:09",
+          "availabilityCheckedAt": "2026-12-04 07:09",
           "srp": 1559000,
           "observedListPrice": 1559000,
           "productPagePrice": 1406300,
@@ -204,7 +204,7 @@ window.MARKET_DATA = {
           "wowCouponTreatment": "none",
           "excludedWowCouponDiscount": null,
           "wowCouponDiscount": 0,
-          "checkoutDiscountCheckedAt": "2026-12-03T11:09:52.634Z",
+          "checkoutDiscountCheckedAt": "2026-12-03T22:09:41.422Z",
           "checkoutUnparsedFields": [],
           "checkoutDiscountFieldStatus": null,
           "checkoutDiscountEvidence": [
@@ -213,22 +213,15 @@ window.MARKET_DATA = {
             "쿠폰할인 변경 -152,700원"
           ],
           "alertEligible": true,
-          "priceChange": 4550,
-          "priceTrend": "up",
-          "priceComparisonAt": "2026-12-03 15:09",
+          "priceChange": 0,
+          "priceTrend": "same",
+          "priceComparisonAt": "2026-12-03 20:09",
           "lastVerifiedFinalPrice": 1406300,
-          "lastVerifiedPriceCheckedAt": "2026-12-03 20:09",
-          "priceCheckedAt": "2026-12-03 20:09"
+          "lastVerifiedPriceCheckedAt": "2026-12-04 07:09",
+          "priceCheckedAt": "2026-12-04 07:09"
         }
       ],
       "competitorModels": [],
-      "mtm": "AG14-I71M-96C5",
-      "productId": "9681715061",
-      "itemId": "28951318771",
-      "vendorItemId": "95881909515",
-      "category": "Notebook",
-      "srp": 1559000,
-      "references": [],
       "supplierMetrics": {
         "stock": 2,
         "dailySales": 0,
@@ -242,7 +235,14 @@ window.MARKET_DATA = {
         "sourceDate": "2026-12-02",
         "salesBasis": "outbound",
         "source": "Supplier Hub CSV"
-      }
+      },
+      "mtm": "AG14-I71M-96C5",
+      "productId": "9681715061",
+      "itemId": "28951318771",
+      "vendorItemId": "95881909515",
+      "category": "Notebook",
+      "srp": 1559000,
+      "references": []
     },
     {
       "storage": "1TB",
@@ -257,7 +257,7 @@ window.MARKET_DATA = {
           "shipping": 0,
           "sourceType": "관리화면 등록 URL",
           "url": "https://www.coupang.com/vp/products/9573633117?itemId=26004597899&vendorItemId=92986675922",
-          "checkedAt": "2026-12-03 20:10",
+          "checkedAt": "2026-12-04 07:10",
           "condition": "정확한 Item ID 확인. 품절 상품의 주문서 쿠폰은 미확인.",
           "instantDiscount": 500000,
           "finalPrice": 2648990,
@@ -265,16 +265,16 @@ window.MARKET_DATA = {
           "confidence": "A",
           "cardDiscount": null,
           "status": "품절",
-          "confidenceText": "동일 Item ID의 일반 Whale 화면에서 가격 확인",
+          "confidenceText": "동일 Item ID의 일반 Chrome 화면에서 가격 확인",
           "collectionEvidence": {
-            "browser": "whale",
+            "browser": "chrome",
             "extensionVersion": "1.9.86",
-            "runId": "7bc5531f08a3410dbbf47c7f6480312d",
-            "checkedAt": "2026-12-03T11:10:23.846Z"
+            "runId": "92b3462223594b72b16065cf88746c87",
+            "checkedAt": "2026-12-03T22:10:13.625Z"
           },
           "lastVerifiedFinalPrice": 2648990,
           "lastVerifiedPriceCheckedAt": "2026-12-02 07:09",
-          "availabilityCheckedAt": "2026-12-03 20:10",
+          "availabilityCheckedAt": "2026-12-04 07:10",
           "srp": 4099000,
           "observedListPrice": 3599000,
           "productPagePrice": 2648990,
@@ -307,17 +307,10 @@ window.MARKET_DATA = {
           "priceChange": null,
           "priceTrend": "unavailable",
           "priceComparisonAt": "2026-12-02 07:09",
-          "priceCheckedAt": "2026-12-03 20:10"
+          "priceCheckedAt": "2026-12-04 07:10"
         }
       ],
       "competitorModels": [],
-      "mtm": "PHN16S-71-949J",
-      "productId": "9573633117",
-      "itemId": "26004597899",
-      "vendorItemId": "92986675922",
-      "category": "Notebook",
-      "srp": 4099000,
-      "references": [],
       "supplierMetrics": {
         "stock": 1,
         "dailySales": 2,
@@ -331,7 +324,14 @@ window.MARKET_DATA = {
         "sourceDate": "2026-12-02",
         "salesBasis": "outbound",
         "source": "Supplier Hub CSV"
-      }
+      },
+      "mtm": "PHN16S-71-949J",
+      "productId": "9573633117",
+      "itemId": "26004597899",
+      "vendorItemId": "92986675922",
+      "category": "Notebook",
+      "srp": 4099000,
+      "references": []
     },
     {
       "storage": "512GB",
@@ -346,7 +346,7 @@ window.MARKET_DATA = {
           "shipping": 0,
           "sourceType": "관리화면 등록 URL",
           "url": "https://www.coupang.com/vp/products/9616664363?itemId=28714706385&vendorItemId=95655361667",
-          "checkedAt": "2026-12-03 20:10",
+          "checkedAt": "2026-12-04 07:10",
           "condition": "정확한 Item ID 확인. 품절 상품의 주문서 쿠폰은 미확인.",
           "instantDiscount": 32780,
           "finalPrice": 1529000,
@@ -354,16 +354,16 @@ window.MARKET_DATA = {
           "confidence": "A",
           "cardDiscount": null,
           "status": "품절",
-          "confidenceText": "동일 Item ID의 일반 Whale 화면에서 가격 확인",
+          "confidenceText": "동일 Item ID의 일반 Chrome 화면에서 가격 확인",
           "collectionEvidence": {
-            "browser": "whale",
+            "browser": "chrome",
             "extensionVersion": "1.9.86",
-            "runId": "7bc5531f08a3410dbbf47c7f6480312d",
-            "checkedAt": "2026-12-03T11:10:54.073Z"
+            "runId": "92b3462223594b72b16065cf88746c87",
+            "checkedAt": "2026-12-03T22:10:44.841Z"
           },
           "lastVerifiedFinalPrice": 1529000,
           "lastVerifiedPriceCheckedAt": "2026-11-12 12:09",
-          "availabilityCheckedAt": "2026-12-03 20:10",
+          "availabilityCheckedAt": "2026-12-04 07:10",
           "srp": 1689000,
           "observedListPrice": 1656220,
           "productPagePrice": 1656220,
@@ -396,17 +396,10 @@ window.MARKET_DATA = {
           "priceChange": null,
           "priceTrend": "unavailable",
           "priceComparisonAt": "2026-11-12 12:09",
-          "priceCheckedAt": "2026-12-03 20:10"
+          "priceCheckedAt": "2026-12-04 07:10"
         }
       ],
       "competitorModels": [],
-      "mtm": "SFG14-I71-57P5",
-      "productId": "9616664363",
-      "itemId": "28714706385",
-      "vendorItemId": "95655361667",
-      "category": "Notebook",
-      "srp": 1689000,
-      "references": [],
       "supplierMetrics": {
         "stock": 0,
         "dailySales": 0,
@@ -420,7 +413,14 @@ window.MARKET_DATA = {
         "sourceDate": "2026-12-02",
         "salesBasis": "outbound",
         "source": "Supplier Hub CSV"
-      }
+      },
+      "mtm": "SFG14-I71-57P5",
+      "productId": "9616664363",
+      "itemId": "28714706385",
+      "vendorItemId": "95655361667",
+      "category": "Notebook",
+      "srp": 1689000,
+      "references": []
     },
     {
       "storage": "512GB",
@@ -435,7 +435,7 @@ window.MARKET_DATA = {
           "shipping": 0,
           "sourceType": "관리화면 등록 URL",
           "url": "https://www.coupang.com/vp/products/9573633117?itemId=28714706401&vendorItemId=95655361668",
-          "checkedAt": "2026-12-03 20:11",
+          "checkedAt": "2026-12-04 07:11",
           "condition": "정확한 Item ID와 상품페이지·주문서 할인을 직접 확인.",
           "instantDiscount": null,
           "finalPrice": 1566760,
@@ -443,14 +443,14 @@ window.MARKET_DATA = {
           "confidence": "A",
           "cardDiscount": 0,
           "status": "현재가 직접 확인",
-          "confidenceText": "동일 Item ID의 일반 Whale 화면에서 가격 확인",
+          "confidenceText": "동일 Item ID의 일반 Chrome 화면에서 가격 확인",
           "collectionEvidence": {
-            "browser": "whale",
+            "browser": "chrome",
             "extensionVersion": "1.9.86",
-            "runId": "7bc5531f08a3410dbbf47c7f6480312d",
-            "checkedAt": "2026-12-03T11:11:24.346Z"
+            "runId": "92b3462223594b72b16065cf88746c87",
+            "checkedAt": "2026-12-03T22:11:16.046Z"
           },
-          "availabilityCheckedAt": "2026-12-03 20:11",
+          "availabilityCheckedAt": "2026-12-04 07:11",
           "srp": 1439000,
           "observedListPrice": 1566760,
           "productPagePrice": 1566760,
@@ -475,27 +475,20 @@ window.MARKET_DATA = {
           "wowCouponTreatment": "none",
           "excludedWowCouponDiscount": null,
           "wowCouponDiscount": 0,
-          "checkoutDiscountCheckedAt": "2026-12-03T11:11:39.574Z",
+          "checkoutDiscountCheckedAt": "2026-12-03T22:11:29.709Z",
           "checkoutUnparsedFields": [],
           "checkoutDiscountFieldStatus": null,
           "checkoutDiscountEvidence": [],
           "alertEligible": true,
           "priceChange": 0,
           "priceTrend": "same",
-          "priceComparisonAt": "2026-12-03 15:11",
+          "priceComparisonAt": "2026-12-03 20:11",
           "lastVerifiedFinalPrice": 1566760,
-          "lastVerifiedPriceCheckedAt": "2026-12-03 20:11",
-          "priceCheckedAt": "2026-12-03 20:11"
+          "lastVerifiedPriceCheckedAt": "2026-12-04 07:11",
+          "priceCheckedAt": "2026-12-04 07:11"
         }
       ],
       "competitorModels": [],
-      "mtm": "SFG16-74-70E9",
-      "productId": "9573633117",
-      "itemId": "28714706401",
-      "vendorItemId": "95655361668",
-      "category": "Notebook",
-      "srp": 1439000,
-      "references": [],
       "supplierMetrics": {
         "stock": 30,
         "dailySales": 3,
@@ -509,7 +502,14 @@ window.MARKET_DATA = {
         "sourceDate": "2026-12-02",
         "salesBasis": "outbound",
         "source": "Supplier Hub CSV"
-      }
+      },
+      "mtm": "SFG16-74-70E9",
+      "productId": "9573633117",
+      "itemId": "28714706401",
+      "vendorItemId": "95655361668",
+      "category": "Notebook",
+      "srp": 1439000,
+      "references": []
     },
     {
       "storage": "",
@@ -524,26 +524,26 @@ window.MARKET_DATA = {
           "shipping": 0,
           "sourceType": "관리화면 등록 URL",
           "url": "https://www.coupang.com/vp/products/9738841025?itemId=29147260106&vendorItemId=96070559959",
-          "checkedAt": "2026-12-03 20:05",
+          "checkedAt": "2026-12-04 07:05",
           "condition": "정확한 Item ID와 상품페이지·주문서 할인을 직접 확인.",
           "instantDiscount": 150000,
-          "finalPrice": 1883220,
-          "couponDiscount": 265780,
+          "finalPrice": 1883210,
+          "couponDiscount": 265790,
           "confidence": "A",
           "cardDiscount": 0,
           "status": "현재가 직접 확인",
-          "confidenceText": "동일 Item ID의 일반 Whale 화면에서 가격 확인",
+          "confidenceText": "동일 Item ID의 일반 Chrome 화면에서 가격 확인",
           "collectionEvidence": {
-            "browser": "whale",
+            "browser": "chrome",
             "extensionVersion": "1.9.86",
-            "runId": "7bc5531f08a3410dbbf47c7f6480312d",
-            "checkedAt": "2026-12-03T11:05:32.756Z"
+            "runId": "92b3462223594b72b16065cf88746c87",
+            "checkedAt": "2026-12-03T22:05:22.367Z"
           },
-          "availabilityCheckedAt": "2026-12-03 20:05",
+          "availabilityCheckedAt": "2026-12-04 07:05",
           "srp": 2299000,
           "observedListPrice": 2149000,
-          "productPagePrice": 1883220,
-          "preCardPrice": 1883220,
+          "productPagePrice": 1883210,
+          "preCardPrice": 1883210,
           "priceBasisType": "crossed-out",
           "cardBenefitStatus": "none",
           "publishedPriceBasis": "final",
@@ -555,43 +555,36 @@ window.MARKET_DATA = {
           "cardBenefitText": "",
           "checkoutDiscountStatus": "captured",
           "checkoutDiscountReason": "checkout-confirmed-absent-discount-fields-zero",
-          "checkoutCouponDiscount": 175780,
+          "checkoutCouponDiscount": 175790,
           "checkoutCouponSource": "checkout",
           "wowInstantDiscount": 90000,
           "priceCalculationPolicy": "product-page-v1",
           "observedWowCouponDiscount": 0,
-          "checkoutPreCardItemPrice": 1883220,
+          "checkoutPreCardItemPrice": 1883210,
           "wowCouponTreatment": "none",
           "excludedWowCouponDiscount": null,
           "wowCouponDiscount": 0,
-          "checkoutDiscountCheckedAt": "2026-12-03T11:05:47.977Z",
+          "checkoutDiscountCheckedAt": "2026-12-03T22:05:37.038Z",
           "checkoutUnparsedFields": [],
           "checkoutDiscountFieldStatus": null,
           "checkoutDiscountEvidence": [
             "쿠폰할인",
             "쿠폰할인 변경",
             "와우 전용 즉시할인",
-            "쿠폰할인 변경 -175,780원",
+            "쿠폰할인 변경 -175,790원",
             "와우 전용 즉시할인 -90,000원",
             "와우회원 총 추가 혜택 -90,000원 와우 전용 즉시할인 -90,000원 배송비 0원"
           ],
           "alertEligible": true,
-          "priceChange": 10,
-          "priceTrend": "up",
-          "priceComparisonAt": "2026-12-03 15:05",
-          "lastVerifiedFinalPrice": 1883220,
-          "lastVerifiedPriceCheckedAt": "2026-12-03 20:05",
-          "priceCheckedAt": "2026-12-03 20:05"
+          "priceChange": -10,
+          "priceTrend": "down",
+          "priceComparisonAt": "2026-12-03 20:05",
+          "lastVerifiedFinalPrice": 1883210,
+          "lastVerifiedPriceCheckedAt": "2026-12-04 07:05",
+          "priceCheckedAt": "2026-12-04 07:05"
         }
       ],
       "competitorModels": [],
-      "mtm": "SFG14-75-749N",
-      "productId": "9738841025",
-      "itemId": "29147260106",
-      "vendorItemId": "96070559959",
-      "category": "Notebook",
-      "srp": 2299000,
-      "references": [],
       "supplierMetrics": {
         "stock": 6,
         "dailySales": 0,
@@ -605,7 +598,14 @@ window.MARKET_DATA = {
         "sourceDate": "2026-12-02",
         "salesBasis": "outbound",
         "source": "Supplier Hub CSV"
-      }
+      },
+      "mtm": "SFG14-75-749N",
+      "productId": "9738841025",
+      "itemId": "29147260106",
+      "vendorItemId": "96070559959",
+      "category": "Notebook",
+      "srp": 2299000,
+      "references": []
     },
     {
       "storage": "",
@@ -620,7 +620,7 @@ window.MARKET_DATA = {
           "shipping": 0,
           "sourceType": "관리화면 등록 URL",
           "url": "https://www.coupang.com/vp/products/8880549624?itemId=25917327376&vendorItemId=92902882925",
-          "checkedAt": "2026-12-03 20:05",
+          "checkedAt": "2026-12-04 07:04",
           "condition": "정확한 Item ID 확인. 품절 상품의 주문서 쿠폰은 미확인.",
           "instantDiscount": 460000,
           "finalPrice": 2599000,
@@ -628,16 +628,16 @@ window.MARKET_DATA = {
           "confidence": "A",
           "cardDiscount": null,
           "status": "품절",
-          "confidenceText": "동일 Item ID의 일반 Whale 화면에서 가격 확인",
+          "confidenceText": "동일 Item ID의 일반 Chrome 화면에서 가격 확인",
           "collectionEvidence": {
-            "browser": "whale",
+            "browser": "chrome",
             "extensionVersion": "1.9.86",
-            "runId": "7bc5531f08a3410dbbf47c7f6480312d",
-            "checkedAt": "2026-12-03T11:05:01.530Z"
+            "runId": "92b3462223594b72b16065cf88746c87",
+            "checkedAt": "2026-12-03T22:04:51.161Z"
           },
           "lastVerifiedFinalPrice": 2599000,
           "lastVerifiedPriceCheckedAt": "2026-11-28 15:04",
-          "availabilityCheckedAt": "2026-12-03 20:05",
+          "availabilityCheckedAt": "2026-12-04 07:04",
           "srp": 4129000,
           "observedListPrice": 3669000,
           "productPagePrice": 2599000,
@@ -670,7 +670,7 @@ window.MARKET_DATA = {
           "priceChange": null,
           "priceTrend": "unavailable",
           "priceComparisonAt": "2026-11-28 15:04",
-          "priceCheckedAt": "2026-12-03 20:05"
+          "priceCheckedAt": "2026-12-04 07:04"
         }
       ],
       "competitorModels": [],
@@ -683,13 +683,6 @@ window.MARKET_DATA = {
         "gpu": "GeForce RTX 5070",
         "os": "Windows 11 Home"
       },
-      "mtm": "PHN16-73-9581",
-      "productId": "8880549624",
-      "itemId": "25917327376",
-      "vendorItemId": "92902882925",
-      "category": "Notebook",
-      "srp": 4129000,
-      "references": [],
       "supplierMetrics": {
         "stock": 4,
         "dailySales": 0,
@@ -703,7 +696,14 @@ window.MARKET_DATA = {
         "sourceDate": "2026-12-02",
         "salesBasis": "outbound",
         "source": "Supplier Hub CSV"
-      }
+      },
+      "mtm": "PHN16-73-9581",
+      "productId": "8880549624",
+      "itemId": "25917327376",
+      "vendorItemId": "92902882925",
+      "category": "Notebook",
+      "srp": 4129000,
+      "references": []
     },
     {
       "storage": "",
@@ -718,7 +718,7 @@ window.MARKET_DATA = {
           "shipping": 0,
           "sourceType": "관리화면 등록 URL",
           "url": "https://www.coupang.com/vp/products/8906279054?itemId=26011692765&vendorItemId=92993600715",
-          "checkedAt": "2026-12-03 20:04",
+          "checkedAt": "2026-12-04 07:04",
           "condition": "정확한 Item ID와 상품페이지·주문서 할인을 직접 확인.",
           "instantDiscount": 520000,
           "finalPrice": 2889000,
@@ -726,14 +726,14 @@ window.MARKET_DATA = {
           "confidence": "A",
           "cardDiscount": 0,
           "status": "현재가 직접 확인",
-          "confidenceText": "동일 Item ID의 일반 Whale 화면에서 가격 확인",
+          "confidenceText": "동일 Item ID의 일반 Chrome 화면에서 가격 확인",
           "collectionEvidence": {
-            "browser": "whale",
+            "browser": "chrome",
             "extensionVersion": "1.9.86",
-            "runId": "7bc5531f08a3410dbbf47c7f6480312d",
-            "checkedAt": "2026-12-03T11:04:22.688Z"
+            "runId": "92b3462223594b72b16065cf88746c87",
+            "checkedAt": "2026-12-03T22:04:13.372Z"
           },
-          "availabilityCheckedAt": "2026-12-03 20:04",
+          "availabilityCheckedAt": "2026-12-04 07:04",
           "srp": 4319000,
           "observedListPrice": 3799000,
           "productPagePrice": 2889000,
@@ -758,7 +758,7 @@ window.MARKET_DATA = {
           "wowCouponTreatment": "included",
           "excludedWowCouponDiscount": null,
           "wowCouponDiscount": 150000,
-          "checkoutDiscountCheckedAt": "2026-12-03T11:04:30.307Z",
+          "checkoutDiscountCheckedAt": "2026-12-03T22:04:19.957Z",
           "checkoutUnparsedFields": [],
           "checkoutDiscountFieldStatus": null,
           "checkoutDiscountEvidence": [
@@ -775,20 +775,13 @@ window.MARKET_DATA = {
           "alertEligible": true,
           "priceChange": 0,
           "priceTrend": "same",
-          "priceComparisonAt": "2026-12-03 15:04",
+          "priceComparisonAt": "2026-12-03 20:04",
           "lastVerifiedFinalPrice": 2889000,
-          "lastVerifiedPriceCheckedAt": "2026-12-03 20:04",
-          "priceCheckedAt": "2026-12-03 20:04"
+          "lastVerifiedPriceCheckedAt": "2026-12-04 07:04",
+          "priceCheckedAt": "2026-12-04 07:04"
         }
       ],
       "competitorModels": [],
-      "mtm": "PHN16S-71-99SN",
-      "productId": "8906279054",
-      "itemId": "26011692765",
-      "vendorItemId": "92993600715",
-      "category": "Notebook",
-      "srp": 4319000,
-      "references": [],
       "supplierMetrics": {
         "stock": 8,
         "dailySales": 2,
@@ -802,7 +795,14 @@ window.MARKET_DATA = {
         "sourceDate": "2026-12-02",
         "salesBasis": "outbound",
         "source": "Supplier Hub CSV"
-      }
+      },
+      "mtm": "PHN16S-71-99SN",
+      "productId": "8906279054",
+      "itemId": "26011692765",
+      "vendorItemId": "92993600715",
+      "category": "Notebook",
+      "srp": 4319000,
+      "references": []
     }
   ]
 };
