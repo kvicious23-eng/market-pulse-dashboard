@@ -24,8 +24,9 @@ try {
   Add-Content -LiteralPath $log -Encoding UTF8 -Value ($queue.checkedAt+' Supplier metrics GitHub push completed; Pages deployment is separate.')
   exit 0
 } catch {
-  if ($mutex -and $queue) { $queue.status='failed';$queue.reason='publication_failed';$queue.checkedAt=[DateTimeOffset]::UtcNow.ToString('o');$queue | Add-Member -NotePropertyName nextAttemptAt -NotePropertyValue ([DateTimeOffset]::UtcNow.AddMinutes(15).ToString('o')) -Force;Save-SupplierLocalState $queuePath $queue }
-  $failure=switch ($phase) { 'lock' { 'repository_lock_unavailable' }; 'queue' { 'queue_read_failed' }; default { 'publication_failed' } }
+  $reason=switch ($_.Exception.Message) { 'catalog_publication_mismatch' { 'catalog_publication_mismatch' }; 'catalog_missing' { 'catalog_missing' }; 'repository_has_pending_changes' { 'repository_has_pending_changes' }; default { 'publication_failed' } }
+  if ($mutex -and $queue) { $queue.status='failed';$queue.reason=$reason;$queue.checkedAt=[DateTimeOffset]::UtcNow.ToString('o');$queue | Add-Member -NotePropertyName nextAttemptAt -NotePropertyValue ([DateTimeOffset]::UtcNow.AddMinutes(15).ToString('o')) -Force;Save-SupplierLocalState $queuePath $queue }
+  $failure=switch ($phase) { 'lock' { 'repository_lock_unavailable' }; 'queue' { 'queue_read_failed' }; default { $reason } }
   Add-Content -LiteralPath $log -Encoding UTF8 -Value ([DateTimeOffset]::UtcNow.ToString('o')+' Supplier metrics publication failed: '+$failure+'.')
   exit 1
 } finally { if ($mutex) { $mutex.ReleaseMutex();$mutex.Dispose() } }

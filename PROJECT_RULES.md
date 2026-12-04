@@ -1302,6 +1302,8 @@ The 08:05 standby task allows two Windows Task Scheduler retries at two-minute i
 - Export history reuses filenames for the same reporting period. Match the filename and KST request time within 10 seconds to obtain a unique Supplier request ID. Once recorded, use that ID for the file download. Refresh history for a missing or pending match. Leave unresolved multiple candidates stopped and keep the existing reservation.
 - On the Edge standby profile, check worker version and both Supplier alarms after changes to the extension. An open Edge window only confirms the browser started. If Edge has disabled the unpacked extension, restore it through the Edge extensions screen and verify its worker before retrying the queue.
 
+- Inventory-only publication updates existing brand dashboard identities if every published item still matches the active catalog. Catalog additions receive their first listing through price publication, which can reuse the validated daily CSV. A missing or duplicate published identity, including an unposted rename, blocks the inventory-only upload and records the catalog mismatch.
+
 ### Redwolf consumer catalog
 
 In Market Pulse product management, Redwolf public is opt-in and defaults to off. Save selections in the operating Chrome profile. The next regular catalog/price publication includes opted-in active products and removes products that were deselected or disabled. The catalog at https://redwolfcorp.pages.dev/ exposes brand, model, category, saved product specifications and the canonical managed Coupang link. Keep inventory, competitor offers, private notes and price history out of the consumer build.

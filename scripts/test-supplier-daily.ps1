@@ -233,6 +233,12 @@ try {
     Set-Item Function:\Invoke-SupplierGit -Value $script:OriginalSupplierGit
     Remove-Variable OriginalSupplierGit,SupplierFaultPhase -Scope Script -ErrorAction SilentlyContinue
   }
+  $catalog.products+=@([pscustomobject]@{brand='Acer';itemId='99999';enabled=$true})
+  Save-SupplierLocalState (Join-Path $folder 'product-catalog.json') $catalog
+  $faultRows[2].'현재재고수량'='13';$faultRows|Export-Csv $csv -NoTypeInformation -Encoding UTF8;Stamp-CsvDay $csv $day
+  Publish-SupplierDailyMetrics $repo $queue $root $day
+  $withPending=Read-FixtureSupplierData
+  Check ((@($withPending.products.itemId) -join ',') -eq '1,2,3' -and $withPending.products[0].supplierMetrics.stock -eq 17) 'Pending catalog additions changed the published list or blocked current metrics.'
   $catalog.products[0].brand='Renamed';Save-SupplierLocalState (Join-Path $folder 'product-catalog.json') $catalog
   $blocked=$false;try { Publish-SupplierDailyMetrics $repo $queue $root $day } catch {$blocked=$true}
   Check $blocked 'Metrics-only upload altered current product/brand list.'

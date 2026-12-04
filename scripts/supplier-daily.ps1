@@ -131,16 +131,25 @@ function Publish-SupplierDailyMetrics {
   $rows=@(Read-SupplierCsvRows $Queue.filename)
   $batch=Get-SupplierRowMetrics $catalog $rows $Day
   $products=@($catalog.products | Where-Object { $_.enabled -ne $false })
-  $expected=@($products | ForEach-Object { [string]$_.brand+'|'+[string]$_.itemId } | Sort-Object)
-  $actual=@();$files=@()
+  $managed=New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::Ordinal)
+  foreach ($product in $products) {
+    $key=[string]$product.brand+'|'+[string]$product.itemId
+    if (!$managed.Add($key)) { throw 'catalog_publication_mismatch' }
+  }
+  $published=New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::Ordinal)
+  $files=@()
   foreach ($file in @(Get-ChildItem -LiteralPath (Join-Path $RepoPath 'brand') -Filter 'market-data.js' -File -Recurse)) {
     $raw=[IO.File]::ReadAllText($file.FullName,[Text.Encoding]::UTF8)
     $data=($raw -replace '^\s*window\.MARKET_DATA\s*=\s*','' -replace ';\s*$','') | ConvertFrom-Json
-    foreach ($product in @($data.products)) { $actual+=[string]$data.meta.brand+'|'+[string]$product.itemId }
+    foreach ($product in @($data.products)) {
+      $key=[string]$data.meta.brand+'|'+[string]$product.itemId
+      if (!$managed.Contains($key) -or !$published.Add($key)) { throw 'catalog_publication_mismatch' }
+    }
     $files+=@{file=$file;data=$data}
   }
-  # Metrics alone cannot add/remove products or repair a brand rename.
-  if (($expected -join ',') -cne (@($actual | Sort-Object) -join ',')) { throw 'catalog_publication_mismatch' }
+  # Newly managed products can wait for their price publication. Apply metrics
+  # only to existing identities and preserve the published product list.
+  if (!$published.Count) { throw 'catalog_publication_mismatch' }
   $zone=[TimeZoneInfo]::FindSystemTimeZoneById('Korea Standard Time')
   $stamp=[TimeZoneInfo]::ConvertTime([DateTimeOffset]::UtcNow,$zone).ToString('yyyy-MM-ddTHH:mm:sszzz')
   Start-PricePublication $RepoPath $catalog
