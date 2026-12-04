@@ -1,4 +1,4 @@
-import {SupplierConnector, CHECK_ALARM, permittedUrl, officialOrPending, probeSupplierTab, inspectSupplierPage, submitSupplierLogin, postponeSupplierPasswordReminder, normalizeSupplierLanguage} from './auth-core.mjs';
+import {SupplierConnector, ENTRY, CHECK_ALARM, permittedUrl, officialOrPending, probeSupplierTab, inspectSupplierPage, submitSupplierLogin, postponeSupplierPasswordReminder, normalizeSupplierLanguage} from './auth-core.mjs';
 import {PremiumViewer, inspectPremiumPage} from './premium-core.mjs';
 import {clickSupplierCsvDownload,supplierExportForm,supplierExportFile} from './csv-core.mjs';
 import {resumeAfterEdge} from './edge-resume-core.mjs';
@@ -75,7 +75,7 @@ async function inspectEdgeSession(day){
     const previous=(await chrome.storage.local.get('supplierRecoveryCheck')).supplierRecoveryCheck;
     if(previous?.day!==day){
       await chrome.storage.local.set({supplierRecoveryCheck:{day,browser:'edge',state:'opening_dashboard',checkedAt:new Date().toISOString()}});
-      await open('https://supplier.coupang.com/dashboard/KR',false);
+      await open(ENTRY,false);
       return;
     }
   }
@@ -212,7 +212,7 @@ chrome.runtime.onMessage.addListener((message,sender,reply)=>{
     if(message.type==='ENABLE') {await chrome.storage.local.set({connection:{...await connector.read(),enabled:message.enabled===true}});await schedule();return connector.read();}
     if(message.type==='CONFIGURE') return native('configure');
     if(message.type==='FORGET') {const r=await native('delete');if(!r.ok) return r;await chrome.storage.local.set({connection:{...await connector.read(),enabled:false,blockedVersion:'',lastAutoAt:0,pendingAttempt:false}});await schedule();return connector.state('credentials_required','credentials_removed');}
-    if(message.type==='OPEN') {const s=await connector.read();let t=await tab(s.tabId);if(!officialOrPending(t)) {t=await open('https://supplier.coupang.com/',true);await chrome.storage.local.set({connection:{...s,tabId:t.id}});}else await chrome.tabs.update(t.id,{active:true});return {ok:true};}
+    if(message.type==='OPEN') {const s=await connector.read();let t=await tab(s.tabId);if(!officialOrPending(t)) {t=await open(ENTRY,true);await chrome.storage.local.set({connection:{...s,tabId:t.id}});}else await chrome.tabs.update(t.id,{active:true});return {ok:true};}
     return {ok:false};
   };
   run().then(reply).catch(()=>reply({ok:false,reason:'local_connection_error'}));return true;

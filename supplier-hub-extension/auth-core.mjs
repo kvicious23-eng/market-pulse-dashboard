@@ -1,4 +1,4 @@
-export const ENTRY = 'https://supplier.coupang.com/';
+export const ENTRY = 'https://supplier.coupang.com/dashboard/KR';
 export const CHECK_ALARM = 'supplier-session-check';
 export const RETRY_INTERVAL = 60 * 60 * 1000;
 export const DEFAULT_STATE = {enabled:false,status:'not_checked',reason:'',tabId:null,checkedAt:'',lastAutoAt:0,blockedVersion:'',pendingAttempt:false,tabRecoveryUsed:false,events:[],diagnostic:null};

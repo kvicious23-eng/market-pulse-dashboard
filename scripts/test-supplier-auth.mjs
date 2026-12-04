@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readTestFile as readFileSync} from './test-source.mjs';
 import {createHash} from 'node:crypto';
 import vm from 'node:vm';
-import {SupplierConnector,DEFAULT_STATE,permittedUrl,RETRY_INTERVAL,inspectSupplierPage,submitSupplierLogin,postponeSupplierPasswordReminder,safeDiagnostic,probeSupplierTab,officialOrPending,normalizeSupplierLanguage} from '../supplier-hub-extension/auth-core.mjs';
+import {SupplierConnector,ENTRY,DEFAULT_STATE,permittedUrl,RETRY_INTERVAL,inspectSupplierPage,submitSupplierLogin,postponeSupplierPasswordReminder,safeDiagnostic,probeSupplierTab,officialOrPending,normalizeSupplierLanguage} from '../supplier-hub-extension/auth-core.mjs';
 const official='https://xauth.coupang.com/auth/realms/seller/login-actions/authenticate?client_id=supplier-hub';
 function fixture(states,extra={}) {
   let saved={...DEFAULT_STATE,enabled:true,tabId:7,...extra};let clock=RETRY_INTERVAL*2;let submits=0,reads=0,opens=0;
@@ -23,6 +23,7 @@ async function probeFixture(tabs,results=[{state:'authenticated',diagnostic:{pro
   return {result,reads,inspections,wait};
 }
 const dashboardTab={id:7,url:'https://supplier.coupang.com/dashboard/KR',status:'complete'};
+assert.equal(ENTRY,dashboardTab.url);
 let probeCase=await probeFixture([{url:'about:blank',pendingUrl:'https://supplier.coupang.com/',status:'loading'},{pendingUrl:'https://supplier.coupang.com/',status:'loading'},dashboardTab]);
 assert.equal(probeCase.result.state,'authenticated');assert.equal(probeCase.inspections,1);assert.equal(probeCase.wait,1500);
 probeCase=await probeFixture([{url:'about:blank',status:'complete'},dashboardTab]);assert.equal(probeCase.result.state,'authenticated');assert.equal(probeCase.inspections,1);
@@ -35,7 +36,12 @@ probeCase=await probeFixture([dashboardTab],[{state:'unverified',diagnostic:{pro
 probeCase=await probeFixture([dashboardTab],[new Error('test-private-server-error')]);assert.equal(probeCase.result.diagnostic.probe,'script_error');assert.equal(JSON.stringify(probeCase.result).includes('test-private-server-error'),false);
 assert.equal(officialOrPending({url:'about:blank',pendingUrl:'https://supplier.coupang.com/'}),true);
 assert.equal(officialOrPending({...dashboardTab,pendingUrl:'https://evil.test/'}),false);
-let f=fixture(['authenticated']);assert.equal((await f.connector.check()).status,'connected');assert.equal(f.get().reads,0);
+let f=fixture(['login_form'],{tabId:null,enabled:false});
+f.io.tab=async()=>null;
+f.io.open=async url=>{assert.equal(url,dashboardTab.url);return {id:dashboardTab.id,url};};
+assert.equal((await f.connector.check()).reason,'automatic_login_disabled');
+assert.equal(f.get().submits,0);
+f=fixture(['authenticated']);assert.equal((await f.connector.check()).status,'connected');assert.equal(f.get().reads,0);
 f=fixture(['authenticated']);let refreshes=0;f.io.tab=async()=>({id:7,url:'https://supplier.coupang.com/dashboard/KR'});f.io.refresh=async()=>{refreshes++;};await f.connector.check();assert.equal(refreshes,1);
 f=fixture(['authenticated']);f.io.tab=async()=>({id:7,pendingUrl:'https://supplier.coupang.com/',status:'loading'});f.io.refresh=async()=>{throw Error('Pending navigation must not be reloaded');};await f.connector.check();assert.equal(f.get().opens,0);assert.equal(f.get().reads,0);
 for(const state of ['verification','access_blocked','unverified','credential_error']){f=fixture([state]);await f.connector.check();assert.equal(f.get().reads,0,state);assert.equal(f.get().submits,0,state);}

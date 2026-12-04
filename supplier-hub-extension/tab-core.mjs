@@ -1,9 +1,9 @@
-import {permittedUrl} from './auth-core.mjs';
+import {ENTRY,permittedUrl} from './auth-core.mjs';
 
 // Browser restarts invalidate saved IDs. Reuse a positively authenticated
 // dashboard in this extension profile before opening another tab.
 export async function findSupplierDashboard(io) {
-  const candidates=await io.query({url:'https://supplier.coupang.com/dashboard/KR*'});
+  const candidates=await io.query({url:ENTRY+'*'});
   for(const t of candidates.slice(0,10)) {
     if(t.pendingUrl||t.status!=='complete'||!permittedUrl(t.url)||!/^\/dashboard\/KR\/?$/.test(new URL(t.url).pathname))continue;
     if((await io.probe(t.id)).state==='authenticated')return t;
