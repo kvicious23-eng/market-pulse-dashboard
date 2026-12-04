@@ -1,4 +1,4 @@
-import {SupplierConnector, CHECK_ALARM, permittedUrl, officialOrPending, probeSupplierTab, inspectSupplierPage, submitSupplierLogin, postponeSupplierPasswordReminder} from './auth-core.mjs';
+import {SupplierConnector, CHECK_ALARM, permittedUrl, officialOrPending, probeSupplierTab, inspectSupplierPage, submitSupplierLogin, postponeSupplierPasswordReminder, normalizeSupplierLanguage} from './auth-core.mjs';
 import {PremiumViewer, inspectPremiumPage} from './premium-core.mjs';
 import {clickSupplierCsvDownload,supplierExportForm,supplierExportFile} from './csv-core.mjs';
 import {resumeAfterEdge} from './edge-resume-core.mjs';
@@ -44,6 +44,10 @@ const connector=new SupplierConnector({
   now:()=>Date.now(),sleep:delay,native,tab,probe,
   refresh:async id=>{await chrome.tabs.reload(id,{bypassCache:true});await delay(750);},
   open:url=>open(url),findExisting:()=>findSupplierDashboard({query:options=>chrome.tabs.query(options),probe}),
+  normalizeLanguage:async id=>{
+    if((await probe(id)).state!=='supplier_language_english')return {clicked:false};
+    return (await chrome.scripting.executeScript({target:{tabId:id},func:normalizeSupplierLanguage}))[0]?.result;
+  },
   postponePassword:async id=>{
     const t=await tab(id);
     if(!t||!permittedUrl(t.url)||new URL(t.url).origin!=='https://supplier.coupang.com'||new URL(t.url).pathname!=='/password-expiring')return {clicked:false};

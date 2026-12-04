@@ -6,7 +6,7 @@ export const DEFAULT_STATE = {enabled:false,status:'not_checked',reason:'',tabId
 // Allow only fixed labels, boolean observations and bounded counts into saved diagnostics.
 export function safeDiagnostic(raw={}) {
   const out={extensionVersion:/^\d+\.\d+\.\d+$/.test(raw.extensionVersion||'')?raw.extensionVersion:'',probe:['inspected','loading','tab_missing','unsupported_page','script_error','unavailable'].includes(raw.probe)?raw.probe:'unavailable',host:['supplier','seller_auth','other'].includes(raw.host)?raw.host:'other',view:['dashboard','login','password-reminder','other'].includes(raw.view)?raw.view:'other'};
-  for(const key of ['visiblePassword','logoutPresent','logoutVisible','requiredTasks','deliveryRate','receivingIssues','myshop']) out[key]=raw[key]===true;
+  for(const key of ['visiblePassword','logoutPresent','logoutVisible','requiredTasks','deliveryRate','receivingIssues','myshop','englishLanguage']) out[key]=raw[key]===true;
   out.scheme=['https','http','about','chrome','chrome-error','chrome-extension','none','other'].includes(raw.scheme)?raw.scheme:'none';
   out.tabStatus=['loading','complete','unknown'].includes(raw.tabStatus)?raw.tabStatus:'unknown';
   out.pendingOfficial=raw.pendingOfficial===true;
@@ -113,9 +113,23 @@ export class SupplierConnector {
       }
       // One optional reminder action per check, including the post-login loop.
       // Dismissal is never positive authentication evidence by itself.
-      let reminderAttempted=false;
+      let reminderAttempted=false,languageAttempted=false;
       const probe=async()=>{
         let result=await this.io.probe(tab.id);
+        if(result.state==='supplier_language_english'){
+          await this.noteProbe(result);
+          if(languageAttempted)return {...result,state:'supplier_language_unresolved'};
+          languageAttempted=true;
+          const action=await this.io.normalizeLanguage?.(tab.id);
+          if(action?.clicked!==true)return {...result,state:'supplier_language_unresolved'};
+          await this.state('checking','supplier_language_switching');
+          for(let i=0;i<4;i++){
+            await this.io.sleep(750);
+            result=await this.io.probe(tab.id);
+            if(!['supplier_language_english','unverified'].includes(result.state))break;
+          }
+          if(['supplier_language_english','unverified'].includes(result.state))return {...result,state:'supplier_language_unresolved'};
+        }
         if(result.state!=='password_reminder')return result;
         await this.noteProbe(result);
         if(reminderAttempted)return {...result,state:'password_reminder_unresolved'};
@@ -134,6 +148,7 @@ export class SupplierConnector {
       if(p.state==='unverified' && ['script_error','tab_missing'].includes(p.diagnostic?.probe) && await recoverTab(p.diagnostic.probe)) {
         phase='page_probe';p=await probe();await this.noteProbe(p);
       }
+      if(p.state==='supplier_language_unresolved')return this.state('unverified','supplier_korean_language_not_restored');
       if(p.state==='password_reminder_unresolved')return this.state('unverified','password_reminder_not_confirmed');
       if(p.state==='authenticated') return this.state('connected',p.evidence==='supplier_dashboard_widgets'?'supplier_dashboard_confirmed':'supplier_session_confirmed',{pendingAttempt:false,blockedVersion:'',tabRecoveryUsed:false,failure:null});
       if(p.state==='verification') return this.state('verification_required','additional_verification');
@@ -170,6 +185,7 @@ export class SupplierConnector {
         phase='post_login_probe';
         await this.io.sleep(2000); p=await probe();
         await this.noteProbe(p);
+        if(p.state==='supplier_language_unresolved')return this.state('unverified','supplier_korean_language_not_restored',{pendingAttempt:false});
         if(p.state==='password_reminder_unresolved')return this.state('unverified','password_reminder_not_confirmed',{pendingAttempt:false});
         if(p.state==='authenticated') return this.state('connected',p.evidence==='supplier_dashboard_widgets'?'relogin_dashboard_confirmed':'relogin_confirmed',{blockedVersion:'',pendingAttempt:false,tabRecoveryUsed:false,failure:null});
         if(p.state==='verification') return this.state('verification_required','additional_verification',{pendingAttempt:false});
@@ -215,13 +231,37 @@ export function inspectSupplierPage() {
     if(username && client==='supplier-hub' && action?.origin===u.origin && action.pathname.startsWith('/auth/realms/seller/')) return finish('login_form');
   }
   if(u.hostname==='supplier.coupang.com' && !password && !/\/login(?:\/|$)/.test(u.pathname)) {
-    if(diagnostic.logoutVisible) return finish('authenticated','logout_control');
     // Observed Korean Supplier Hub dashboard: the account menu can hide Logout.
     // Require several rendered dashboard sections together, never the URL alone.
     const dashboard=/^\/dashboard\/KR\/?$/.test(u.pathname);
+    diagnostic.englishLanguage=dashboard&&[...document.querySelectorAll('button')].filter(e=>visible(e)&&(e.innerText||'').trim()==='English').length===1;
+    if(diagnostic.englishLanguage)return finish('supplier_language_english');
+    if(diagnostic.logoutVisible)return finish('authenticated','logout_control');
     if(dashboard && diagnostic.requiredTasks && diagnostic.deliveryRate && diagnostic.receivingIssues && diagnostic.myshop) return finish('authenticated','supplier_dashboard_widgets');
   }
   return finish('unverified');
+}
+
+// Restore the official Korean UI in the inventory profile before using CSV controls.
+export async function normalizeSupplierLanguage(){
+  const u=new URL(location.href);
+  const visible=e=>e && e.getClientRects().length && getComputedStyle(e).visibility!=='hidden' && getComputedStyle(e).display!=='none';
+  const safePage=()=>location.href===u.href&&
+    !/Access Denied|\uc811\uadfc.{0,12}(\uc81c\ud55c|\ucc28\ub2e8)|\uc811\uc18d.{0,12}\ucc28\ub2e8|Verify you are human|\ubcf8\uc778.?\uc778\uc99d|\uc778\uc99d\ubc88\ud638|\ubcf4\uc548.?\ubb38\uc790|\uc790\ub3d9.?\uc785\ub825.?\ubc29\uc9c0/i.test(document.body?.innerText||'')&&
+    ![...document.querySelectorAll('input[type="password"],iframe')].some(e=>visible(e)&&(e.tagName==='INPUT'||/captcha|challenge/i.test(e.src)));
+  if(u.origin!=='https://supplier.coupang.com'||u.username||u.password||!/^\/dashboard\/KR\/?$/.test(u.pathname)||!safePage())return {clicked:false};
+  const find=label=>[...document.querySelectorAll('button')].filter(e=>visible(e)&&!e.disabled&&e.getAttribute('aria-disabled')!=='true'&&(e.innerText||'').trim()===label);
+  const english=find('English'),korean='\ud55c\uad6d\uc5b4';
+  if(english.length!==1)return {clicked:false};
+  if(!find(korean).length)english[0].click();
+  for(let i=0;i<10;i++){
+    if(!safePage())return {clicked:false};
+    const options=find(korean);
+    if(options.length===1){options[0].click();return {clicked:true};}
+    if(options.length>1)break;
+    await new Promise(resolve=>setTimeout(resolve,100));
+  }
+  return {clicked:false};
 }
 
 // Serialized into the exact optional reminder page. Do not change passwords or

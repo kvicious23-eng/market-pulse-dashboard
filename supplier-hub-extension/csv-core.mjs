@@ -163,13 +163,21 @@ export async function supplierExportFile(expectedName,requestedAt,requestId='',c
   const requested=Date.parse(requestedAt);
   if(!Number.isFinite(requested))return {phase:'unverified',reason:'export_request_date_invalid'};
   const requestDay=new Date(requested+9*3600000).toISOString().slice(0,10);
-  const parseDay=value=>{
-    const day=value.trim().match(/^(\d{4}-\d{2}-\d{2})(?:\s|$)/)?.[1];
-    const time=Date.parse((day||'')+'T00:00:00+09:00');
-    return Number.isFinite(time)&&new Date(time+9*3600000).toISOString().slice(0,10)===day?day:null;
+  const parseRequestTime=value=>{
+    const m=value.match(/^(\d{4}-\d{2}-\d{2})\s+(\d{1,2}):([0-5]\d):([0-5]\d)(?:\s+(AM|PM))?$/i);
+    if(!m)return NaN;
+    const [,day,hour,minute,second,period]=m;
+    const h=Number(hour);
+    if(period?h<1||h>12:h>23)return NaN;
+    const hour24=period?h%12+(period.toUpperCase()==='PM'?12:0):h;
+    return Date.parse(day+'T'+String(hour24).padStart(2,'0')+':'+minute+':'+second+'+09:00');
   };
-  // Daily exports match the KST calendar date; hours/minutes/seconds are audit only.
-  const matchingRows=table=>[...table.querySelectorAll('tbody tr')].map(row=>({row,cells:[...row.querySelectorAll('td')].map(e=>e.innerText.trim())})).filter(({cells})=>names.includes(cells[nameIndex])&&parseDay(cells[dateIndex])===requestDay);
+  // Supplier Hub reuses filenames. Use a recorded ID, or match the request
+  // time in KST with a small allowance for server and workstation clocks.
+  const matchingRows=table=>[...table.querySelectorAll('tbody tr')].map(row=>({row,cells:[...row.querySelectorAll('td')].map(e=>e.innerText.trim())})).filter(({cells})=>{
+    if(!names.includes(cells[nameIndex])||!cells[dateIndex]?.startsWith(requestDay+' '))return false;
+    return requestId?cells[idIndex]===requestId:Math.abs(parseRequestTime(cells[dateIndex])-requested)<=10000;
+  });
   let rows=matchingRows(tables[0]);
   // Supplier can open the history modal with a stale snapshot immediately after
   // accepting an export request. Refresh that snapshot before concluding that

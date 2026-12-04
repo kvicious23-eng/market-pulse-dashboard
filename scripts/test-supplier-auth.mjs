@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readTestFile as readFileSync} from './test-source.mjs';
 import {createHash} from 'node:crypto';
 import vm from 'node:vm';
-import {SupplierConnector,DEFAULT_STATE,permittedUrl,RETRY_INTERVAL,inspectSupplierPage,submitSupplierLogin,postponeSupplierPasswordReminder,safeDiagnostic,probeSupplierTab,officialOrPending} from '../supplier-hub-extension/auth-core.mjs';
+import {SupplierConnector,DEFAULT_STATE,permittedUrl,RETRY_INTERVAL,inspectSupplierPage,submitSupplierLogin,postponeSupplierPasswordReminder,safeDiagnostic,probeSupplierTab,officialOrPending,normalizeSupplierLanguage} from '../supplier-hub-extension/auth-core.mjs';
 const official='https://xauth.coupang.com/auth/realms/seller/login-actions/authenticate?client_id=supplier-hub';
 function fixture(states,extra={}) {
   let saved={...DEFAULT_STATE,enabled:true,tabId:7,...extra};let clock=RETRY_INTERVAL*2;let submits=0,reads=0,opens=0;
@@ -39,6 +39,31 @@ let f=fixture(['authenticated']);assert.equal((await f.connector.check()).status
 f=fixture(['authenticated']);let refreshes=0;f.io.tab=async()=>({id:7,url:'https://supplier.coupang.com/dashboard/KR'});f.io.refresh=async()=>{refreshes++;};await f.connector.check();assert.equal(refreshes,1);
 f=fixture(['authenticated']);f.io.tab=async()=>({id:7,pendingUrl:'https://supplier.coupang.com/',status:'loading'});f.io.refresh=async()=>{throw Error('Pending navigation must not be reloaded');};await f.connector.check();assert.equal(f.get().opens,0);assert.equal(f.get().reads,0);
 for(const state of ['verification','access_blocked','unverified','credential_error']){f=fixture([state]);await f.connector.check();assert.equal(f.get().reads,0,state);assert.equal(f.get().submits,0,state);}
+let languageSwitches=0;
+f=fixture(['supplier_language_english','unverified','authenticated']);
+f.io.normalizeLanguage=async()=>{languageSwitches++;return {clicked:true};};
+assert.equal((await f.connector.check()).status,'connected');assert.equal(f.get().reads,0);assert.equal(languageSwitches,1);
+f=fixture(['login_form','supplier_language_english','access_blocked']);
+f.io.normalizeLanguage=async()=>({clicked:true});
+assert.equal((await f.connector.check()).status,'access_blocked');assert.equal(f.get().submits,1);
+f=fixture(['supplier_language_english']);
+f.io.normalizeLanguage=async()=>({clicked:false});
+assert.equal((await f.connector.check()).reason,'supplier_korean_language_not_restored');assert.equal(f.get().submits,0);
+{
+  let menu=false,clicks=0;
+  const button=(innerText,click)=>({innerText,click,getClientRects:()=>[{}],getAttribute:()=>null});
+  const english=button('English',()=>{menu=true;});
+  const korean=button('\ud55c\uad6d\uc5b4',()=>{clicks++;});
+  const document={body:{innerText:''},querySelectorAll:selector=>selector==='button'?(menu?[english,korean]:[english]):[]};
+  const context={URL,document,location:{href:dashboardTab.url},getComputedStyle:()=>({visibility:'visible',display:'block'}),setTimeout};
+  const normalize=vm.runInNewContext('('+normalizeSupplierLanguage.toString()+')',context);
+  const inspect=vm.runInNewContext('('+inspectSupplierPage.toString()+')',context);
+  assert.equal(inspect().state,'supplier_language_english');
+  assert.equal((await normalize()).clicked,true);assert.equal(clicks,1);
+  document.body.innerText='Access Denied';
+  assert.equal(inspect().state,'access_blocked');
+  assert.equal((await normalize()).clicked,false);assert.equal(clicks,1);
+}
 f=fixture(['login_form'],{enabled:false});assert.equal((await f.connector.check()).reason,'automatic_login_disabled');assert.equal(f.get().reads,0);
 f=fixture(['login_form']);f.io.native=async()=>({configured:false});assert.equal((await f.connector.check()).status,'credentials_required');
 f=fixture(['login_form']);f.io.native=async()=>({ok:false});assert.equal((await f.connector.check()).status,'connection_error');
