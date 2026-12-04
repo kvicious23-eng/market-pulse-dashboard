@@ -55,8 +55,11 @@
     return;
   }
 
+  const overviewProducts = document.documentElement?.dataset?.overviewSort === "daily-sales"
+    ? orderByDailySales(data.products)
+    : data.products;
   const hashMtm = decodeURIComponent(location.hash.replace(/^#/, ""));
-  let activeMtm = data.products.find((product) => product.mtm.toLowerCase() === hashMtm.toLowerCase())?.mtm ?? data.products[0].mtm;
+  let activeMtm = data.products.find((product) => product.mtm.toLowerCase() === hashMtm.toLowerCase())?.mtm ?? overviewProducts[0].mtm;
   let activeView = "current";
 
   function escapeHtml(value) {
@@ -448,10 +451,7 @@
 
   function renderSupplierMetrics(product) {
     const metric=product.supplierMetrics || {};
-    const parts=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).filter(p=>p.type!=='literal').map(p=>[p.type,p.value]));
-    const today=`${parts.year}-${parts.month}-${parts.day}`;
-    const previous=new Date(`${today}T00:00:00Z`);previous.setUTCDate(previous.getUTCDate()-1);
-    const expected=previous.toISOString().slice(0,10);
+    const {expected, month}=supplierReportingPeriod();
     const current=metric.asOfDate===expected;
     const reasons={
       'sku-unregistered':'SKUID 등록 필요','sku-invalid':'SKUID 확인 필요','sku-conflict':'SKUID 확인 필요','sku-duplicate':'SKUID 중복',
@@ -468,7 +468,7 @@
     }).join('');
     const statuses=definitions.map(([,key])=>current?(metric[`${key}Status`]||'pending'):(metric.asOfDate?'stale':'pending'));
     const issues=[...new Set(statuses.filter(s=>s!=='confirmed'))];
-    const periodNote=`${expected.slice(5).replace('-','/')} 기준 · ${Number(parts.month)}월 누적 · 개`;
+    const periodNote=`${expected.slice(5).replace('-','/')} 기준 · ${month}월 누적 · 개`;
     const note=issues.map(s=>reasons[s]||'확인 필요').join(' · ');
     return `<span class="supplier-metrics" aria-label="재고 및 판매 수량">${tiles}</span><small class="supplier-metrics-note" title="판매·월판매는 출고수량 기준">${escapeHtml(periodNote)}</small>${note?`<small class="supplier-metrics-note supplier-metrics-note--pending">${escapeHtml(note)}</small>`:''}`;
   }
@@ -487,8 +487,23 @@
     return product.storage && !product.specifications?.ssd?.trim?.() ? [product.storage] : [];
   }
 
-  function renderCards() {
-    const rows = data.products.map((product) => {
+  function supplierReportingPeriod(now = new Date()) {
+    const parts=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now).filter(p=>p.type!=='literal').map(p=>[p.type,p.value]));
+    const today=`${parts.year}-${parts.month}-${parts.day}`;
+    const previous=new Date(`${today}T00:00:00Z`);previous.setUTCDate(previous.getUTCDate()-1);
+    const expected=previous.toISOString().slice(0,10);
+    return {expected, month:Number(parts.month)};
+  }
+
+  function orderByDailySales(products, day = supplierReportingPeriod().expected) {
+    const sales = ({supplierMetrics: metric}) =>
+      metric?.asOfDate === day && metric.dailySalesStatus === "confirmed" &&
+      Number.isSafeInteger(metric.dailySales) && metric.dailySales >= 0 ? metric.dailySales : -1;
+    return [...products].sort((a, b) => sales(b) - sales(a));
+  }
+
+  function renderCards(products) {
+    const rows = products.map((product) => {
       const mine = productStats(product).mine || {};
       const breakdown = priceBreakdown(mine);
       const checkout = checkoutDiscounts(mine, breakdown.couponDiscount);
@@ -652,7 +667,7 @@
 
   function render() {
     renderHeader();
-    renderCards();
+    renderCards(overviewProducts);
     renderDetail();
   }
 

@@ -47,7 +47,7 @@ export function buildPublicSnapshot(sources){
   if(parsed.meta.brand.toLowerCase()!==brand||!Array.isArray(parsed.products))throw Error('Published brand mismatch');
   parsed.meta.monitoring=parsed.meta.monitoring||{};parsed.meta.monitoring.dashboardSync='외부 게시본 · 자동 동기화 연결 대기';
   files.set('upload/'+brand+'-market-data.js','window.MARKET_DATA = '+JSON.stringify(parsed,null,2)+';\n');
-  const html=clean(sources.get('brand/'+brand+'/index.html')).replace(/<head>/i,'<head><base href="/publicmp/'+brand+'/">').replaceAll('../../dist/',assetBase).replaceAll('./market-data.js',assetBase+brand+'-market-data.js').replace(/app\.js\?v=[^"']+/g,'app.js?v=public-'+digest(files.get('upload/app.js')).slice(0,12));
+  const html=clean(sources.get('brand/'+brand+'/index.html')).replace(' data-overview-sort="daily-sales"','').replace(/<head>/i,'<head><base href="/publicmp/'+brand+'/">').replaceAll('../../dist/',assetBase).replaceAll('./market-data.js',assetBase+brand+'-market-data.js').replace(/app\.js\?v=[^"']+/g,'app.js?v=public-'+digest(files.get('upload/app.js')).slice(0,12));
   files.set('upload/'+brand+'-page.js','document.open();document.write('+JSON.stringify(html)+');document.close();\n');
   files.set('skin/'+brand+'/index.html',shellFor(brand));
  }

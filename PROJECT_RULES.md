@@ -1305,6 +1305,8 @@ The 08:05 standby task allows two Windows Task Scheduler retries at two-minute i
 
 - Inventory-only publication updates existing brand dashboard identities if every published item still matches the active catalog. Catalog additions receive their first listing through price publication, which can reuse the validated daily CSV. A missing or duplicate published identity, including an unposted rename, blocks the inventory-only upload and records the catalog mismatch.
 
+Private brand dashboards rank the product overview by descending confirmed daily sales. Daily sales are Supplier Hub outbound units for the previous calendar day in Korea. Verified zero sorts ahead of missing, invalid or stale values. Ties preserve the published product order. A direct model link preserves its selected model.
+
 ### Redwolf consumer catalog
 
 In Market Pulse product management, Redwolf public is opt-in and defaults to off. Save selections in the operating Chrome profile. The next regular catalog/price publication includes opted-in active products and removes products that were deselected or disabled. The catalog at https://redwolfcorp.pages.dev/ exposes brand, model, category, saved product specifications and the canonical managed Coupang link. Keep inventory, competitor offers, private notes and price history out of the consumer build.

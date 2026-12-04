@@ -40,3 +40,21 @@ for (const state of ['csv-missing','csv-invalid','date-missing']) {
 }
 assert.doesNotMatch(absent,/갱신 지연/);
 assert.doesNotMatch(html,/갱신 지연/);
+
+const order = vm.runInNewContext(source.slice(start,end)+'\norderByDailySales;', {Intl, Date});
+const day = '2026-10-06';
+const sale = (mtm, units, overrides = {}) => ({
+  mtm, supplierMetrics:{...metrics, asOfDate:day, dailySales:units, ...overrides},
+});
+const products = [
+  sale('Missing', null, {dailySalesStatus:'sku-not-found'}),
+  sale('Zero', 0),
+  sale('Tie-First', 8),
+  sale('Stale', 200, {asOfDate:'2026-10-05'}),
+  sale('Highest', 12),
+  sale('Tie-Second', 8),
+  sale('Invalid', -3),
+];
+assert.deepEqual(Array.from(order(products,day), p=>p.mtm),
+  ['Highest','Tie-First','Tie-Second','Zero','Missing','Stale','Invalid']);
+assert.equal(products[0].mtm,'Missing','Sorting must preserve the source catalog');

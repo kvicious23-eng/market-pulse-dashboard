@@ -513,14 +513,14 @@ const cardDisplayContext={
 };
 vm.createContext(cardDisplayContext);
 const cardFunctions=['collectionReviewRequired','reviewRequired','reviewLabel','collectionIssueText','cardReviewRequired','publishedPrice','formatWon','formatDiff','discountText','cardDiscountText','cardConditionText','cardStatusText','isSoldOut','offerStatus',
-  'priceBreakdown','checkoutDiscounts','checkoutDiscountText','checkoutDiscountExportValue','basisTypeText','renderSupplierMetrics','renderSpecifications','legacyProductDetails','renderCards','exportMyProducts'];
+  'priceBreakdown','checkoutDiscounts','checkoutDiscountText','checkoutDiscountExportValue','basisTypeText','supplierReportingPeriod','renderSupplierMetrics','renderSpecifications','legacyProductDetails','renderCards','exportMyProducts'];
 vm.runInContext(cardFunctions.map(dashboardFunction).join('\n'),cardDisplayContext);
 const twoCards={role:'mine',cardBenefitStatus:'captured',cardDiscount:20000,cardRate:5,cardMaxDiscount:30000,cardProviders:['현대'],
   cardTerms:[{providers:['삼성'],rate:10,maxDiscount:10000},{providers:['현대'],rate:5,maxDiscount:30000}],
   srp:500000,observedListPrice:500000,preCardPrice:400000,finalPrice:380000,shipping:0,alertEligible:true,
   checkoutDiscountStatus:'captured',checkoutCouponDiscount:100000,wowInstantDiscount:0,wowCouponDiscount:0,status:'현재가 직접 확인'};
 cardDisplayContext.data.products=[{mtm:'TEST',offers:[twoCards],specifications:{cpu:'Ryzen 7',ram:'16 GB',ssd:'512 GB',gpu:'<graphics>',screen:'14 inch',os:'Windows 11'}}];
-cardDisplayContext.renderCards();
+cardDisplayContext.renderCards(cardDisplayContext.data.products);
 assert.match(cardDisplayContext.refs.productGrid.innerHTML,/class="overview-model"[\s\S]*<small>Test<\/small>[\s\S]*<strong>TEST<\/strong>/);
 assert.match(cardDisplayContext.refs.productGrid.innerHTML,/<b>CPU<\/b> Ryzen 7/);
 assert.match(cardDisplayContext.refs.productGrid.innerHTML,/<b>GPU<\/b> &lt;graphics&gt;/);
@@ -535,7 +535,7 @@ assert.doesNotMatch(cardDisplayContext.refs.productGrid.innerHTML, /삼성:|현�
 assert.match(cardDisplayContext.refs.productGrid.innerHTML, /<small>카드사<\/small><span>현대<\/span>/);
 const displaySoldout={...twoCards,status:'품절',alertEligible:false,checkoutDiscountReason:'buy-now-button-sold-out'};
 cardDisplayContext.data.products=[{mtm:'TEST',offers:[displaySoldout]}];
-cardDisplayContext.renderCards();
+cardDisplayContext.renderCards(cardDisplayContext.data.products);
 assert.match(cardDisplayContext.refs.productGrid.innerHTML,/조건만 표시/);
 assert.match(cardDisplayContext.refs.productGrid.innerHTML,/10% · 최대 10,000원/);
 assert.match(cardDisplayContext.refs.productGrid.innerHTML,/5% · 최대 30,000원/);
@@ -550,7 +550,7 @@ await import('./test-checkout-navigation.mjs');
 
 const review={...twoCards,cardBenefitStatus:'review-needed',publishedPriceBasis:'pre-card',cardDiscount:null,finalPrice:400000,alertEligible:false};
 cardDisplayContext.data.products=[{mtm:'TEST',offers:[review]}];
-cardDisplayContext.renderCards();
+cardDisplayContext.renderCards(cardDisplayContext.data.products);
 const reviewHtml=cardDisplayContext.refs.productGrid.innerHTML;
 assert.match(reviewHtml,/overview-row--card-review/);
 assert.match(reviewHtml,/카드할인 재확인 필요/);
@@ -576,7 +576,7 @@ const collectionFailure={...twoCards,collectionStatus:'review-needed',collection
   status:'수집 오류 · 재확인 필요',alertEligible:false,cardBenefitStatus:'unverified',checkoutDiscountStatus:'stale',checkoutDiscountReason:'collection-failed',
   publishedPriceBasis:'last-verified',finalPrice:375000,lastVerifiedFinalPrice:375000,lastVerifiedPriceCheckedAt:'2026-10-16 12:13',priceCheckedAt:'2026-10-16 12:13',priceChange:null};
 cardDisplayContext.data.products=[{mtm:'TEST',offers:[collectionFailure]},{mtm:'NORMAL',offers:[twoCards]}];
-cardDisplayContext.renderCards();
+cardDisplayContext.renderCards(cardDisplayContext.data.products);
 assert.match(cardDisplayContext.refs.productGrid.innerHTML,/overview-row--card-review/);
 assert.match(cardDisplayContext.refs.productGrid.innerHTML,/수집 오류 · 재확인 필요/);
 assert.match(cardDisplayContext.refs.productGrid.innerHTML,/마지막 검증 가격 · 현재가 미확인/);
@@ -591,14 +591,14 @@ console.log('Mixed successful and blue failed models render with dated reference
 
 const pageOffer={...twoCards,priceCalculationPolicy:'product-page-v1',productPagePrice:400000,excludedWowCouponDiscount:80000,wowCouponDiscount:0};
 cardDisplayContext.data.products=[{mtm:'TEST',offers:[pageOffer]}];
-cardDisplayContext.renderCards();
+cardDisplayContext.renderCards(cardDisplayContext.data.products);
 assert.match(cardDisplayContext.refs.productGrid.innerHTML,/계산 제외/);
 cardDisplayContext.exportMyProducts();
 assert.equal(cardDisplayContext.exported.rows[0][cardDisplayContext.exported.headers.indexOf('와우 전용 쿠폰할인')],0);
 
 for(const [treatment,coupon,text] of [['included',80000,'−80,000원'],['excluded',0,'계산 제외'],['unverified',null,'적용 여부 미확인'],['none',0,'없음']]){
  const offer={...pageOffer,wowCouponTreatment:treatment,wowCouponDiscount:coupon,observedWowCouponDiscount:80000};
- cardDisplayContext.data.products=[{mtm:'TEST',offers:[offer]}];cardDisplayContext.renderCards();
+ cardDisplayContext.data.products=[{mtm:'TEST',offers:[offer]}];cardDisplayContext.renderCards(cardDisplayContext.data.products);
  assert.ok(cardDisplayContext.refs.productGrid.innerHTML.includes(text),treatment);
  cardDisplayContext.exportMyProducts();
  assert.equal(cardDisplayContext.exported.rows[0][cardDisplayContext.exported.headers.indexOf('와우 전용 쿠폰할인')],treatment==='unverified'?'적용 여부 미확인':coupon);
