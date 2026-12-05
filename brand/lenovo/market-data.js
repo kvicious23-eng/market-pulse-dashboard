@@ -1,6 +1,6 @@
 window.MARKET_DATA = {
   "meta": {
-    "snapshotAt": "2026-12-05T15:14:35+09:00",
+    "snapshotAt": "2026-12-05T20:13:34+09:00",
     "sourceFile": "Lenovo_Slim3x_3MTM_온라인시장_가격조사_20260910_v4_마켓확장(1).xlsx",
     "comparisonBasis": "사용자가 지정한 쿠팡 경쟁모델의 가격 구성과 실제 확인시각 비교",
     "exclusions": "품절·수집 오류·이전 회차 가격은 현재 순위와 차액에서 제외. 카드사별 조건은 개별 확인.",
@@ -9,7 +9,7 @@ window.MARKET_DATA = {
       "quickWatch": "매일 07:00 · 12:00 · 15:00 · 20:00 KST",
       "fullResearch": "기본+정밀 동시 실행",
       "dashboardSync": "GitHub Pages 자동 반영",
-      "lastAttemptAt": "2026-12-05T15:14:35+09:00",
+      "lastAttemptAt": "2026-12-05T20:13:34+09:00",
       "lastAttemptStatus": "success",
       "lastAttemptText": "Lenovo 수집 결과: 검증 1, 품절 2, 일부 0 / 전체 3",
       "collectionRoute": "Windows PC · 일반 Edge 확장프로그램",
@@ -18,11 +18,11 @@ window.MARKET_DATA = {
     },
     "updatedAt": "2026-09-14T19:42:57+09:00",
     "competitorPhase": {
-      "scanSlot": "2026-12-05T15:00+09:00",
-      "state": "complete",
+      "scanSlot": "2026-12-05T20:00+09:00",
+      "state": "scheduled-skip",
       "count": 3,
-      "sourceRunId": "6fc5e0a7bb334ed9a5ab6048f8c28abb",
-      "completedAt": "2026-12-05T06:22:10.532Z"
+      "sourceRunId": null,
+      "completedAt": null
     },
     "priceCalculationPolicy": "product-page-v1",
     "pricePolicyAppliedAt": "2026-11-16T05:25:29.466Z",
@@ -32,35 +32,35 @@ window.MARKET_DATA = {
     "collectionEvidence": {
       "browser": "edge",
       "extensionVersion": "1.9.86",
-      "scanSlot": "2026-12-05T15:00+09:00",
+      "scanSlot": "2026-12-05T20:00+09:00",
       "policyId": "chrome-07-15-whale-12-20-v1",
-      "runId": "6fc5e0a7bb334ed9a5ab6048f8c28abb",
-      "sourceRunId": "6fc5e0a7bb334ed9a5ab6048f8c28abb",
-      "startedAt": "2026-12-05T06:01:43.550Z",
-      "completedAt": "2026-12-05T06:14:35.816Z",
+      "runId": "77180c087cdb49d09c603cf9b589132d",
+      "sourceRunId": "77180c087cdb49d09c603cf9b589132d",
+      "startedAt": "2026-12-05T11:00:37.960Z",
+      "completedAt": "2026-12-05T11:13:34.968Z",
       "targetCount": 20,
       "resultCount": 20
     },
     "recoveryEvidence": {
-      "reason": "access-check",
+      "reason": "whale-process-exit",
       "exitCause": "unknown",
-      "primaryBrowser": "chrome",
-      "scanSlot": "2026-12-05T15:00+09:00",
-      "chromeRunId": "bedb0c0a36994d4488aab922de797b90",
-      "edgeRunId": "6fc5e0a7bb334ed9a5ab6048f8c28abb",
-      "chromeStartedAt": "2026-12-05T06:00:04.068Z",
+      "primaryBrowser": "whale",
+      "scanSlot": "2026-12-05T20:00+09:00",
+      "chromeRunId": "d82f4e9978de45a7b521256ce23cfea0",
+      "edgeRunId": "77180c087cdb49d09c603cf9b589132d",
+      "chromeStartedAt": "2026-12-05T11:00:13.193Z",
       "chromeExtensionVersion": "1.9.86",
       "edgeExtensionVersion": "1.9.86",
-      "chromeCompletedAt": "2026-12-05T06:01:38.319Z",
-      "accessCheckCount": 1,
-      "processObservedAt": null,
-      "absentChecks": null,
-      "edgeStartedAt": "2026-12-05T06:01:43.550Z",
+      "chromeCompletedAt": null,
+      "accessCheckCount": null,
+      "processObservedAt": "2026-12-05T11:00:36.2333968+00:00",
+      "absentChecks": 2,
+      "edgeStartedAt": "2026-12-05T11:00:37.960Z",
       "targetCount": 20,
       "resultCount": 20,
       "listMatched": true
     },
-    "publishedAt": "2026-12-05T15:14:35+09:00",
+    "publishedAt": "2026-12-05T20:13:34+09:00",
     "historyBrands": [
       "Lenovo"
     ],
@@ -83,7 +83,7 @@ window.MARKET_DATA = {
           "wowPrice": null,
           "wowStatus": "현재 미확인",
           "membershipCondition": "현재 공개 WOW 가격 미확인",
-          "checkedAt": "2026-12-05 15:09",
+          "checkedAt": "2026-12-05 20:08",
           "condition": "정확한 Item ID 확인. 품절 상품의 주문서 쿠폰은 미확인.",
           "instantDiscount": 0,
           "finalPrice": 789000,
@@ -95,12 +95,12 @@ window.MARKET_DATA = {
           "collectionEvidence": {
             "browser": "edge",
             "extensionVersion": "1.9.86",
-            "runId": "6fc5e0a7bb334ed9a5ab6048f8c28abb",
-            "checkedAt": "2026-12-05T06:09:42.753Z"
+            "runId": "77180c087cdb49d09c603cf9b589132d",
+            "checkedAt": "2026-12-05T11:08:44.357Z"
           },
           "lastVerifiedFinalPrice": 789000,
           "lastVerifiedPriceCheckedAt": "2026-11-26 20:05",
-          "availabilityCheckedAt": "2026-12-05 15:09",
+          "availabilityCheckedAt": "2026-12-05 20:08",
           "srp": 1109000,
           "observedListPrice": 1109000,
           "productPagePrice": 789000,
@@ -133,7 +133,7 @@ window.MARKET_DATA = {
           "priceChange": null,
           "priceTrend": "unavailable",
           "priceComparisonAt": "2026-11-26 20:05",
-          "priceCheckedAt": "2026-12-05 15:09"
+          "priceCheckedAt": "2026-12-05 20:08"
         }
       ],
       "sourceSellerCount": 6,
@@ -153,10 +153,10 @@ window.MARKET_DATA = {
           "observedListPrice": 1699000,
           "preCardPrice": 1299000,
           "finalPrice": 1299000,
-          "alertEligible": true,
+          "alertEligible": false,
           "cardBenefitStatus": "none",
           "checkoutDiscountStatus": "captured",
-          "status": "현재가 직접 확인",
+          "status": "직전 경쟁 조사 참고",
           "collectionStatus": null,
           "collectionIssue": null,
           "priceCheckedAt": "2026-12-05 15:20:33",
@@ -196,7 +196,9 @@ window.MARKET_DATA = {
           "brand": "ASUS",
           "note": "16GB/512GB/W11 Home",
           "comparisonSlot": "2026-12-05T15:00+09:00",
-          "phaseState": "collected"
+          "phaseState": "scheduled-reference",
+          "lastVerifiedFinalPrice": 1299000,
+          "lastVerifiedPriceCheckedAt": "2026-12-05 15:20:33"
         },
         {
           "role": "competitor",
@@ -213,10 +215,10 @@ window.MARKET_DATA = {
           "observedListPrice": 1349000,
           "preCardPrice": 949000,
           "finalPrice": 949000,
-          "alertEligible": true,
+          "alertEligible": false,
           "cardBenefitStatus": "none",
           "checkoutDiscountStatus": "captured",
-          "status": "현재가 직접 확인",
+          "status": "직전 경쟁 조사 참고",
           "collectionStatus": null,
           "collectionIssue": null,
           "priceCheckedAt": "2026-12-05 15:21:19",
@@ -259,7 +261,9 @@ window.MARKET_DATA = {
           "brand": "HP",
           "note": "16GB/512GB/W11 Home",
           "comparisonSlot": "2026-12-05T15:00+09:00",
-          "phaseState": "collected"
+          "phaseState": "scheduled-reference",
+          "lastVerifiedFinalPrice": 949000,
+          "lastVerifiedPriceCheckedAt": "2026-12-05 15:21:19"
         },
         {
           "role": "competitor",
@@ -279,7 +283,7 @@ window.MARKET_DATA = {
           "alertEligible": false,
           "cardBenefitStatus": "unverified",
           "checkoutDiscountStatus": "soldout",
-          "status": "품절",
+          "status": "직전 경쟁 조사 참고",
           "collectionStatus": null,
           "collectionIssue": null,
           "priceCheckedAt": "2026-12-05 15:21:50",
@@ -296,7 +300,7 @@ window.MARKET_DATA = {
           "brand": "ASUS",
           "note": "비보북/16GB/512GB/W11 Home",
           "comparisonSlot": "2026-12-05T15:00+09:00",
-          "phaseState": "collected",
+          "phaseState": "scheduled-reference",
           "lastVerifiedFinalPrice": 1098000,
           "lastVerifiedPriceCheckedAt": "2026-11-05 20:36:04"
         }
@@ -338,7 +342,7 @@ window.MARKET_DATA = {
           "wowPrice": null,
           "wowStatus": "현재 미확인",
           "membershipCondition": "현재 공개 WOW 가격 미확인",
-          "checkedAt": "2026-12-05 15:10",
+          "checkedAt": "2026-12-05 20:09",
           "condition": "정확한 Item ID 확인. 품절 상품의 주문서 쿠폰은 미확인.",
           "instantDiscount": 0,
           "finalPrice": 839000,
@@ -350,12 +354,12 @@ window.MARKET_DATA = {
           "collectionEvidence": {
             "browser": "edge",
             "extensionVersion": "1.9.86",
-            "runId": "6fc5e0a7bb334ed9a5ab6048f8c28abb",
-            "checkedAt": "2026-12-05T06:10:12.021Z"
+            "runId": "77180c087cdb49d09c603cf9b589132d",
+            "checkedAt": "2026-12-05T11:09:13.541Z"
           },
           "lastVerifiedFinalPrice": 839000,
           "lastVerifiedPriceCheckedAt": "2026-11-26 07:05",
-          "availabilityCheckedAt": "2026-12-05 15:10",
+          "availabilityCheckedAt": "2026-12-05 20:09",
           "srp": 1159000,
           "observedListPrice": 1159000,
           "productPagePrice": 999000,
@@ -388,7 +392,7 @@ window.MARKET_DATA = {
           "priceChange": null,
           "priceTrend": "unavailable",
           "priceComparisonAt": "2026-11-26 07:05",
-          "priceCheckedAt": "2026-12-05 15:10"
+          "priceCheckedAt": "2026-12-05 20:09"
         }
       ],
       "sourceSellerCount": 6,
@@ -430,7 +434,7 @@ window.MARKET_DATA = {
           "wowPrice": null,
           "wowStatus": "현재 미확인",
           "membershipCondition": "현재 공개 WOW 가격 미확인",
-          "checkedAt": "2026-12-05 15:10",
+          "checkedAt": "2026-12-05 20:09",
           "condition": "정확한 Item ID와 상품페이지·주문서 할인을 직접 확인.",
           "instantDiscount": 0,
           "finalPrice": 879000,
@@ -442,10 +446,10 @@ window.MARKET_DATA = {
           "collectionEvidence": {
             "browser": "edge",
             "extensionVersion": "1.9.86",
-            "runId": "6fc5e0a7bb334ed9a5ab6048f8c28abb",
-            "checkedAt": "2026-12-05T06:10:42.282Z"
+            "runId": "77180c087cdb49d09c603cf9b589132d",
+            "checkedAt": "2026-12-05T11:09:42.741Z"
           },
-          "availabilityCheckedAt": "2026-12-05 15:10",
+          "availabilityCheckedAt": "2026-12-05 20:09",
           "srp": 1199000,
           "observedListPrice": 1199000,
           "productPagePrice": 879000,
@@ -470,7 +474,7 @@ window.MARKET_DATA = {
           "wowCouponTreatment": "none",
           "excludedWowCouponDiscount": null,
           "wowCouponDiscount": 0,
-          "checkoutDiscountCheckedAt": "2026-12-05T06:10:56.994Z",
+          "checkoutDiscountCheckedAt": "2026-12-05T11:09:56.368Z",
           "checkoutUnparsedFields": [],
           "checkoutDiscountFieldStatus": null,
           "checkoutDiscountEvidence": [
@@ -484,10 +488,10 @@ window.MARKET_DATA = {
           "alertEligible": true,
           "priceChange": 0,
           "priceTrend": "same",
-          "priceComparisonAt": "2026-12-05 12:09",
+          "priceComparisonAt": "2026-12-05 15:10",
           "lastVerifiedFinalPrice": 879000,
-          "lastVerifiedPriceCheckedAt": "2026-12-05 15:10",
-          "priceCheckedAt": "2026-12-05 15:10"
+          "lastVerifiedPriceCheckedAt": "2026-12-05 20:09",
+          "priceCheckedAt": "2026-12-05 20:09"
         }
       ],
       "sourceSellerCount": 6,
