@@ -1305,7 +1305,7 @@ The 08:05 standby task allows two Windows Task Scheduler retries at two-minute i
 
 - Inventory-only publication updates existing brand dashboard identities if every published item still matches the active catalog. Catalog additions receive their first listing through price publication, which can reuse the validated daily CSV. A missing or duplicate published identity, including an unposted rename, blocks the inventory-only upload and records the catalog mismatch.
 
-Private brand dashboards rank the product overview by descending confirmed daily sales. Daily sales are Supplier Hub outbound units for the previous calendar day in Korea. Verified zero sorts ahead of missing, invalid or stale values. Ties preserve the published product order. A direct model link preserves its selected model.
+Market Pulse brand dashboards on GitHub Pages and the independent Cloudflare brand sites rank the product overview by descending confirmed daily sales. Daily sales are Supplier Hub outbound units for the previous calendar day in Korea. Verified zero sorts ahead of missing, invalid or stale values. Ties preserve the published product order. A direct model link preserves its selected model.
 
 ### Redwolf consumer catalog
 

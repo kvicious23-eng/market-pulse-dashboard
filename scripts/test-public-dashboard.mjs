@@ -24,7 +24,7 @@ for(const b of brands){
  assert.deepEqual(publicProducts,sourceProducts.map(({redwolfPublic,...product})=>product));
  assert(files.get(b+'/index.html').includes('/assets/app.js'));
  assert(sources.get('brand/'+b+'/index.html').includes('data-overview-sort="daily-sales"'));
- assert(!files.get(b+'/index.html').includes('data-overview-sort'));
+ assert(files.get(b+'/index.html').includes('data-overview-sort="daily-sales"'));
  assert(files.get('index.html').includes(brandOrigin(b)));
 }
 for(const [p,s] of files){assert(!/github|kvicious|cafe24|\.\.\/\.\.\/dist/i.test(s),p);assert(!p.includes('scripts/')&&!p.includes('.github/'));}
