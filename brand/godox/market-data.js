@@ -20,8 +20,8 @@ window.MARKET_DATA = {
       "scanSlot": "2026-12-06T15:00+09:00",
       "state": "complete",
       "count": 0,
-      "sourceRunId": null,
-      "completedAt": null
+      "sourceRunId": "569dfe4f33bf4dc997f74b7ebef6b324",
+      "completedAt": "2026-12-06T06:20:10.323Z"
     },
     "priceCalculationPolicy": "product-page-v1",
     "pricePolicyAppliedAt": "2026-11-16T05:25:29.449Z",
