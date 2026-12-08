@@ -1,6 +1,6 @@
 window.MARKET_DATA = {
   "meta": {
-    "snapshotAt": "2026-12-08T15:12:02+09:00",
+    "snapshotAt": "2026-12-08T20:12:44+09:00",
     "sourceFile": "Lenovo_Slim3x_3MTM_온라인시장_가격조사_20260910_v4_마켓확장(1).xlsx",
     "comparisonBasis": "사용자가 지정한 쿠팡 경쟁모델의 가격 구성과 실제 확인시각 비교",
     "exclusions": "품절·수집 오류·이전 회차 가격은 현재 순위와 차액에서 제외. 카드사별 조건은 개별 확인.",
@@ -9,17 +9,17 @@ window.MARKET_DATA = {
       "quickWatch": "매일 07:00 · 12:00 · 15:00 · 20:00 KST",
       "fullResearch": "기본+정밀 동시 실행",
       "dashboardSync": "GitHub Pages 자동 반영",
-      "lastAttemptAt": "2026-12-08T15:12:02+09:00",
+      "lastAttemptAt": "2026-12-08T20:12:44+09:00",
       "lastAttemptStatus": "success",
       "lastAttemptText": "Lenovo 수집 결과: 검증 1, 품절 0, 일부 0 / 전체 1",
-      "collectionRoute": "Windows PC · 일반 Chrome 확장프로그램",
+      "collectionRoute": "Windows PC · 일반 Edge 확장프로그램",
       "competitionValidationStatus": "coupang-models",
       "alertEvaluation": ""
     },
     "updatedAt": "2026-09-14T19:42:57+09:00",
     "competitorPhase": {
-      "scanSlot": "2026-12-08T15:00+09:00",
-      "state": "complete",
+      "scanSlot": "2026-12-08T20:00+09:00",
+      "state": "scheduled-skip",
       "count": 0,
       "sourceRunId": null,
       "completedAt": null
@@ -30,19 +30,37 @@ window.MARKET_DATA = {
     "wowCouponPolicyAppliedAt": "2026-11-16T06:41:54.182Z",
     "brand": "Lenovo",
     "collectionEvidence": {
-      "browser": "chrome",
+      "browser": "edge",
       "extensionVersion": "1.9.86",
-      "scanSlot": "2026-12-08T15:00+09:00",
+      "scanSlot": "2026-12-08T20:00+09:00",
       "policyId": "chrome-07-15-whale-12-20-v1",
-      "runId": "963d9f02a0864f869750748312ce74ef",
-      "sourceRunId": "963d9f02a0864f869750748312ce74ef",
-      "startedAt": "2026-12-08T06:00:04.518Z",
-      "completedAt": "2026-12-08T06:12:02.496Z",
+      "runId": "c2a5b422004b448ea636079c57d127db",
+      "sourceRunId": "c2a5b422004b448ea636079c57d127db",
+      "startedAt": "2026-12-08T11:00:45.813Z",
+      "completedAt": "2026-12-08T11:12:44.261Z",
       "targetCount": 18,
       "resultCount": 18
     },
-    "recoveryEvidence": null,
-    "publishedAt": "2026-12-08T15:12:02+09:00",
+    "recoveryEvidence": {
+      "reason": "whale-process-exit",
+      "exitCause": "unknown",
+      "primaryBrowser": "whale",
+      "scanSlot": "2026-12-08T20:00+09:00",
+      "chromeRunId": "ecf1eb4c1f7d400b97edf55b0c45c217",
+      "edgeRunId": "c2a5b422004b448ea636079c57d127db",
+      "chromeStartedAt": "2026-12-08T11:00:20.640Z",
+      "chromeExtensionVersion": "1.9.86",
+      "edgeExtensionVersion": "1.9.86",
+      "chromeCompletedAt": null,
+      "accessCheckCount": null,
+      "processObservedAt": "2026-12-08T11:00:43.8273656+00:00",
+      "absentChecks": 2,
+      "edgeStartedAt": "2026-12-08T11:00:45.813Z",
+      "targetCount": 18,
+      "resultCount": 18,
+      "listMatched": true
+    },
+    "publishedAt": "2026-12-08T20:12:44+09:00",
     "historyBrands": [
       "Lenovo"
     ],
@@ -65,7 +83,7 @@ window.MARKET_DATA = {
           "wowPrice": null,
           "wowStatus": "현재 미확인",
           "membershipCondition": "현재 공개 WOW 가격 미확인",
-          "checkedAt": "2026-12-08 15:08",
+          "checkedAt": "2026-12-08 20:08",
           "condition": "정확한 Item ID와 상품페이지·주문서 할인을 직접 확인.",
           "instantDiscount": 0,
           "finalPrice": 879000,
@@ -73,14 +91,14 @@ window.MARKET_DATA = {
           "confidence": "A",
           "cardDiscount": 0,
           "status": "현재가 직접 확인",
-          "confidenceText": "동일 Item ID의 일반 Chrome 화면에서 가격 확인",
+          "confidenceText": "동일 Item ID의 일반 Edge 화면에서 가격 확인",
           "collectionEvidence": {
-            "browser": "chrome",
+            "browser": "edge",
             "extensionVersion": "1.9.86",
-            "runId": "963d9f02a0864f869750748312ce74ef",
-            "checkedAt": "2026-12-08T06:08:05.634Z"
+            "runId": "c2a5b422004b448ea636079c57d127db",
+            "checkedAt": "2026-12-08T11:08:52.298Z"
           },
-          "availabilityCheckedAt": "2026-12-08 15:08",
+          "availabilityCheckedAt": "2026-12-08 20:09",
           "srp": 1199000,
           "observedListPrice": 1199000,
           "productPagePrice": 879000,
@@ -105,7 +123,7 @@ window.MARKET_DATA = {
           "wowCouponTreatment": "none",
           "excludedWowCouponDiscount": null,
           "wowCouponDiscount": 0,
-          "checkoutDiscountCheckedAt": "2026-12-08T06:08:19.794Z",
+          "checkoutDiscountCheckedAt": "2026-12-08T11:09:06.497Z",
           "checkoutUnparsedFields": [],
           "checkoutDiscountFieldStatus": null,
           "checkoutDiscountEvidence": [
@@ -119,10 +137,10 @@ window.MARKET_DATA = {
           "alertEligible": true,
           "priceChange": 0,
           "priceTrend": "same",
-          "priceComparisonAt": "2026-12-08 12:08",
+          "priceComparisonAt": "2026-12-08 15:08",
           "lastVerifiedFinalPrice": 879000,
-          "lastVerifiedPriceCheckedAt": "2026-12-08 15:08",
-          "priceCheckedAt": "2026-12-08 15:08"
+          "lastVerifiedPriceCheckedAt": "2026-12-08 20:08",
+          "priceCheckedAt": "2026-12-08 20:08"
         }
       ],
       "sourceSellerCount": 6,
