@@ -1,6 +1,6 @@
 window.MARKET_DATA = {
   "meta": {
-    "snapshotAt": "2026-12-08T20:12:44+09:00",
+    "snapshotAt": "2026-12-09T07:12:54+09:00",
     "sourceFile": "product-catalog.json",
     "comparisonBasis": "사용자가 지정한 쿠팡 경쟁모델의 가격 구성과 실제 확인시각 비교",
     "exclusions": "품절·수집 오류·이전 회차 가격은 현재 순위와 차액에서 제외. 카드사별 조건은 개별 확인.",
@@ -9,16 +9,16 @@ window.MARKET_DATA = {
       "quickWatch": "매일 07:00 · 12:00 · 15:00 · 20:00 KST",
       "fullResearch": "Basic and precision scan",
       "dashboardSync": "GitHub Pages automatic deployment",
-      "lastAttemptAt": "2026-12-08T20:12:44+09:00",
+      "lastAttemptAt": "2026-12-09T07:12:54+09:00",
       "lastAttemptStatus": "success",
       "lastAttemptText": "Godox 수집 결과: 검증 3, 품절 0, 일부 0 / 전체 3",
-      "collectionRoute": "Windows PC · 일반 Edge 확장프로그램",
+      "collectionRoute": "Windows PC · 일반 Chrome 확장프로그램",
       "competitionValidationStatus": "coupang-models",
       "alertEvaluation": ""
     },
     "competitorPhase": {
-      "scanSlot": "2026-12-08T20:00+09:00",
-      "state": "scheduled-skip",
+      "scanSlot": "2026-12-09T07:00+09:00",
+      "state": "complete",
       "count": 0,
       "sourceRunId": null,
       "completedAt": null
@@ -29,37 +29,19 @@ window.MARKET_DATA = {
     "wowCouponPolicyAppliedAt": "2026-11-16T06:41:54.177Z",
     "brand": "Godox",
     "collectionEvidence": {
-      "browser": "edge",
+      "browser": "chrome",
       "extensionVersion": "1.9.86",
-      "scanSlot": "2026-12-08T20:00+09:00",
+      "scanSlot": "2026-12-09T07:00+09:00",
       "policyId": "chrome-07-15-whale-12-20-v1",
-      "runId": "c2a5b422004b448ea636079c57d127db",
-      "sourceRunId": "c2a5b422004b448ea636079c57d127db",
-      "startedAt": "2026-12-08T11:00:45.813Z",
-      "completedAt": "2026-12-08T11:12:44.261Z",
+      "runId": "f9a4ff31ca4c4c4296af3e50eaf0cefa",
+      "sourceRunId": "f9a4ff31ca4c4c4296af3e50eaf0cefa",
+      "startedAt": "2026-12-08T22:00:17.180Z",
+      "completedAt": "2026-12-08T22:12:54.408Z",
       "targetCount": 18,
       "resultCount": 18
     },
-    "recoveryEvidence": {
-      "reason": "whale-process-exit",
-      "exitCause": "unknown",
-      "primaryBrowser": "whale",
-      "scanSlot": "2026-12-08T20:00+09:00",
-      "chromeRunId": "ecf1eb4c1f7d400b97edf55b0c45c217",
-      "edgeRunId": "c2a5b422004b448ea636079c57d127db",
-      "chromeStartedAt": "2026-12-08T11:00:20.640Z",
-      "chromeExtensionVersion": "1.9.86",
-      "edgeExtensionVersion": "1.9.86",
-      "chromeCompletedAt": null,
-      "accessCheckCount": null,
-      "processObservedAt": "2026-12-08T11:00:43.8273656+00:00",
-      "absentChecks": 2,
-      "edgeStartedAt": "2026-12-08T11:00:45.813Z",
-      "targetCount": 18,
-      "resultCount": 18,
-      "listMatched": true
-    },
-    "publishedAt": "2026-12-08T20:12:44+09:00",
+    "recoveryEvidence": null,
+    "publishedAt": "2026-12-09T07:12:54+09:00",
     "historyBrands": [
       "Godox"
     ],
@@ -81,7 +63,7 @@ window.MARKET_DATA = {
           "sourceType": "관리화면 등록 URL",
           "url": "https://www.coupang.com/vp/products/9738958594?itemId=29147698397&vendorItemId=96070924334",
           "checkoutInferredZeroFields": [],
-          "checkedAt": "2026-12-08 20:08",
+          "checkedAt": "2026-12-09 07:08",
           "condition": "정확한 Item ID와 상품페이지·주문서 할인을 직접 확인.",
           "instantDiscount": 1000,
           "finalPrice": 41000,
@@ -89,14 +71,14 @@ window.MARKET_DATA = {
           "confidence": "A",
           "cardDiscount": 0,
           "status": "현재가 직접 확인",
-          "confidenceText": "동일 Item ID의 일반 Edge 화면에서 가격 확인",
+          "confidenceText": "동일 Item ID의 일반 Chrome 화면에서 가격 확인",
           "collectionEvidence": {
-            "browser": "edge",
+            "browser": "chrome",
             "extensionVersion": "1.9.86",
-            "runId": "c2a5b422004b448ea636079c57d127db",
-            "checkedAt": "2026-12-08T11:08:08.320Z"
+            "runId": "f9a4ff31ca4c4c4296af3e50eaf0cefa",
+            "checkedAt": "2026-12-08T22:08:05.180Z"
           },
-          "availabilityCheckedAt": "2026-12-08 20:08",
+          "availabilityCheckedAt": "2026-12-09 07:08",
           "srp": 42000,
           "observedListPrice": 41000,
           "productPagePrice": 41000,
@@ -121,27 +103,20 @@ window.MARKET_DATA = {
           "wowCouponTreatment": "none",
           "excludedWowCouponDiscount": null,
           "wowCouponDiscount": 0,
-          "checkoutDiscountCheckedAt": "2026-12-08T11:08:23.022Z",
+          "checkoutDiscountCheckedAt": "2026-12-08T22:08:19.886Z",
           "checkoutUnparsedFields": [],
           "checkoutDiscountFieldStatus": null,
           "checkoutDiscountEvidence": [],
           "alertEligible": true,
           "priceChange": 0,
           "priceTrend": "same",
-          "priceComparisonAt": "2026-12-08 15:07",
+          "priceComparisonAt": "2026-12-08 20:08",
           "lastVerifiedFinalPrice": 41000,
-          "lastVerifiedPriceCheckedAt": "2026-12-08 20:08",
-          "priceCheckedAt": "2026-12-08 20:08"
+          "lastVerifiedPriceCheckedAt": "2026-12-09 07:08",
+          "priceCheckedAt": "2026-12-09 07:08"
         }
       ],
       "competitorModels": [],
-      "mtm": "C100",
-      "productId": "9738958594",
-      "itemId": "29147698397",
-      "vendorItemId": "96070924334",
-      "category": "Camera",
-      "srp": 42000,
-      "references": [],
       "supplierMetrics": {
         "stock": 282,
         "dailySales": 10,
@@ -155,7 +130,14 @@ window.MARKET_DATA = {
         "sourceDate": "2026-12-07",
         "salesBasis": "outbound",
         "source": "Supplier Hub CSV"
-      }
+      },
+      "mtm": "C100",
+      "productId": "9738958594",
+      "itemId": "29147698397",
+      "vendorItemId": "96070924334",
+      "category": "Camera",
+      "srp": 42000,
+      "references": []
     },
     {
       "storage": "",
@@ -170,7 +152,7 @@ window.MARKET_DATA = {
           "shipping": 0,
           "sourceType": "관리화면 등록 URL",
           "url": "https://www.coupang.com/vp/products/9792771317?itemId=29320396361&vendorItemId=96234989566",
-          "checkedAt": "2026-12-08 20:04",
+          "checkedAt": "2026-12-09 07:04",
           "condition": "정확한 Item ID와 상품페이지·주문서 할인을 직접 확인.",
           "instantDiscount": 4210,
           "finalPrice": 160790,
@@ -178,14 +160,14 @@ window.MARKET_DATA = {
           "confidence": "A",
           "cardDiscount": 0,
           "status": "현재가 직접 확인",
-          "confidenceText": "동일 Item ID의 일반 Edge 화면에서 가격 확인",
+          "confidenceText": "동일 Item ID의 일반 Chrome 화면에서 가격 확인",
           "collectionEvidence": {
-            "browser": "edge",
+            "browser": "chrome",
             "extensionVersion": "1.9.86",
-            "runId": "c2a5b422004b448ea636079c57d127db",
-            "checkedAt": "2026-12-08T11:04:58.234Z"
+            "runId": "f9a4ff31ca4c4c4296af3e50eaf0cefa",
+            "checkedAt": "2026-12-08T22:04:48.127Z"
           },
-          "availabilityCheckedAt": "2026-12-08 20:05",
+          "availabilityCheckedAt": "2026-12-09 07:05",
           "srp": 165000,
           "observedListPrice": 160790,
           "productPagePrice": 160790,
@@ -210,27 +192,20 @@ window.MARKET_DATA = {
           "wowCouponTreatment": "none",
           "excludedWowCouponDiscount": null,
           "wowCouponDiscount": 0,
-          "checkoutDiscountCheckedAt": "2026-12-08T11:05:12.928Z",
+          "checkoutDiscountCheckedAt": "2026-12-08T22:05:02.831Z",
           "checkoutUnparsedFields": [],
           "checkoutDiscountFieldStatus": null,
           "checkoutDiscountEvidence": [],
           "alertEligible": true,
           "priceChange": 0,
           "priceTrend": "same",
-          "priceComparisonAt": "2026-12-08 15:04",
+          "priceComparisonAt": "2026-12-08 20:04",
           "lastVerifiedFinalPrice": 160790,
-          "lastVerifiedPriceCheckedAt": "2026-12-08 20:04",
-          "priceCheckedAt": "2026-12-08 20:04"
+          "lastVerifiedPriceCheckedAt": "2026-12-09 07:04",
+          "priceCheckedAt": "2026-12-09 07:04"
         }
       ],
       "competitorModels": [],
-      "mtm": "P100",
-      "productId": "9792771317",
-      "itemId": "29320396361",
-      "vendorItemId": "96234989566",
-      "category": "Camera",
-      "srp": 165000,
-      "references": [],
       "supplierMetrics": {
         "stock": 32,
         "dailySales": 0,
@@ -244,7 +219,14 @@ window.MARKET_DATA = {
         "sourceDate": "2026-12-07",
         "salesBasis": "outbound",
         "source": "Supplier Hub CSV"
-      }
+      },
+      "mtm": "P100",
+      "productId": "9792771317",
+      "itemId": "29320396361",
+      "vendorItemId": "96234989566",
+      "category": "Camera",
+      "srp": 165000,
+      "references": []
     },
     {
       "storage": "",
@@ -259,7 +241,7 @@ window.MARKET_DATA = {
           "shipping": 0,
           "sourceType": "관리화면 등록 URL",
           "url": "https://www.coupang.com/vp/products/9792744152?itemId=29320288864&vendorItemId=96234888229",
-          "checkedAt": "2026-12-08 20:05",
+          "checkedAt": "2026-12-09 07:05",
           "condition": "정확한 Item ID와 상품페이지·주문서 할인을 직접 확인.",
           "instantDiscount": null,
           "finalPrice": 18420,
@@ -267,14 +249,14 @@ window.MARKET_DATA = {
           "confidence": "A",
           "cardDiscount": 0,
           "status": "현재가 직접 확인",
-          "confidenceText": "동일 Item ID의 일반 Edge 화면에서 가격 확인",
+          "confidenceText": "동일 Item ID의 일반 Chrome 화면에서 가격 확인",
           "collectionEvidence": {
-            "browser": "edge",
+            "browser": "chrome",
             "extensionVersion": "1.9.86",
-            "runId": "c2a5b422004b448ea636079c57d127db",
-            "checkedAt": "2026-12-08T11:05:42.144Z"
+            "runId": "f9a4ff31ca4c4c4296af3e50eaf0cefa",
+            "checkedAt": "2026-12-08T22:05:33.997Z"
           },
-          "availabilityCheckedAt": "2026-12-08 20:05",
+          "availabilityCheckedAt": "2026-12-09 07:05",
           "srp": 17000,
           "observedListPrice": 18420,
           "productPagePrice": 18420,
@@ -299,27 +281,20 @@ window.MARKET_DATA = {
           "wowCouponTreatment": "none",
           "excludedWowCouponDiscount": null,
           "wowCouponDiscount": 0,
-          "checkoutDiscountCheckedAt": "2026-12-08T11:05:56.835Z",
+          "checkoutDiscountCheckedAt": "2026-12-08T22:05:48.691Z",
           "checkoutUnparsedFields": [],
           "checkoutDiscountFieldStatus": null,
           "checkoutDiscountEvidence": [],
           "alertEligible": true,
           "priceChange": 0,
           "priceTrend": "same",
-          "priceComparisonAt": "2026-12-08 15:04",
+          "priceComparisonAt": "2026-12-08 20:05",
           "lastVerifiedFinalPrice": 18420,
-          "lastVerifiedPriceCheckedAt": "2026-12-08 20:05",
-          "priceCheckedAt": "2026-12-08 20:05"
+          "lastVerifiedPriceCheckedAt": "2026-12-09 07:05",
+          "priceCheckedAt": "2026-12-09 07:05"
         }
       ],
       "competitorModels": [],
-      "mtm": "CP220",
-      "productId": "9792744152",
-      "itemId": "29320288864",
-      "vendorItemId": "96234888229",
-      "category": "Camera",
-      "srp": 17000,
-      "references": [],
       "supplierMetrics": {
         "stock": 3,
         "dailySales": 0,
@@ -333,7 +308,14 @@ window.MARKET_DATA = {
         "sourceDate": "2026-12-07",
         "salesBasis": "outbound",
         "source": "Supplier Hub CSV"
-      }
+      },
+      "mtm": "CP220",
+      "productId": "9792744152",
+      "itemId": "29320288864",
+      "vendorItemId": "96234888229",
+      "category": "Camera",
+      "srp": 17000,
+      "references": []
     }
   ]
 };
