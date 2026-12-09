@@ -12,8 +12,8 @@ try {
   const h={getClientRects:()=>[{}],getAttribute:()=>null,innerText:'전체 데이터 다운로드'};
   global.document={body:{get innerText(){return body;}},querySelectorAll:s=>s==='input[type="password"]'&&hasPassword?[h]:s.startsWith('button,a,')&&hasDownload?[h]:[]};
   assert.equal(inspectPremiumPage().state,'unverified','URL alone does not confirm rendering');
-  body='애널리틱스 프리미엄 데이터 2.0';assert.equal(inspectPremiumPage().state,'unverified','A readable shell is not download-ready');
-  body='실제 업무 화면';hasDownload=true;assert.equal(inspectPremiumPage().state,'page_opened','Visible export control confirms readiness');
+  body='애널리틱스 프리미엄 데이터 2.0';assert.equal(inspectPremiumPage().state,'page_opened','Route and download readiness are independent');assert.equal(inspectPremiumPage().diagnostic.downloadReady,false);
+  body='실제 업무 화면';hasDownload=true;assert.equal(inspectPremiumPage().state,'page_opened');assert.equal(inspectPremiumPage().diagnostic.downloadReady,true,'Visible export control confirms readiness');
   body='  \n  ';assert.equal(inspectPremiumPage().state,'unverified','A blank page is insufficient');
   body='실제 업무 화면';
   body+=' private-business-value company-account';assert.equal(JSON.stringify(inspectPremiumPage()).includes('private-business-value'),false);
@@ -32,7 +32,7 @@ function fixture(savedTab,initialTabs,results) {
 const loaded={id:18,url:PREMIUM_URL,status:'complete'},good={state:'page_opened',diagnostic:{probe:'inspected',host:'supplier',routeMatch:true,bodyReadable:true,downloadReady:true}};
 let f=fixture(null,[{url:'about:blank',pendingUrl:PREMIUM_URL,status:'loading'},loaded],[good]);
 assert.equal((await f.viewer.check(true)).status,'page_opened');assert.equal(f.get().opens,1);assert.equal(f.get().inspections,1);assert.equal(f.get().wait,750);
-assert.equal(f.get().saved.tabId,18);assert.equal(f.get().saved.report.observation.tabStatus,'complete');
+assert.equal(f.get().saved.tabId,18);assert.equal(f.get().saved.report.observation.tabStatus,'complete');assert.equal(f.get().saved.report.observation.downloadReady,true);const history=fixture(18,[loaded],[{...good,diagnostic:{...good.diagnostic,downloadReady:false}}]);const historyReport=await history.viewer.check();assert.equal(historyReport.status,'page_opened','History recovery remains possible when a modal hides export');assert.equal(historyReport.observation.downloadReady,false);
 f=fixture(18,[loaded],[good]);assert.equal((await f.viewer.check(true)).status,'page_opened');assert.equal(f.get().opens,0);assert.equal(f.get().activations,1);
 f=fixture(18,[loaded],[{state:'login_required',diagnostic:{probe:'inspected',host:'seller_auth',visiblePassword:true}}]);assert.equal((await f.viewer.check()).status,'login_required');assert.equal(f.get().opens,0);
 f=fixture(18,[null],[]);assert.equal((await f.viewer.check()).reason,'target_tab_closed');assert.equal(f.get().inspections,0);

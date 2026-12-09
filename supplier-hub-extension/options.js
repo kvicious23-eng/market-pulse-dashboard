@@ -18,14 +18,14 @@ function render(s,vault) {
   diagnosticReport={failure:s.failure||null,tabRecoveryUsed:s.tabRecoveryUsed===true,submission:s.submission?{accountMatched:s.submission.accountMatched===true,submitObserved:s.submission.submitObserved===true}:null,extensionVersion:chrome.runtime.getManifest().version,checkedAt:s.checkedAt,status:s.status,reason:s.reason,observation:safeDiagnostic(s.diagnostic||{})};
   document.querySelector('#diagnostic').textContent=JSON.stringify(diagnosticReport,null,2);
   document.querySelector('#diagnostic-panel').open=s.status==='unverified'||s.status==='connection_error';
-  if(vault) document.querySelector('#vault').textContent=vault.ok===false?'PC 연결 프로그램 설치가 필요해.':vault.configured?'PC에 계정이 저장돼 있어.':'PC에 저장된 계정이 없어.';
+  if(vault) document.querySelector('#vault').textContent=vault.ok===false?({supplier_native_start:'PC 연결 프로그램 실행 실패. 브라우저 실행 환경을 확인해줘.',supplier_native_missing:'PC 연결 프로그램 등록을 확인해줘.',supplier_native_forbidden:'PC 연결 프로그램 접근 권한을 확인해줘.',supplier_native_exit:'PC 연결 프로그램이 응답 전에 종료됐어.',supplier_native_protocol:'PC 연결 프로그램 통신 규격 오류야.',supplier_native_timeout:'PC 연결 프로그램 응답 시간이 초과됐어.'}[vault.reason]||'PC 연결 프로그램과 통신하지 못했어. 설치 여부와 별도로 진단이 필요해.'):vault.configured?'PC에 계정이 저장돼 있어.':'PC에 저장된 계정이 없어.';
   const list=document.querySelector('#events');list.replaceChildren();
   for(const e of [...(s.events||[])].reverse()){const li=document.createElement('li');li.textContent=new Date(e.at).toLocaleString('ko-KR')+' · '+(labels[e.status]||e.status)+' · '+(reasons[e.reason]||e.reason);list.append(li);}
 }
 function renderPremium(report) {
   if(!report)return;
   premiumDiagnostic=premiumReport({state:report.status,diagnostic:report.observation},report.extensionVersion,report.checkedAt);
-  const messages={premium_route_opened:'지정한 주소를 열고 화면 읽기까지 확인했어. 업무 데이터 확인·수집은 별도 단계야.',premium_login_required:'로그인이 필요해. 기존 연결 확인으로 로그인 상태를 복구한 뒤 다시 열어줘.',premium_verification_required:'추가 인증이 보여. 공식 화면에서 인증을 완료해줘.',premium_access_message:'접근 제한 문구가 보여. 실제 원인은 별도 확인이 필요해.',premium_page_not_confirmed:'지정한 주소의 로딩과 화면 읽기를 확인하지 못했어. 열린 페이지와 진단을 확인해줘.'};
+  const messages={premium_route_opened:premiumDiagnostic.observation.downloadReady?'지정한 주소와 전체 데이터 다운로드 버튼을 확인했어. 실제 파일 수집은 별도 단계야.':'지정한 주소와 화면을 확인했어. 다운로드 버튼은 아직 확인되지 않았어.',premium_login_required:'로그인이 필요해. 기존 연결 확인으로 로그인 상태를 복구한 뒤 다시 열어줘.',premium_verification_required:'추가 인증이 보여. 공식 화면에서 인증을 완료해줘.',premium_access_message:'접근 제한 문구가 보여. 실제 원인은 별도 확인이 필요해.',premium_page_not_confirmed:'지정한 주소의 로딩과 화면 읽기를 확인하지 못했어. 열린 페이지와 진단을 확인해줘.'};
   document.querySelector('#premium-status').textContent=messages[premiumDiagnostic.reason]||reasons[premiumDiagnostic.reason]||'화면 확인 필요';
   document.querySelector('#premium-diagnostic').textContent=JSON.stringify(premiumDiagnostic,null,2);
 }

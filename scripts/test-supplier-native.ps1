@@ -1,4 +1,4 @@
-﻿$ErrorActionPreference = 'Stop'
+$ErrorActionPreference = 'Stop'
 if ($PSVersionTable.PSVersion.Major -ne 5) { throw 'Windows PowerShell 5.1 is required.' }
 $repo = Split-Path $PSScriptRoot -Parent
 $originalInputEncoding = [Console]::InputEncoding
@@ -83,5 +83,6 @@ $manifest = Get-Content (Join-Path $RepoPath 'supplier-hub-extension\manifest.js
   }
   # The intentionally rejected origin returned 2; do not leak that expected code to the CI shell.
   $global:LASTEXITCODE = 0
+  & (Join-Path $PSScriptRoot 'test-supplier-edge-launch.ps1')
   Write-Host 'Supplier native vault, origin allowlist, binary framing, daily bridge safe output and CMD installer path tests passed.'
 } finally { [Console]::InputEncoding = $originalInputEncoding; Remove-Item -LiteralPath $temp -Recurse -Force }

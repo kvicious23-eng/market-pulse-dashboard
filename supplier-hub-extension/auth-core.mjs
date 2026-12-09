@@ -3,6 +3,19 @@ export const CHECK_ALARM = 'supplier-session-check';
 export const RETRY_INTERVAL = 60 * 60 * 1000;
 export const DEFAULT_STATE = {enabled:false,status:'not_checked',reason:'',tabId:null,checkedAt:'',lastAutoAt:0,blockedVersion:'',pendingAttempt:false,tabRecoveryUsed:false,events:[],diagnostic:null};
 
+// Convert browser-provided errors to fixed categories only; never save raw messages.
+export function classifyNativeError(error) {
+  const codes=['supplier_native_timeout','supplier_native_start','supplier_native_missing','supplier_native_forbidden','supplier_native_exit','supplier_native_protocol','supplier_native_transport'];
+  if(codes.includes(error?.code))return error.code;
+  const message=String(error?.message||'');
+  if(/failed to start native messaging host/i.test(message))return 'supplier_native_start';
+  if(/not found|not registered/i.test(message))return 'supplier_native_missing';
+  if(/forbidden|not allowed|access denied/i.test(message))return 'supplier_native_forbidden';
+  if(/native host has exited|disconnected/i.test(message))return 'supplier_native_exit';
+  if(/error when communicating|protocol/i.test(message))return 'supplier_native_protocol';
+  return 'supplier_native_transport';
+}
+
 // Allow only fixed labels, boolean observations and bounded counts into saved diagnostics.
 export function safeDiagnostic(raw={}) {
   const out={extensionVersion:/^\d+\.\d+\.\d+$/.test(raw.extensionVersion||'')?raw.extensionVersion:'',probe:['inspected','loading','tab_missing','unsupported_page','script_error','unavailable'].includes(raw.probe)?raw.probe:'unavailable',host:['supplier','seller_auth','other'].includes(raw.host)?raw.host:'other',view:['dashboard','login','password-reminder','other'].includes(raw.view)?raw.view:'other'};
@@ -67,7 +80,7 @@ export class SupplierConnector {
   async noteProbe(p) { await this.save({...await this.read(),diagnostic:safeDiagnostic(p.diagnostic)}); }
   async state(status,reason,extra={}) {
     const old=await this.read(); const at=new Date(this.io.now()).toISOString();
-    const next={...old,...extra,status,reason,checkedAt:at};
+    const next={...old,...extra,status,reason,checkedAt:at};if(status==="connected")next.failure=null;
     next.events=[...(old.events||[]),{at,status,reason,...(extra.failure?{failure:extra.failure}:{})}].slice(-50);
     await this.save(next); return next;
   }
@@ -195,7 +208,7 @@ export class SupplierConnector {
       return this.state('login_failed','login_not_confirmed',{pendingAttempt:false,failure:{stage:'post_login_probe',kind:p.state==='login_form'?'login_form_persisted':p.diagnostic?.probe==='loading'?'navigation_pending':'authentication_unverified'}});
     } catch(error) {
       if(['state_load','state_save'].includes(error?.supplierStage))phase=error.supplierStage;
-      const kind=error?.code==='supplier_native_timeout'?'native_timeout':error?.code==='supplier_native_transport'?'native_transport_error':'operation_failed';
+      const kind=({supplier_native_timeout:'native_timeout',supplier_native_start:'native_start_failed',supplier_native_missing:'native_host_missing',supplier_native_forbidden:'native_host_forbidden',supplier_native_exit:'native_host_exited',supplier_native_protocol:'native_protocol_error',supplier_native_transport:'native_transport_error'})[error?.code]||'operation_failed';
       // Fixed operation labels only; never retain exception text or secret values.
       const reason=({tab_lookup:'supplier_tab_error',tab_open:'supplier_tab_error',tab_refresh:'supplier_tab_error',tab_recovery:'supplier_tab_error',native_status:'native_status_error',credential_read:'native_read_error',login_submit:'login_submit_error',page_probe:'supplier_probe_error',post_login_probe:'supplier_probe_error',password_reminder:'supplier_reminder_error'})[phase]||'supplier_state_error';
       return this.state('connection_error',reason,{failure:{stage:phase,kind},...(pendingAtStart?{pendingAttempt:true}:attemptArmed?{pendingAttempt:false}:{}),...attemptArmed&&!submissionPossible?{blockedVersion:''}:{}});

@@ -1,4 +1,4 @@
-import {SupplierConnector, ENTRY, CHECK_ALARM, permittedUrl, officialOrPending, probeSupplierTab, inspectSupplierPage, submitSupplierLogin, postponeSupplierPasswordReminder, normalizeSupplierLanguage} from './auth-core.mjs';
+import {SupplierConnector, classifyNativeError, ENTRY, CHECK_ALARM, permittedUrl, officialOrPending, probeSupplierTab, inspectSupplierPage, submitSupplierLogin, postponeSupplierPasswordReminder, normalizeSupplierLanguage} from './auth-core.mjs';
 import {PremiumViewer, inspectPremiumPage} from './premium-core.mjs';
 import {clickSupplierCsvDownload,supplierExportForm,supplierExportFile} from './csv-core.mjs';
 import {resumeAfterEdge} from './edge-resume-core.mjs';
@@ -11,7 +11,7 @@ const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 async function native(operation,payload={}) {
   let timer;
   try { return await Promise.race([chrome.runtime.sendNativeMessage(HOST,{operation,...payload}),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Object.assign(new Error('native_timeout'),{code:'supplier_native_timeout'})),15000);})]); }
-  catch(error) {throw Object.assign(new Error('supplier_native_failed'),{code:error?.code==='supplier_native_timeout'?'supplier_native_timeout':'supplier_native_transport'});}
+  catch(error) {throw Object.assign(new Error('supplier_native_failed'),{code:classifyNativeError(error)});}
   finally { clearTimeout(timer); }
 }
 async function tab(id) { if(id==null) return null; try { return await chrome.tabs.get(id); } catch { return null; } }
@@ -190,7 +190,7 @@ chrome.runtime.onMessage.addListener((message,sender,reply)=>{
   if(sender.id!==chrome.runtime.id || sender.url!==chrome.runtime.getURL('options.html')) return false;
   const run=async()=>{
     if(message.type==='STATUS') {
-      let vault; try {vault=await native('status');} catch {vault={ok:false,configured:false};}
+      let vault; try {vault=await native('status');} catch(error) {vault={ok:false,configured:false,reason:classifyNativeError(error)};}
       let publication;try{publication=await native('daily_status');}catch{publication={reason:'daily_local_connection_error'};}
       return {state:await connector.read(),vault,premium:(await chrome.storage.local.get('premium')).premium?.report,daily:await daily.read(),publication};
     }

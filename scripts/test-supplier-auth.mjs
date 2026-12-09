@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readTestFile as readFileSync} from './test-source.mjs';
 import {createHash} from 'node:crypto';
 import vm from 'node:vm';
-import {SupplierConnector,ENTRY,DEFAULT_STATE,permittedUrl,RETRY_INTERVAL,inspectSupplierPage,submitSupplierLogin,postponeSupplierPasswordReminder,safeDiagnostic,probeSupplierTab,officialOrPending,normalizeSupplierLanguage} from '../supplier-hub-extension/auth-core.mjs';
+import {classifyNativeError,SupplierConnector,ENTRY,DEFAULT_STATE,permittedUrl,RETRY_INTERVAL,inspectSupplierPage,submitSupplierLogin,postponeSupplierPasswordReminder,safeDiagnostic,probeSupplierTab,officialOrPending,normalizeSupplierLanguage} from '../supplier-hub-extension/auth-core.mjs';
 const official='https://xauth.coupang.com/auth/realms/seller/login-actions/authenticate?client_id=supplier-hub';
 function fixture(states,extra={}) {
   let saved={...DEFAULT_STATE,enabled:true,tabId:7,...extra};let clock=RETRY_INTERVAL*2;let submits=0,reads=0,opens=0;
@@ -126,7 +126,7 @@ f=fixture(['login_form']);f.io.submit=async()=>{throw Error('secret');};
 assert.equal((await f.connector.check()).reason,'login_submit_error');assert.equal(f.get().saved.blockedVersion,'v1');
 f.advance(RETRY_INTERVAL*2);assert.equal((await f.connector.check()).reason,'retry_blocked_until_credentials_updated');assert.equal(f.get().opens,0);
 
-for(const [code,kind] of [['supplier_native_timeout','native_timeout'],['supplier_native_transport','native_transport_error']]) {
+for(const [code,kind] of [['supplier_native_timeout','native_timeout'],['supplier_native_start','native_start_failed'],['supplier_native_missing','native_host_missing'],['supplier_native_forbidden','native_host_forbidden'],['supplier_native_exit','native_host_exited'],['supplier_native_protocol','native_protocol_error'],['supplier_native_transport','native_transport_error']]) {
  f=fixture(['login_form']);f.io.native=async()=>{throw Object.assign(new Error('test-secret'),{code});};
  await f.connector.check();assert.equal(f.get().saved.failure.kind,kind);assert.equal(f.get().opens,0);
 }
@@ -140,6 +140,9 @@ f.io.load=async()=>{if(loadFails){loadFails=false;throw Error('test-secret');}re
 assert.equal((await f.connector.check()).reason,'supplier_state_error');assert.equal(f.get().saved.failure.stage,'state_load');
 assert.equal(f.get().saved.pendingAttempt,true);assert.equal(f.get().submits,0);
 
+for(const [message,code] of [['Failed to start native messaging host.','supplier_native_start'],['Specified native messaging host not found.','supplier_native_missing'],['Native messaging host name is not registered.','supplier_native_missing'],['Access to the specified native messaging host is forbidden.','supplier_native_forbidden'],['Native host has exited.','supplier_native_exit'],['Error when communicating with the native messaging host.','supplier_native_protocol'],['test-secret','supplier_native_transport']]) {
+ assert.equal(classifyNativeError(new Error(message)),code);
+}
 // Explicit retry, cooldown and pending-operation barriers are independent.
 f=fixture(['login_form','authenticated'],{blockedVersion:'v1',reason:'retry_blocked_until_credentials_updated',lastAutoAt:RETRY_INTERVAL*2-100});
 assert.equal((await f.connector.check({manualRetry:true})).status,'connected');assert.equal(f.get().submits,1);
