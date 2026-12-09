@@ -192,7 +192,7 @@ export class SupplierConnector {
         if(p.state==='access_blocked') return this.state('access_blocked','access_message',{pendingAttempt:false});
         if(p.state==='credential_error') return this.state('login_failed','credential_error',{pendingAttempt:false});
       }
-      return this.state('login_failed','login_not_confirmed',{pendingAttempt:false});
+      return this.state('login_failed','login_not_confirmed',{pendingAttempt:false,failure:{stage:'post_login_probe',kind:p.state==='login_form'?'login_form_persisted':p.diagnostic?.probe==='loading'?'navigation_pending':'authentication_unverified'}});
     } catch(error) {
       if(['state_load','state_save'].includes(error?.supplierStage))phase=error.supplierStage;
       const kind=error?.code==='supplier_native_timeout'?'native_timeout':error?.code==='supplier_native_transport'?'native_transport_error':'operation_failed';
@@ -228,7 +228,7 @@ export function inspectSupplierPage() {
     const action=form?new URL(form.action||location.href):null;
     const username=form && [...form.querySelectorAll('input')].find(e=>visible(e)&&e!==password&&(/username|email|login/i.test(e.name||e.id)||e.autocomplete==='username'));
     const client=u.searchParams.get('client_id')||action?.searchParams.get('client_id');
-    if(username && client==='supplier-hub' && action?.origin===u.origin && action.pathname.startsWith('/auth/realms/seller/')) return finish('login_form');
+    if(username && client==='supplier-hub' && action?.origin===u.origin && action.pathname.startsWith('/auth/realms/seller/')) {diagnostic.view='login';return finish('login_form');}
   }
   if(u.hostname==='supplier.coupang.com' && !password && !/\/login(?:\/|$)/.test(u.pathname)) {
     // Observed Korean Supplier Hub dashboard: the account menu can hide Logout.

@@ -7,13 +7,13 @@ for(const url of ['http://supplier.coupang.com/rpd/web-v2/basic/rocket',PREMIUM_
 
 const original={location:global.location,document:global.document,getComputedStyle:global.getComputedStyle};
 try {
-  let body='',hasPassword=false;
+  let body='',hasPassword=false,hasDownload=false;
   global.location={href:PREMIUM_URL};global.getComputedStyle=()=>({visibility:'visible',display:'block'});
-  const h={getClientRects:()=>[{}]};
-  global.document={body:{get innerText(){return body;}},querySelectorAll:s=>s==='input[type="password"]'&&hasPassword?[h]:[]};
+  const h={getClientRects:()=>[{}],getAttribute:()=>null,innerText:'전체 데이터 다운로드'};
+  global.document={body:{get innerText(){return body;}},querySelectorAll:s=>s==='input[type="password"]'&&hasPassword?[h]:s.startsWith('button,a,')&&hasDownload?[h]:[]};
   assert.equal(inspectPremiumPage().state,'unverified','URL alone does not confirm rendering');
-  body='애널리틱스 프리미엄 데이터 2.0';assert.equal(inspectPremiumPage().state,'page_opened','Opening a readable route does not require a matching heading');
-  body='실제 업무 화면';assert.equal(inspectPremiumPage().state,'page_opened','No premium label is required');
+  body='애널리틱스 프리미엄 데이터 2.0';assert.equal(inspectPremiumPage().state,'unverified','A readable shell is not download-ready');
+  body='실제 업무 화면';hasDownload=true;assert.equal(inspectPremiumPage().state,'page_opened','Visible export control confirms readiness');
   body='  \n  ';assert.equal(inspectPremiumPage().state,'unverified','A blank page is insufficient');
   body='실제 업무 화면';
   body+=' private-business-value company-account';assert.equal(JSON.stringify(inspectPremiumPage()).includes('private-business-value'),false);
@@ -29,7 +29,7 @@ function fixture(savedTab,initialTabs,results) {
   const io={extensionVersion:'0.1.6',now:()=>Date.parse('2026-10-07T04:30:00Z'),load:async()=>saved,save:async s=>{saved=structuredClone(s);},tab:async id=>id==null?null:tabs[Math.min(i++,tabs.length-1)],sleep:async ms=>{wait+=ms;},open:async url=>{assert.equal(url,PREMIUM_URL);opens++;return{id:18};},activate:async id=>{assert.equal(id,savedTab);activations++;},inspect:async()=>{const r=results[Math.min(inspections++,results.length-1)];if(r instanceof Error)throw r;return r;}};
   return {viewer:new PremiumViewer(io),io,get:()=>({saved,opens,activations,inspections,wait})};
 }
-const loaded={id:18,url:PREMIUM_URL,status:'complete'},good={state:'page_opened',diagnostic:{probe:'inspected',host:'supplier',routeMatch:true,bodyReadable:true}};
+const loaded={id:18,url:PREMIUM_URL,status:'complete'},good={state:'page_opened',diagnostic:{probe:'inspected',host:'supplier',routeMatch:true,bodyReadable:true,downloadReady:true}};
 let f=fixture(null,[{url:'about:blank',pendingUrl:PREMIUM_URL,status:'loading'},loaded],[good]);
 assert.equal((await f.viewer.check(true)).status,'page_opened');assert.equal(f.get().opens,1);assert.equal(f.get().inspections,1);assert.equal(f.get().wait,750);
 assert.equal(f.get().saved.tabId,18);assert.equal(f.get().saved.report.observation.tabStatus,'complete');

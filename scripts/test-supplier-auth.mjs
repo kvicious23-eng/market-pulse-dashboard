@@ -80,7 +80,7 @@ f.version('v2');f.states(['login_form','authenticated']);assert.equal((await f.c
 f=fixture(['login_form','verification']);assert.equal((await f.connector.check()).status,'verification_required');assert.equal(f.get().submits,1);
 f=fixture(['login_form'],{pendingAttempt:true,blockedVersion:'v1'});assert.equal((await f.connector.check()).reason,'interrupted_attempt_requires_review');assert.equal(f.get().submits,0);
 f=fixture(['login_form'],{lastAutoAt:RETRY_INTERVAL*2-1000});assert.equal((await f.connector.check()).reason,'retry_cooldown');assert.equal(f.get().reads,0);
-f=fixture(['login_form']);assert.equal((await f.connector.check()).reason,'login_not_confirmed');assert.equal(f.get().submits,1);
+f=fixture(['login_form']);assert.equal((await f.connector.check()).reason,'login_not_confirmed');assert.equal(f.get().saved.failure.kind,'login_form_persisted');assert.equal(f.get().submits,1);
 f=fixture(['login_form']);f.io.submit=async()=>({submitted:false});assert.equal((await f.connector.check()).reason,'login_form_changed');
 f=fixture(['authenticated']);f.io.tab=async()=>({id:7,url:'https://evil.test/'});await f.connector.check();assert.equal(f.get().opens,1);assert.equal(f.get().reads,0);
 // Concurrent manual/alarm invocations cannot submit a second password.
