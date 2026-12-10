@@ -53,7 +53,8 @@ for(const file of [...new Set(files)]){
         for(const [key,value] of Object.entries(expectedWow))if(c[key]!==value)fail(file,`${label}: competitor WOW coupon mismatch: ${key}`);
       }
       if(c.kind!=='coupang-model'||c.srp!==null||!/^\d+-\d+-\d+$/.test(c.competitorKey||'')||typeof c.alertEligible!=='boolean')fail(file,`${label}: competitor model identity/status invalid`);
-      if(c.alertEligible&&(!finite(c.shipping)||c.shipping<0||!finite(c.finalPrice)||c.phaseState!=='collected'||c.comparisonSlot!==data.meta.collectionEvidence?.scanSlot||c.checkoutDiscountStatus!=='captured'||!['none','captured'].includes(c.cardBenefitStatus)))fail(file,`${label}: competitor needs current checkout/card evidence`);
+      if(Object.prototype.hasOwnProperty.call(c,"shipping"))fail(file,"Retired competitor field is not permitted: "+label);
+      if(c.alertEligible&&(!Number.isSafeInteger(c.productPagePrice)||c.productPagePrice<=0||c.preCardPrice!==c.productPagePrice||!Number.isSafeInteger(c.cardDiscount)||c.cardDiscount<0||c.finalPrice!==c.productPagePrice-c.cardDiscount||!finite(c.finalPrice)||c.finalPrice<0||c.phaseState!=='collected'||c.comparisonSlot!==data.meta.collectionEvidence?.scanSlot||c.checkoutDiscountStatus!=='captured'||!['none','captured'].includes(c.cardBenefitStatus)))fail(file,`${label}: competitor needs current checkout/card evidence`);
     }
     if(mine.collectionStatus === "review-needed") {
       if(mine.alertEligible !== false || mine.priceChange !== null || mine.publishedPriceBasis !== "last-verified" ||

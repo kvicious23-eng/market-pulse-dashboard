@@ -123,7 +123,7 @@
         : null;
     const matchingDifference = Number.isFinite(srp) && Number.isFinite(basisPrice)
       ? basisPrice - srp : null;
-    const shipping = Number.isFinite(offer?.shipping) ? offer.shipping : 0;
+    const shipping = offer?.kind !== "coupang-model" && Number.isFinite(offer?.shipping) ? offer.shipping : 0;
     const preCardItemPrice = Number.isFinite(preCardPrice) ? preCardPrice - shipping : null;
     const couponDiscount = verified || isSoldOut(offer)
       ? Number.isFinite(basisPrice) && Number.isFinite(preCardItemPrice) && basisPrice >= preCardItemPrice
@@ -226,7 +226,7 @@
   }
 
   function collectionIssueText(offer) {
-    const reasons = {"access-check":"접근 제한", "tab-edit-busy":"브라우저 탭 일시 오류", "product-unavailable":"상품 가격 미확인", "checkout-unconfirmed":"주문 페이지·할인 미확인","competitor-pending":"경쟁모델 업데이트 대기","shipping-unconfirmed":"배송비 미확인"};
+    const reasons = {"access-check":"접근 제한", "tab-edit-busy":"브라우저 탭 일시 오류", "product-unavailable":"상품 가격 미확인", "checkout-unconfirmed":"주문 페이지·할인 미확인","competitor-pending":"경쟁모델 업데이트 대기"};
     return reasons[offer?.collectionIssue] || "수집 미확인";
   }
 
@@ -636,7 +636,7 @@
           <td data-label="가격 기준" class="cell-stack">
             <span><small>SRP</small>${mine ? (!Number.isFinite(srp) ? '<span class="unknown">SRP 미입력</span>' : formatWon(srp)) : '<span class="unknown">적용 대상 아님</span>'}</span>
             <span><small>표시가</small>${current && detailed ? formatWon(breakdown.basisPrice) : '<span class="unknown">—</span>'}</span>
-            <span><small>매칭차액</small>${current && mine ? formatDiff(matchingDifference) : '<span class="unknown">—</span>'}</span>${offer.kind==='coupang-model'?`<span><small>배송비</small>${formatWon(offer.shipping)}</span>`:""}
+            <span><small>매칭차액</small>${current && mine ? formatDiff(matchingDifference) : '<span class="unknown">—</span>'}</span>
           </td>
           <td data-label="할인 상세" class="cell-stack cell-stack--discount">
             <span><small>일반 쿠폰</small>${current && detailed ? checkoutDiscountText(checkout.regular, checkout.regularStatus) : '<span class="unknown">—</span>'}</span>

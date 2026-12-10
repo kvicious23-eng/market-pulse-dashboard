@@ -1532,14 +1532,6 @@ function readCheckoutDiscounts() {
     const style=getComputedStyle(element),rect=element.getBoundingClientRect();
     return style.display!=='none'&&style.visibility!=='hidden'&&rect.width>0&&rect.height>0;
   };
-  const readShipping=()=>{
-    const amounts=[...document.querySelectorAll('dt,dd,li,tr,div,span,p')].filter(visible).map(node=>clean(node.innerText||node.textContent).replace(/\s+/g,''))
-      .filter(text=>text.length<=80).map(text=>{
-        const match=text.match(/^(?:총)?배송비(?:합계)?[:：]?(?:\+?([0-9][0-9,]*)원|무료(?:배송)?)$/);
-        return match?(match[1]===undefined?0:Number(match[1].replace(/,/g,''))):null;
-      }).filter(value=>Number.isInteger(value)&&value>=0&&value<=100000);
-    const unique=[...new Set(amounts)];return unique.length===1?unique[0]:null;
-  };
   const readAmount=(labels,excludedLabels=[])=>{
     const accepted=(Array.isArray(labels)?labels:[labels]).filter(Boolean).map(compact).sort((a,b)=>b.length-a.length);
     const excluded=(Array.isArray(excludedLabels)?excludedLabels:[excludedLabels]).filter(Boolean).map(compact);
@@ -1670,7 +1662,7 @@ function readCheckoutDiscounts() {
     wowInstantDiscount:readAmount(['와우 전용 즉시할인','와우전용 즉시할인','와우회원 즉시할인','와우 즉시할인']),
     wowCouponDiscount:readAmount(['와우 전용 쿠폰할인','와우전용 쿠폰할인','와우회원 쿠폰할인','와우 쿠폰할인']),
     wowMemberTotal:readAmount(['와우회원 총 추가 혜택','와우 회원 총 추가 혜택','와우 총 추가 혜택']),
-    paymentButtonPresent,discountEvidence,shippingAmount:readShipping()
+    paymentButtonPresent,discountEvidence
   };
 }
 
@@ -1866,7 +1858,6 @@ async function collectCheckoutDiscountsForTarget(target,windowState=null,trace=c
       checkoutDiscountReason:reconciled.reason,
       checkoutCouponDiscount:reconciled.regular,checkoutCouponSource:'checkout',
       wowInstantDiscount:reconciled.instant,wowCouponDiscount:reconciled.coupon,
-      checkoutShipping:confirmedPage?.shippingAmount??null,
       checkoutDiscountTotal:reconciled.regular+reconciled.wowTotal,
       checkoutWowMemberTotal:wowMemberTotal,
       checkoutDiscountCapturedAt:page.capturedAt,checkoutInferredZeroFields:reconciled.inferredZeroFields,

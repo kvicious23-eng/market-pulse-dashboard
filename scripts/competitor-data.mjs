@@ -5,14 +5,14 @@ import {createRequire} from 'node:module';
 const require=createRequire(import.meta.url),models=require('../chrome-extension/competitor-models.js');
 const routing=JSON.parse(fs.readFileSync(new URL('../chrome-extension/scan-policy.js',import.meta.url),'utf8').match(/\/\* ROUTING_JSON_BEGIN \*\/([\s\S]*?)\/\* ROUTING_JSON_END \*\//)[1]);
 export function competitorScanDue(slot){const p=routing.competitorSchedule;return !p||!slot||slot<p.from||p.slots.includes(slot.slice(11,16));}
-export const headers=['수집시각','브랜드','MTM','경쟁모델','상품식별자','회차','요청ID','상태','기준가격','일반쿠폰','와우즉시','와우쿠폰','카드할인','최종가','확인시각','상품URL','배송비'];
+export const headers=['수집시각','브랜드','MTM','경쟁모델','상품식별자','회차','요청ID','상태','기준가격','일반쿠폰','와우즉시','와우쿠폰','카드할인','최종가','확인시각','상품URL'];
 const readJSON=p=>JSON.parse(fs.readFileSync(p,'utf8').replace(/^\uFEFF/,''));
 const readData=p=>JSON.parse(fs.readFileSync(p,'utf8').replace(/^\uFEFF?\s*window\.MARKET_DATA\s*=\s*/,'').replace(/;\s*$/,''));
 const kst=value=>value&&Number.isFinite(Date.parse(value))?new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(new Date(value)):'';
 const writeData=(p,d)=>fs.writeFileSync(p,'window.MARKET_DATA = '+JSON.stringify(d,null,2)+';\n');
 const safeEvidence=values=>[...new Set((Array.isArray(values)?values:[]).filter(v=>typeof v==='string').map(v=>v.replace(/\s+/g,' ').trim()).filter(v=>/(일반\s*쿠폰할인|상품\s*쿠폰\s*할인|쿠폰\s*할인|와우.*(?:즉시|쿠폰)\s*할인)/.test(v)&&!/(결제수단|카드번호|배송지|수령인|전화번호|개인정보|쿠페이|쿠팡캐시|https?:\/\/)/.test(v)).map(v=>v.slice(0,180)))].slice(0,12);
 export function offerFor(row,target){
-  const o={role:'competitor',kind:'coupang-model',competitorKey:target.competitorKey,model:target.model,seller:target.model,channel:'쿠팡 경쟁모델',url:target.url,sourceType:'쿠팡 상품페이지·주문서',confidence:'C',srp:null,shipping:null,
+  const o={role:'competitor',kind:'coupang-model',competitorKey:target.competitorKey,model:target.model,seller:target.model,channel:'쿠팡 경쟁모델',url:target.url,sourceType:'쿠팡 상품페이지·주문서',confidence:'C',srp:null,
     observedListPrice:null,preCardPrice:null,finalPrice:null,alertEligible:false,cardBenefitStatus:'unverified',checkoutDiscountStatus:'missing',status:'수집 미확인',collectionStatus:'review-needed',collectionIssue:'product-unavailable',priceCheckedAt:kst(row?.checkedAt),checkedAt:kst(row?.checkedAt)};
   if(!row?.ok)return o;
   const basis=row.basisPrice;
@@ -24,24 +24,28 @@ export function offerFor(row,target){
   if(discounts.some(n=>!Number.isSafeInteger(n)||n<0)||discounts.reduce((a,b)=>a+b,0)>basis||(row.checkoutDiscountTotal!=null&&row.checkoutDiscountTotal!==discounts.reduce((a,b)=>a+b,0)))return {...o,collectionIssue:'checkout-unconfirmed'};
   const pre=row.price;
   if(pre>basis)return {...o,collectionIssue:'checkout-unconfirmed'};
-  if(!Number.isSafeInteger(row.checkoutShipping)||row.checkoutShipping<0||row.checkoutShipping>100000)return {...o,status:'배송비 미확인',collectionIssue:'shipping-unconfirmed'};
-  const shipping=row.checkoutShipping;o.shipping=shipping;
-  Object.assign(o,{priceCalculationPolicy:'product-page-v1',productPagePrice:pre,checkoutCouponSource:'checkout',...wowCouponDetails(basis,pre,discounts[0],discounts[1],discounts[2]),preCardPrice:pre+shipping,couponDiscount:basis-pre,checkoutCouponDiscount:discounts[0],wowInstantDiscount:discounts[1],checkoutDiscountStatus:'captured',checkoutDiscountReason:row.checkoutDiscountReason,checkoutDiscountFieldStatus:row.checkoutDiscountFieldStatus||null,checkoutDiscountEvidence:safeEvidence(row.checkoutDiscountEvidence),cardProviders:row.cardProviders||[],cardTerms:row.cardTerms||[],cardRate:row.cardRate??null,cardMaxDiscount:row.cardMaxDiscount??null,cardBenefitText:row.cardBenefitText||''});
-  if(row.cardBenefitStatus==='none'&&(row.cardDiscount==null||row.cardDiscount===0))return {...o,confidence:'A',collectionStatus:null,collectionIssue:null,status:'현재가 직접 확인',finalPrice:pre+shipping,cardDiscount:0,cardBenefitStatus:'none',alertEligible:true};
+  Object.assign(o,{priceCalculationPolicy:'product-page-v1',productPagePrice:pre,checkoutCouponSource:'checkout',...wowCouponDetails(basis,pre,discounts[0],discounts[1],discounts[2]),preCardPrice:pre,couponDiscount:basis-pre,checkoutCouponDiscount:discounts[0],wowInstantDiscount:discounts[1],checkoutDiscountStatus:'captured',checkoutDiscountReason:row.checkoutDiscountReason,checkoutDiscountFieldStatus:row.checkoutDiscountFieldStatus||null,checkoutDiscountEvidence:safeEvidence(row.checkoutDiscountEvidence),cardProviders:row.cardProviders||[],cardTerms:row.cardTerms||[],cardRate:row.cardRate??null,cardMaxDiscount:row.cardMaxDiscount??null,cardBenefitText:row.cardBenefitText||''});
+  if(row.cardBenefitStatus==='none'&&(row.cardDiscount==null||row.cardDiscount===0))return {...o,confidence:'A',collectionStatus:null,collectionIssue:null,status:'현재가 직접 확인',finalPrice:pre,cardDiscount:0,cardBenefitStatus:'none',alertEligible:true};
   const terms=row.cardTerms;
-  if(!/^(?:dom|dom-snapshot|accessibility)(?:\+(?:dom|dom-snapshot|accessibility))*$/.test(row.cardEvidenceSource||'')||row.cardBenefitStatus!=='captured'||!Array.isArray(terms)||!terms.length||terms.some(t=>!Number.isFinite(t.rate)||t.rate<=0||t.rate>100||(t.maxDiscount!==null&&(!Number.isSafeInteger(t.maxDiscount)||t.maxDiscount<=0))||!Array.isArray(t.providers)||!t.providers.length||t.providers.some(p=>typeof p!=='string'||!p.trim())))return {...o,collectionStatus:null,collectionIssue:'card-unconfirmed',status:'카드할인 재확인 필요',finalPrice:pre+shipping,cardDiscount:null,cardBenefitStatus:'review-needed',publishedPriceBasis:'pre-card'};
+  if(!/^(?:dom|dom-snapshot|accessibility)(?:\+(?:dom|dom-snapshot|accessibility))*$/.test(row.cardEvidenceSource||'')||row.cardBenefitStatus!=='captured'||!Array.isArray(terms)||!terms.length||terms.some(t=>!Number.isFinite(t.rate)||t.rate<=0||t.rate>100||(t.maxDiscount!==null&&(!Number.isSafeInteger(t.maxDiscount)||t.maxDiscount<=0))||!Array.isArray(t.providers)||!t.providers.length||t.providers.some(p=>typeof p!=='string'||!p.trim())))return {...o,collectionStatus:null,collectionIssue:'card-unconfirmed',status:'카드할인 재확인 필요',finalPrice:pre,cardDiscount:null,cardBenefitStatus:'review-needed',publishedPriceBasis:'pre-card'};
   const observedBest=Math.max(...terms.map(t=>Math.min(Math.floor(row.price*t.rate/100),t.maxDiscount??Infinity)));
-  if(row.cardDiscount!==observedBest)return {...o,collectionStatus:null,collectionIssue:'card-unconfirmed',status:'카드할인 재확인 필요',finalPrice:pre+shipping,cardDiscount:null,cardBenefitStatus:'review-needed',publishedPriceBasis:'pre-card'};
+  if(row.cardDiscount!==observedBest)return {...o,collectionStatus:null,collectionIssue:'card-unconfirmed',status:'카드할인 재확인 필요',finalPrice:pre,cardDiscount:null,cardBenefitStatus:'review-needed',publishedPriceBasis:'pre-card'};
   const best=terms.map(t=>({...t,amount:Math.min(Math.floor(pre*t.rate/100),t.maxDiscount??Infinity)})).sort((a,b)=>b.amount-a.amount)[0];
-  return {...o,confidence:'A',collectionStatus:null,collectionIssue:null,status:'현재가 직접 확인',finalPrice:pre+shipping-best.amount,cardDiscount:best.amount,cardBenefitStatus:'captured',cardRate:best.rate,cardMaxDiscount:best.maxDiscount,cardProviders:best.providers,alertEligible:true};
+  return {...o,confidence:'A',collectionStatus:null,collectionIssue:null,status:'현재가 직접 확인',finalPrice:pre-best.amount,cardDiscount:best.amount,cardBenefitStatus:'captured',cardRate:best.rate,cardMaxDiscount:best.maxDiscount,cardProviders:best.providers,alertEligible:true};
 }
 export function readHistory(repo,{allowRetired=false}={}){
   const p=path.join(repo,'dist/competitor-price-history.js');
-  if(!fs.existsSync(p))return {schema:2,headers,rows:[]};
+  if(!fs.existsSync(p))return {schema:3,headers,rows:[]};
   const h=JSON.parse(fs.readFileSync(p,'utf8').replace(/^window\.MARKET_PULSE_COMPETITOR_HISTORY\s*=\s*/,'').replace(/;\s*$/,''));
-  if(h.schema!==2){if(allowRetired)return {schema:2,headers,rows:[]};throw Error('Unexpected competitor history schema; preserve original');}
+  if(![2,3].includes(h.schema)){if(allowRetired)return {schema:3,headers,rows:[]};throw Error('Unexpected competitor history schema; preserve original');}
   if(!Array.isArray(h.rows)||!Array.isArray(h.headers))throw Error('Competitor history schema damaged');
-  if(!h.rows.length)return {schema:2,headers,rows:[]};
+  if(!h.rows.length)return {schema:3,headers,rows:[]};
+  // One-way compatibility: preserve existing rows and prices; never rewrite nonzero legacy amounts.
+  if(h.schema===2){
+    const oldHeaders=[...headers,'배송비'];
+    if(JSON.stringify(h.headers)!==JSON.stringify(oldHeaders)||h.rows.some(r=>!Array.isArray(r)||r.length!==oldHeaders.length||(r.at(-1)!==null&&r.at(-1)!==0)))throw Error('Legacy competitor history requires review');
+    return {schema:3,headers,rows:h.rows.map(r=>r.slice(0,-1))};
+  }
   if(JSON.stringify(h.headers)!==JSON.stringify(headers)||h.rows.some(r=>!Array.isArray(r)||r.length!==headers.length))throw Error('Competitor history columns damaged');
   return h;
 }
@@ -100,11 +104,14 @@ export function syncData(repo,catalog,{queue=null,result=null,migrate=false}={})
         const retain=!queue&&old?.phaseState==='collected'&&old.comparisonSlot===d.meta.collectionEvidence?.scanSlot&&old.collectionEvidence?.sourceRunId===(d.meta.collectionEvidence?.sourceRunId||d.meta.collectionEvidence?.runId);
         let o=retain?{...old}:row?offerFor(row,{...target,model:c.model}):{...(old||offerFor(null,{...target,model:c.model})),status:queue?'시간 내 미수집':'경쟁모델 업데이트 중',alertEligible:false,collectionStatus:'review-needed',collectionIssue:'competitor-pending',finalPrice:null,observedListPrice:null,preCardPrice:null,couponDiscount:null,checkoutCouponDiscount:null,wowInstantDiscount:null,wowCouponDiscount:null,checkoutDiscountStatus:'missing',cardBenefitStatus:'unverified',cardDiscount:null};
         if(skipped)o={...(old||offerFor(null,{...target,model:c.model})),status:old?.priceCheckedAt?'직전 경쟁 조사 참고':'경쟁 조사 예정',alertEligible:false,collectionStatus:null,collectionIssue:null};
+        // Drop a legacy field from retained/pending snapshots as well as new offers.
+        if(o.shipping!=null&&o.shipping!==0)throw Error("Legacy competitor snapshot requires review");
+        delete o.shipping;
         if(row)o.collectionEvidence={browser:result.browser,extensionVersion:result.extensionVersion||null,requestId:queue.requestId,sourceRunId:queue.sourceRunId,checkedAt:row.checkedAt};
         o={...o,brand:c.brand,model:c.model,seller:c.model,note:c.note,comparisonSlot:skipped?(old?.comparisonSlot||null):(d.meta.collectionEvidence?.scanSlot||null),phaseState:skipped?'scheduled-reference':retain||row?'collected':queue?'not-collected':'pending'};
         if(old&&!o.alertEligible){const last=old.alertEligible?old.finalPrice:old.lastVerifiedFinalPrice;if(Number.isFinite(last)){o.lastVerifiedFinalPrice=last;o.lastVerifiedPriceCheckedAt=old.alertEligible?old.priceCheckedAt:old.lastVerifiedPriceCheckedAt;}}
         if(row||queue){
-          const values=[result.completedAt,brand,p.mtm,c.model,c.key,queue.scanSlot,queue.requestId,o.status,o.observedListPrice,o.checkoutCouponDiscount,o.wowInstantDiscount,o.wowCouponDiscount,o.cardDiscount,o.alertEligible?o.finalPrice:null,o.priceCheckedAt,c.url,o.shipping],key=historyKey(values);
+          const values=[result.completedAt,brand,p.mtm,c.model,c.key,queue.scanSlot,queue.requestId,o.status,o.observedListPrice,o.checkoutCouponDiscount,o.wowInstantDiscount,o.wowCouponDiscount,o.cardDiscount,o.alertEligible?o.finalPrice:null,o.priceCheckedAt,c.url],key=historyKey(values);
           if(!historyKeys.has(key)){h.rows.push(values);historyKeys.add(key);}
         }
         return o;

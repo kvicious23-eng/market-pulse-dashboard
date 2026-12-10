@@ -9,7 +9,7 @@ const own={brand:'Acer',mtm:'A1',productId:'10',itemId:'20',vendorItemId:'30',en
 const catalog={products:[own,{...own,mtm:'A2',itemId:'21'}]};
 const target={competitorKey:key,model:'Comp',productId:'1',itemId:'2',vendorItemId:'3',url};
 const q={sourceRunId:'a'.repeat(32),requestId:'b'.repeat(32),browser:'chrome',scanSlot:slot,deadlineAt:'2026-11-04T10:00:00+09:00',publicationDeadline:'2026-11-04T10:30:00+09:00',firstPublishedAt:'2026-11-04T08:34:00+09:00',targets:[target]};
-const row={...target,ok:true,checkedAt:'2026-11-04T08:40:00+09:00',basisPrice:1500000,strikePrice:1500000,basisEvidence:{text:'1,500,000원'},price:1259000,priceBasisType:'crossed-out',priceBasisSource:'visible-product-price',strikeReliable:true,strikeAnchorVerified:true,checkoutDiscountStatus:'captured',checkoutCouponSource:'checkout',checkoutCouponDiscount:241000,wowInstantDiscount:0,wowCouponDiscount:0,checkoutDiscountTotal:241000,cardBenefitStatus:'captured',cardEvidenceSource:'dom',cardDiscount:20000,checkoutShipping:0,cardTerms:[{rate:2,maxDiscount:20000,providers:['A']} ]};
+const row={...target,ok:true,checkedAt:'2026-11-04T08:40:00+09:00',basisPrice:1500000,strikePrice:1500000,basisEvidence:{text:'1,500,000원'},price:1259000,priceBasisType:'crossed-out',priceBasisSource:'visible-product-price',strikeReliable:true,strikeAnchorVerified:true,checkoutDiscountStatus:'captured',checkoutCouponSource:'checkout',checkoutCouponDiscount:241000,wowInstantDiscount:0,wowCouponDiscount:0,checkoutDiscountTotal:241000,cardBenefitStatus:'captured',cardEvidenceSource:'dom',cardDiscount:20000,cardTerms:[{rate:2,maxDiscount:20000,providers:['A']} ]};
 const result={version:1,...q,scope:'competitors',terminal:true,startedAt:'2026-11-04T08:35:00+09:00',completedAt:'2026-11-04T08:41:00+09:00',total:1,results:[row]};
 try{
  fs.mkdirSync(path.join(root,'brand/acer'),{recursive:true});fs.mkdirSync(path.join(root,'dist'));
@@ -37,8 +37,8 @@ try{
  assert.throws(()=>syncData(root,catalog,{queue:q,result:{...result,results:[{...row,vendorItemId:'9'}]}}));
  assert.throws(()=>syncData(root,catalog,{queue:q,result:{...result,results:[{...row,checkedAt:'2026-11-04T10:01:00+09:00'}]}}));
  const changed={products:[{...own,competitors:[]},{...catalog.products[1]}]};syncData(root,changed,{queue:q,result});assert.equal(read().products[0].competitorModels.length,0,'Removed link cannot be restored by old results');assert.equal(read().products[1].competitorModels.length,1);
- assert.equal(offerFor({...row,checkoutShipping:3000},target).finalPrice,1242000);
- assert.equal(offerFor({...row,checkoutShipping:null},target).alertEligible,false);
+ assert.deepEqual(offerFor({...row,checkoutShipping:3000},target),offerFor(row,target),'Legacy field must not change Rocket prices');
+ assert.deepEqual(offerFor({...row,checkoutShipping:null},target),offerFor(row,target));assert.equal(Object.hasOwn(c,'shipping'),false);assert.equal(readHistory(root).schema,3);assert.equal(readHistory(root).headers.length,16);
  assert.equal(offerFor({...row,checkoutDiscountStatus:'missing'},target).alertEligible,false);
  assert.equal(offerFor({...row,checkoutCouponSource:'page'},target).alertEligible,false);
  assert.equal(offerFor({...row,checkoutDiscountTotal:1},target).alertEligible,false);
