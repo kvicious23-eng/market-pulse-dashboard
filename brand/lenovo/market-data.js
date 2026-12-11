@@ -1,6 +1,6 @@
 window.MARKET_DATA = {
   "meta": {
-    "snapshotAt": "2026-12-11T20:13:45+09:00",
+    "snapshotAt": "2026-12-12T07:12:54+09:00",
     "sourceFile": "Lenovo_Slim3x_3MTM_온라인시장_가격조사_20260910_v4_마켓확장(1).xlsx",
     "comparisonBasis": "사용자가 지정한 쿠팡 경쟁모델의 가격 구성과 실제 확인시각 비교",
     "exclusions": "품절·수집 오류·이전 회차 가격은 현재 순위와 차액에서 제외. 카드사별 조건은 개별 확인.",
@@ -9,17 +9,17 @@ window.MARKET_DATA = {
       "quickWatch": "매일 07:00 · 12:00 · 15:00 · 20:00 KST",
       "fullResearch": "기본+정밀 동시 실행",
       "dashboardSync": "GitHub Pages 자동 반영",
-      "lastAttemptAt": "2026-12-11T20:13:45+09:00",
+      "lastAttemptAt": "2026-12-12T07:12:54+09:00",
       "lastAttemptStatus": "success",
       "lastAttemptText": "Lenovo 수집 결과: 검증 1, 품절 0, 일부 0 / 전체 1",
-      "collectionRoute": "Windows PC · 일반 Edge 확장프로그램",
+      "collectionRoute": "Windows PC · 일반 Chrome 확장프로그램",
       "competitionValidationStatus": "coupang-models",
       "alertEvaluation": ""
     },
     "updatedAt": "2026-09-14T19:42:57+09:00",
     "competitorPhase": {
-      "scanSlot": "2026-12-11T20:00+09:00",
-      "state": "scheduled-skip",
+      "scanSlot": "2026-12-12T07:00+09:00",
+      "state": "complete",
       "count": 0,
       "sourceRunId": null,
       "completedAt": null
@@ -30,37 +30,19 @@ window.MARKET_DATA = {
     "wowCouponPolicyAppliedAt": "2026-11-16T06:41:54.182Z",
     "brand": "Lenovo",
     "collectionEvidence": {
-      "browser": "edge",
+      "browser": "chrome",
       "extensionVersion": "1.9.87",
-      "scanSlot": "2026-12-11T20:00+09:00",
+      "scanSlot": "2026-12-12T07:00+09:00",
       "policyId": "chrome-07-15-whale-12-20-v1",
-      "runId": "bd469edaed844a5f88c12205b6cc64e3",
-      "sourceRunId": "bd469edaed844a5f88c12205b6cc64e3",
-      "startedAt": "2026-12-11T11:00:56.678Z",
-      "completedAt": "2026-12-11T11:13:45.987Z",
+      "runId": "16c7e9b6e1704fb8bcb6d108cb30ba96",
+      "sourceRunId": "16c7e9b6e1704fb8bcb6d108cb30ba96",
+      "startedAt": "2026-12-11T22:00:06.356Z",
+      "completedAt": "2026-12-11T22:12:54.181Z",
       "targetCount": 18,
       "resultCount": 18
     },
-    "recoveryEvidence": {
-      "reason": "whale-process-exit",
-      "exitCause": "unknown",
-      "primaryBrowser": "whale",
-      "scanSlot": "2026-12-11T20:00+09:00",
-      "chromeRunId": "d66486f650314e0b86b884af470ce09e",
-      "edgeRunId": "bd469edaed844a5f88c12205b6cc64e3",
-      "chromeStartedAt": "2026-12-11T11:00:31.685Z",
-      "chromeExtensionVersion": "1.9.87",
-      "edgeExtensionVersion": "1.9.87",
-      "chromeCompletedAt": null,
-      "accessCheckCount": null,
-      "processObservedAt": "2026-12-11T11:00:54.3557387+00:00",
-      "absentChecks": 2,
-      "edgeStartedAt": "2026-12-11T11:00:56.678Z",
-      "targetCount": 18,
-      "resultCount": 18,
-      "listMatched": true
-    },
-    "publishedAt": "2026-12-11T20:13:45+09:00",
+    "recoveryEvidence": null,
+    "publishedAt": "2026-12-12T07:12:54+09:00",
     "historyBrands": [
       "Lenovo"
     ],
@@ -83,7 +65,7 @@ window.MARKET_DATA = {
           "wowPrice": null,
           "wowStatus": "현재 미확인",
           "membershipCondition": "현재 공개 WOW 가격 미확인",
-          "checkedAt": "2026-12-11 20:09",
+          "checkedAt": "2026-12-12 07:08",
           "condition": "정확한 Item ID와 상품페이지·주문서 할인을 직접 확인.",
           "instantDiscount": 0,
           "finalPrice": 879000,
@@ -91,14 +73,14 @@ window.MARKET_DATA = {
           "confidence": "A",
           "cardDiscount": 0,
           "status": "현재가 직접 확인",
-          "confidenceText": "동일 Item ID의 일반 Edge 화면에서 가격 확인",
+          "confidenceText": "동일 Item ID의 일반 Chrome 화면에서 가격 확인",
           "collectionEvidence": {
-            "browser": "edge",
+            "browser": "chrome",
             "extensionVersion": "1.9.87",
-            "runId": "bd469edaed844a5f88c12205b6cc64e3",
-            "checkedAt": "2026-12-11T11:09:48.700Z"
+            "runId": "16c7e9b6e1704fb8bcb6d108cb30ba96",
+            "checkedAt": "2026-12-11T22:08:55.821Z"
           },
-          "availabilityCheckedAt": "2026-12-11 20:10",
+          "availabilityCheckedAt": "2026-12-12 07:09",
           "srp": 1199000,
           "observedListPrice": 1199000,
           "productPagePrice": 879000,
@@ -123,7 +105,7 @@ window.MARKET_DATA = {
           "wowCouponTreatment": "none",
           "excludedWowCouponDiscount": null,
           "wowCouponDiscount": 0,
-          "checkoutDiscountCheckedAt": "2026-12-11T11:10:02.456Z",
+          "checkoutDiscountCheckedAt": "2026-12-11T22:09:09.972Z",
           "checkoutUnparsedFields": [],
           "checkoutDiscountFieldStatus": null,
           "checkoutDiscountEvidence": [
@@ -137,21 +119,14 @@ window.MARKET_DATA = {
           "alertEligible": true,
           "priceChange": 0,
           "priceTrend": "same",
-          "priceComparisonAt": "2026-12-11 15:09",
+          "priceComparisonAt": "2026-12-11 20:09",
           "lastVerifiedFinalPrice": 879000,
-          "lastVerifiedPriceCheckedAt": "2026-12-11 20:09",
-          "priceCheckedAt": "2026-12-11 20:09"
+          "lastVerifiedPriceCheckedAt": "2026-12-12 07:08",
+          "priceCheckedAt": "2026-12-12 07:08"
         }
       ],
       "sourceSellerCount": 6,
       "competitorModels": [],
-      "mtm": "83N30046KR",
-      "productId": "8708708250",
-      "itemId": "25515648568",
-      "vendorItemId": "95415897536",
-      "category": "Notebook",
-      "srp": 1199000,
-      "references": [],
       "supplierMetrics": {
         "stock": null,
         "dailySales": null,
@@ -165,7 +140,14 @@ window.MARKET_DATA = {
         "sourceDate": "2026-12-10",
         "salesBasis": "outbound",
         "source": "Supplier Hub CSV"
-      }
+      },
+      "mtm": "83N30046KR",
+      "productId": "8708708250",
+      "itemId": "25515648568",
+      "vendorItemId": "95415897536",
+      "category": "Notebook",
+      "srp": 1199000,
+      "references": []
     }
   ],
   "history": [
