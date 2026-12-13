@@ -1,6 +1,6 @@
 window.MARKET_DATA = {
   "meta": {
-    "snapshotAt": "2026-12-13T15:13:10+09:00",
+    "snapshotAt": "2026-12-13T20:13:19+09:00",
     "sourceFile": "Lenovo_Slim3x_3MTM_온라인시장_가격조사_20260910_v4_마켓확장(1).xlsx",
     "comparisonBasis": "사용자가 지정한 쿠팡 경쟁모델의 가격 구성과 실제 확인시각 비교",
     "exclusions": "품절·수집 오류·이전 회차 가격은 현재 순위와 차액에서 제외. 카드사별 조건은 개별 확인.",
@@ -9,20 +9,20 @@ window.MARKET_DATA = {
       "quickWatch": "매일 07:00 · 12:00 · 15:00 · 20:00 KST",
       "fullResearch": "기본+정밀 동시 실행",
       "dashboardSync": "GitHub Pages 자동 반영",
-      "lastAttemptAt": "2026-12-13T15:13:10+09:00",
+      "lastAttemptAt": "2026-12-13T20:13:19+09:00",
       "lastAttemptStatus": "success",
       "lastAttemptText": "Lenovo 수집 결과: 검증 1, 품절 0, 일부 0 / 전체 1",
-      "collectionRoute": "Windows PC · 일반 Chrome 확장프로그램",
+      "collectionRoute": "Windows PC · 일반 Whale 확장프로그램",
       "competitionValidationStatus": "coupang-models",
       "alertEvaluation": ""
     },
     "updatedAt": "2026-09-14T19:42:57+09:00",
     "competitorPhase": {
-      "scanSlot": "2026-12-13T15:00+09:00",
-      "state": "complete",
+      "scanSlot": "2026-12-13T20:00+09:00",
+      "state": "scheduled-skip",
       "count": 0,
-      "sourceRunId": "4be804a40fc3439a888cd5eef8ff2f4b",
-      "completedAt": "2026-12-13T06:22:14.571Z"
+      "sourceRunId": null,
+      "completedAt": null
     },
     "priceCalculationPolicy": "product-page-v1",
     "pricePolicyAppliedAt": "2026-11-16T05:25:29.466Z",
@@ -30,19 +30,19 @@ window.MARKET_DATA = {
     "wowCouponPolicyAppliedAt": "2026-11-16T06:41:54.182Z",
     "brand": "Lenovo",
     "collectionEvidence": {
-      "browser": "chrome",
+      "browser": "whale",
       "extensionVersion": "1.9.87",
-      "scanSlot": "2026-12-13T15:00+09:00",
+      "scanSlot": "2026-12-13T20:00+09:00",
       "policyId": "chrome-07-15-whale-12-20-v1",
-      "runId": "4be804a40fc3439a888cd5eef8ff2f4b",
-      "sourceRunId": "4be804a40fc3439a888cd5eef8ff2f4b",
-      "startedAt": "2026-12-13T06:00:05.249Z",
-      "completedAt": "2026-12-13T06:13:10.658Z",
+      "runId": "a7c5915bf1174ee2be1beb418e9ef579",
+      "sourceRunId": "a7c5915bf1174ee2be1beb418e9ef579",
+      "startedAt": "2026-12-13T11:00:22.538Z",
+      "completedAt": "2026-12-13T11:13:19.524Z",
       "targetCount": 18,
       "resultCount": 18
     },
     "recoveryEvidence": null,
-    "publishedAt": "2026-12-13T15:13:10+09:00",
+    "publishedAt": "2026-12-13T20:13:19+09:00",
     "historyBrands": [
       "Lenovo"
     ],
@@ -65,7 +65,7 @@ window.MARKET_DATA = {
           "wowPrice": null,
           "wowStatus": "현재 미확인",
           "membershipCondition": "현재 공개 WOW 가격 미확인",
-          "checkedAt": "2026-12-13 15:09",
+          "checkedAt": "2026-12-13 20:09",
           "condition": "정확한 Item ID와 상품페이지·주문서 할인을 직접 확인.",
           "instantDiscount": 0,
           "finalPrice": 879000,
@@ -73,14 +73,14 @@ window.MARKET_DATA = {
           "confidence": "A",
           "cardDiscount": 0,
           "status": "현재가 직접 확인",
-          "confidenceText": "동일 Item ID의 일반 Chrome 화면에서 가격 확인",
+          "confidenceText": "동일 Item ID의 일반 Whale 화면에서 가격 확인",
           "collectionEvidence": {
-            "browser": "chrome",
+            "browser": "whale",
             "extensionVersion": "1.9.87",
-            "runId": "4be804a40fc3439a888cd5eef8ff2f4b",
-            "checkedAt": "2026-12-13T06:09:13.799Z"
+            "runId": "a7c5915bf1174ee2be1beb418e9ef579",
+            "checkedAt": "2026-12-13T11:09:22.453Z"
           },
-          "availabilityCheckedAt": "2026-12-13 15:09",
+          "availabilityCheckedAt": "2026-12-13 20:09",
           "srp": 1199000,
           "observedListPrice": 1199000,
           "productPagePrice": 879000,
@@ -105,7 +105,7 @@ window.MARKET_DATA = {
           "wowCouponTreatment": "none",
           "excludedWowCouponDiscount": null,
           "wowCouponDiscount": 0,
-          "checkoutDiscountCheckedAt": "2026-12-13T06:09:28.472Z",
+          "checkoutDiscountCheckedAt": "2026-12-13T11:09:37.663Z",
           "checkoutUnparsedFields": [],
           "checkoutDiscountFieldStatus": null,
           "checkoutDiscountEvidence": [
@@ -119,10 +119,10 @@ window.MARKET_DATA = {
           "alertEligible": true,
           "priceChange": 0,
           "priceTrend": "same",
-          "priceComparisonAt": "2026-12-13 12:09",
+          "priceComparisonAt": "2026-12-13 15:09",
           "lastVerifiedFinalPrice": 879000,
-          "lastVerifiedPriceCheckedAt": "2026-12-13 15:09",
-          "priceCheckedAt": "2026-12-13 15:09"
+          "lastVerifiedPriceCheckedAt": "2026-12-13 20:09",
+          "priceCheckedAt": "2026-12-13 20:09"
         }
       ],
       "sourceSellerCount": 6,
