@@ -1,6 +1,6 @@
 window.MARKET_DATA = {
   "meta": {
-    "snapshotAt": "2026-12-16T15:12:52+09:00",
+    "snapshotAt": "2026-12-16T20:13:30+09:00",
     "sourceFile": "Lenovo_Slim3x_3MTM_온라인시장_가격조사_20260910_v4_마켓확장(1).xlsx",
     "comparisonBasis": "사용자가 지정한 쿠팡 경쟁모델의 가격 구성과 실제 확인시각 비교",
     "exclusions": "품절·수집 오류·이전 회차 가격은 현재 순위와 차액에서 제외. 카드사별 조건은 개별 확인.",
@@ -9,20 +9,20 @@ window.MARKET_DATA = {
       "quickWatch": "매일 07:00 · 12:00 · 15:00 · 20:00 KST",
       "fullResearch": "기본+정밀 동시 실행",
       "dashboardSync": "GitHub Pages 자동 반영",
-      "lastAttemptAt": "2026-12-16T15:12:52+09:00",
+      "lastAttemptAt": "2026-12-16T20:13:30+09:00",
       "lastAttemptStatus": "success",
       "lastAttemptText": "Lenovo 수집 결과: 검증 1, 품절 0, 일부 0 / 전체 1",
-      "collectionRoute": "Windows PC · 일반 Chrome 확장프로그램",
+      "collectionRoute": "Windows PC · 일반 Edge 확장프로그램",
       "competitionValidationStatus": "coupang-models",
       "alertEvaluation": ""
     },
     "updatedAt": "2026-09-14T19:42:57+09:00",
     "competitorPhase": {
-      "scanSlot": "2026-12-16T15:00+09:00",
-      "state": "complete",
+      "scanSlot": "2026-12-16T20:00+09:00",
+      "state": "scheduled-skip",
       "count": 0,
-      "sourceRunId": "8d82e26c8f764955a7c7b6edb3e837d0",
-      "completedAt": "2026-12-16T06:22:09.762Z"
+      "sourceRunId": null,
+      "completedAt": null
     },
     "priceCalculationPolicy": "product-page-v1",
     "pricePolicyAppliedAt": "2026-11-16T05:25:29.466Z",
@@ -30,19 +30,37 @@ window.MARKET_DATA = {
     "wowCouponPolicyAppliedAt": "2026-11-16T06:41:54.182Z",
     "brand": "Lenovo",
     "collectionEvidence": {
-      "browser": "chrome",
+      "browser": "edge",
       "extensionVersion": "1.9.87",
-      "scanSlot": "2026-12-16T15:00+09:00",
+      "scanSlot": "2026-12-16T20:00+09:00",
       "policyId": "chrome-07-15-whale-12-20-v1",
-      "runId": "8d82e26c8f764955a7c7b6edb3e837d0",
-      "sourceRunId": "8d82e26c8f764955a7c7b6edb3e837d0",
-      "startedAt": "2026-12-16T06:00:04.274Z",
-      "completedAt": "2026-12-16T06:12:52.002Z",
+      "runId": "f490c3b93e544f80a4c1954a67a0131b",
+      "sourceRunId": "f490c3b93e544f80a4c1954a67a0131b",
+      "startedAt": "2026-12-16T11:01:02.559Z",
+      "completedAt": "2026-12-16T11:13:30.795Z",
       "targetCount": 18,
       "resultCount": 18
     },
-    "recoveryEvidence": null,
-    "publishedAt": "2026-12-16T15:12:52+09:00",
+    "recoveryEvidence": {
+      "reason": "whale-process-exit",
+      "exitCause": "unknown",
+      "primaryBrowser": "whale",
+      "scanSlot": "2026-12-16T20:00+09:00",
+      "chromeRunId": "d54d97e31f5e4647afe7aa5b055b6830",
+      "edgeRunId": "f490c3b93e544f80a4c1954a67a0131b",
+      "chromeStartedAt": "2026-12-16T11:00:36.888Z",
+      "chromeExtensionVersion": "1.9.87",
+      "edgeExtensionVersion": "1.9.87",
+      "chromeCompletedAt": null,
+      "accessCheckCount": null,
+      "processObservedAt": "2026-12-16T11:00:59.9238148+00:00",
+      "absentChecks": 2,
+      "edgeStartedAt": "2026-12-16T11:01:02.559Z",
+      "targetCount": 18,
+      "resultCount": 18,
+      "listMatched": true
+    },
+    "publishedAt": "2026-12-16T20:13:30+09:00",
     "historyBrands": [
       "Lenovo"
     ],
@@ -65,35 +83,73 @@ window.MARKET_DATA = {
           "wowPrice": null,
           "wowStatus": "현재 미확인",
           "membershipCondition": "현재 공개 WOW 가격 미확인",
-          "checkedAt": "2026-12-16 15:08",
+          "checkedAt": "2026-12-16 20:09",
           "condition": "정확한 Item ID와 상품페이지·주문서 할인을 직접 확인.",
           "instantDiscount": 0,
-          "finalPrice": 861420,
+          "finalPrice": 852806,
           "couponDiscount": 337580,
           "confidence": "A",
-          "cardDiscount": 0,
+          "cardDiscount": 8614,
           "status": "현재가 직접 확인",
-          "confidenceText": "동일 Item ID의 일반 Chrome 화면에서 가격 확인",
+          "confidenceText": "동일 Item ID의 일반 Edge 화면에서 가격 확인",
           "collectionEvidence": {
-            "browser": "chrome",
+            "browser": "edge",
             "extensionVersion": "1.9.87",
-            "runId": "8d82e26c8f764955a7c7b6edb3e837d0",
-            "checkedAt": "2026-12-16T06:08:59.764Z"
+            "runId": "f490c3b93e544f80a4c1954a67a0131b",
+            "checkedAt": "2026-12-16T11:09:39.431Z"
           },
-          "availabilityCheckedAt": "2026-12-16 15:09",
+          "availabilityCheckedAt": "2026-12-16 20:09",
           "srp": 1199000,
           "observedListPrice": 1199000,
           "productPagePrice": 861420,
           "preCardPrice": 861420,
           "priceBasisType": "crossed-out",
-          "cardBenefitStatus": "none",
+          "cardBenefitStatus": "captured",
           "publishedPriceBasis": "final",
-          "cardEvidenceSource": "",
-          "cardRate": null,
-          "cardMaxDiscount": null,
-          "cardProviders": [],
-          "cardTerms": [],
-          "cardBenefitText": "",
+          "cardEvidenceSource": "dom-snapshot",
+          "cardRate": 1,
+          "cardMaxDiscount": 10000,
+          "cardProviders": [
+            "BC"
+          ],
+          "cardTerms": [
+            {
+              "rate": 1,
+              "maxDiscount": 10000,
+              "providers": [
+                "삼성"
+              ]
+            },
+            {
+              "rate": 1,
+              "maxDiscount": 10000,
+              "providers": [
+                "신한"
+              ]
+            },
+            {
+              "rate": 1,
+              "maxDiscount": 10000,
+              "providers": [
+                "하나"
+              ]
+            },
+            {
+              "rate": 1,
+              "maxDiscount": 10000,
+              "providers": [
+                "BC"
+              ]
+            },
+            {
+              "rate": 1,
+              "maxDiscount": 10000,
+              "providers": [
+                "NH농협"
+              ]
+            }
+          ],
+          "cardBenefitText": "최대 1% 카드 즉시할인 (신한, BC, NH농협, 하나, 삼성)",
           "checkoutDiscountStatus": "captured",
           "checkoutDiscountReason": "checkout-three-discount-fields-captured",
           "checkoutCouponDiscount": 160000,
@@ -105,7 +161,7 @@ window.MARKET_DATA = {
           "wowCouponTreatment": "included",
           "excludedWowCouponDiscount": null,
           "wowCouponDiscount": 17580,
-          "checkoutDiscountCheckedAt": "2026-12-16T06:09:06.865Z",
+          "checkoutDiscountCheckedAt": "2026-12-16T11:09:46.917Z",
           "checkoutUnparsedFields": [],
           "checkoutDiscountFieldStatus": null,
           "checkoutDiscountEvidence": [
@@ -120,12 +176,12 @@ window.MARKET_DATA = {
             "와우회원 총 추가 혜택 -177,580원 와우 전용 즉시할인 -160,000원 와우 전용 쿠폰할인 변경 -17,580원 배송비 0원"
           ],
           "alertEligible": true,
-          "priceChange": 0,
-          "priceTrend": "same",
-          "priceComparisonAt": "2026-12-16 12:08",
-          "lastVerifiedFinalPrice": 861420,
-          "lastVerifiedPriceCheckedAt": "2026-12-16 15:08",
-          "priceCheckedAt": "2026-12-16 15:08"
+          "priceChange": -8614,
+          "priceTrend": "down",
+          "priceComparisonAt": "2026-12-16 15:08",
+          "lastVerifiedFinalPrice": 852806,
+          "lastVerifiedPriceCheckedAt": "2026-12-16 20:09",
+          "priceCheckedAt": "2026-12-16 20:09"
         }
       ],
       "sourceSellerCount": 6,
