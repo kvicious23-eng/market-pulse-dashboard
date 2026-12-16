@@ -1,3 +1,13 @@
+# 현행 기준 안내 (2026-12-16)
+
+현행 HOST 전원 06:30, 가격 07:00/12:00/15:00/20:00(Chrome/Whale/Chrome/Whale), 경쟁 07:00/15:00, Supplier 08:00/08:05, 검증 완료 즉시 게시. 실제 예약과 버전은 CURRENT_STATE에 기록한다. 아래 설치·예약 내용은 과거 상세이므로 현재 적용 전 소스와 현행 규칙 대조.
+
+**현재 유효 기준:** [PROJECT_RULES.md](PROJECT_RULES.md) · [CURRENT_STATE.md](CURRENT_STATE.md) · [QA_CHECKLIST.md](QA_CHECKLIST.md) · [INCIDENT_HISTORY.md](INCIDENT_HISTORY.md).
+
+---
+
+## 과거 상세 기록 — 아래는 기존 원문이며 현재 지시 아님
+
 > 2026-11-05 현재: 내 상품의 검증된 전체 완료 결과는 기존 1분 감시에서 업로드를 시작한다. 아래 각 +30분 예약은 누락 복구용이며, 이미 push 성공한 동일 결과는 중복 가져오기하지 않는다. 가격 확장 재로드 없이 Windows 스크립트 동기화로 적용하며, 재고·경쟁 후속 흐름과 원래 시간 예산은 PROJECT_RULES.md의 현행 절을 따른다.
 
 # 국내 PC 쿠팡 가격 자동수집기

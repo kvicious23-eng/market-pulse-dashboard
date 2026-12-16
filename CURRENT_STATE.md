@@ -1,0 +1,91 @@
+# Market Pulse — 현재 상태 (CURRENT_STATE)
+
+**관측 기준: 2026-12-16 오전 KST(문서 정비 전 10:40~10:43 점검).** 이 문서는 정책이 아니라 특정 시점의 증거를 기록한다. 최신 정책은 [PROJECT_RULES.md](PROJECT_RULES.md), 변경 이력은 [CHANGELOG.md](CHANGELOG.md), 장애는 [INCIDENT_HISTORY.md](INCIDENT_HISTORY.md), 완료 조건은 [QA_CHECKLIST.md](QA_CHECKLIST.md). 이후 작업 때 실제 관측 시각과 증거로 갱신한다.
+
+## 1. 저장소·버전·PC
+
+| 구분 | 기준 또는 실제 확인 | 근거/검증 경계 |
+|---|---|---|
+| HOST | Taegu_TP, C:\MarketPulse, 연결 정상 | Desktop Commander 및 OS 기록 |
+| 정비 직전 main | c8cc4a579d74c289de7e371646742e80a24242a0 | 10:40 Git HEAD와 원격 main 동일, clean. 문서 정비 후 커밋은 Git 이력으로 확인 |
+| 가격 소스 | **1.9.87** | chrome-extension/manifest.json; 도입 d22dfc0 (12/10 11:24) |
+| Supplier 소스 | **0.1.34** | supplier-hub-extension/manifest.json; 도입 346753d (12/9 18:20) |
+| 가격 Chrome 실제 워커 | 12/16 07시 **1.9.87**, 정상 완료 | collectionEvidence, runId 64cea9a0beb245ad8fa9d7bd92bc5a95 |
+| 가격 Edge·Whale 실제 워커 | 12/10 1.9.87 적용·검증 당시 확인; 이 문서 정비는 재로드 없이 진행 | 이후 가격 회차별 실제 브라우저/버전은 해당 원본으로 확인해야 함. 12/16 오전 새 워커 활성화 진단 미실행 |
+| Supplier Chrome 실제 워커 | 12/16 10:28:49 **0.1.34**, nativeStatus ok/configured, 로그인 보호 차단 | 신규 상태 진단 영수증, login_failed / retry_blocked_until_credentials_updated |
+| Supplier Edge | 12/9 0.1.34 적용 당시 검증; 12/16 08:05 공식 로그인·다운로드 실제 성공 | EdgeDaily 브라우저 이력 ID 53; 오늘 별도 워커 버전 재로드/재진단은 하지 않음 |
+| HOST 자동 켜짐 | 사용자 06:30 설정, 12/16 Windows LastBootUpTime **06:30:19** 확인 | BIOS 자체 값 읽기는 검증하지 않음. 실제 PC 부팅 기록과 BIOS 설정값을 혼동하지 않음 |
+| HOST 자동 종료 | 운영 정책 23:00 | 종전 기록은 archive; 이번 점검에서 종료 예약 동작 자체 재검증하지 않음 |
+| 원격 연결 | Commander Remote Running | 로컬 수집 성공의 필수 전제조건 아님 |
+
+### 예약 실제 확인
+
+| Windows 작업 | 실제 등록된 예약(KST) |
+|---|---|
+| Market Pulse Chrome Start | 07:00 / 12:00 / 15:00 / 20:00 (Ready) |
+| Market Pulse Result Upload | 07:30 / 12:30 / 15:30 / 20:30 (Ready, 완료 즉시 업로드 후 누락 복구용) |
+| Market Pulse Blue Model Recovery | 07:00 시작·PT1M (Ready) |
+| Market Pulse Supplier Edge Standby | 08:05 (Ready) |
+| Market Pulse Supplier Metrics | 08:31 (Ready, 보조 경로) |
+
+공유 routing policy: chrome-07-15-whale-12-20-v1, 효력 2026-11-06 15:00. Chrome 07/15, Whale 12/20, 경쟁 07/15. Supplier 08시 시작은 가격과 독립이다. 예약 Ready는 미래 회차 성공과 다르다.
+
+## 2. 최신 실운영 증거
+
+### 가격/경쟁모델 — 2026-12-16 07시
+
+- 시작 07:00:04 KST, 완료 스냅샷 07:12:43, runId 64cea9a0beb245ad8fa9d7bd92bc5a95, Chrome 1.9.87. 18개 등록 대상 전체 원본·브랜드별 monitoring success. 이는 회차 완료/게시를 뜻하며 모든 개별 상품의 구매 가능을 뜻하지 않는다.
+- 내 상품 가격 import/push 커밋 e407343 (07:14:05), 업로드 완료 로그 07:14:14, 07:30:04 동일 결과 중복 import 생략.
+- 지정 경쟁모델 complete, 경쟁 게시 fd94b87 (07:25:07), HP에 지정 경쟁모델 4개. 실제 경쟁 phase 완료 기록 reports/competitor-phase-202612160700.json.
+- 가격/경쟁모델, 쿠폰/카드/최종가·메타데이터/재고의 핵심 필드를 **내부 GitHub Pages 4곳 및 Cloudflare 독립 브랜드 4곳과 정본 대조**하여 8곳 일치 확인. 외부 배포본 전체 객체는 공개 투영 차이로 동일하지 않을 수 있으므로 공개 대상 핵심 필드를 대조했다. 이후 자연 12/15/20시 회차는 이 점검 범위 밖.
+
+| 브랜드 | 내 상품 수 | 지정 경쟁모델 수 (게시된 연결) | 가격 스냅샷 | 게시 원본 재고 기준일 |
+|---|---:|---:|---|---|
+| Acer | 11 | 0 | 12/16 07:12:43 | 12/14 |
+| Lenovo | 1 | 0 | 12/16 07:12:43 | 12/14 |
+| Godox | 3 | 0 | 12/16 07:12:43 | 12/14 |
+| HP | 3 | 4 | 12/16 07:12:43 | 12/14 |
+| 합계 | 18 | 4 | 2026-12-16 07시 회차 | 2026-12-14 |
+
+상품 수는 해당 게시 스냅샷의 실측이며 고정 카탈로그 규칙이 아니다.
+
+### Supplier — 2026-12-16 08시
+
+| 단계 | Chrome | Edge |
+|---|---|---|
+| 공식 페이지 접속/인증 경로 | 08:01:05 | 08:05:10 |
+| 로그인 | 08:01:06 보호 차단, 신규 로그인 성공 증거 없음 | 08:05:13 성공 |
+| 업무 페이지 | 미실행/당일 진입 기록 없음 | 08:05:15 /rpd/web-v2/basic/rocket |
+| CSV | 당일 다운로드 없음 | 08:05:20~21 완료, 175,956 bytes |
+| 실제 데이터 날짜 | 미확보 | 12/01~12/14, 12/15 미포함 |
+| 검증·분석·게시 | 당일 유효 파일 없음 | 오래된 CSV 배포 차단, 최신일 분석/신규 재고 게시 미실행 |
+
+- CSV 명 basic_operation_rocket_2026120120261215.csv, 실제 SHA-256 F55DA2753C8C489CC49216138228C5219525D494EA81320E0C23C025A0CE800A. 12/15에 받은 2026120120261214.csv와 해시·크기 일치.
+- reports/supplier-inventory-deadline.json: 08:05:02 publication_failed / validated_csv_missing / recoveryBrowser=edge. 당일 역사적 마감 기록; 실제 다운로드는 마감 후 성공했으나 전일 데이터 미포함.
+- reports/supplier-daily-queue.json의 마지막 성공은 12/15, 데이터 12/14, 08:05:42 Git push 완료(커밋 272d9d7). 12/16 오전 최신일 큐/게시 없음. 8개 브랜드 사이트의 저장 원본 supplierMetrics 실제 기준일 12/14 일치 및 현재 일자 기준 화면 미확인/갱신 지연 처리 코드 확인.
+- Edge owner는 10:36:07 blocked/watchOnly/claimed/reserved; 이 상태값만으로 이미 성공한 인증·CSV 수령을 실패로 판정하지 않는다. Chrome의 보호 차단 사유 retry_blocked_until_credentials_updated. 실제 잘못된 비밀번호라는 근거는 없다. 그 보호 로직은 우회 금지.
+- 사용자 제공 정보: 쿠팡 자체 전일 배치 지연 사례가 있다고 확인. 현재 파일의 구데이터 제공은 실제 확인했지만 Coupang 내부 전산 원인은 독립적으로 검증하지 않았다. 12/15 데이터가 포함된 유효 파일을 얻기 전 최신 재고 강제 게시하지 않는다. Chrome 인증 보호 해제에는 정상 공식 인증 또는 사용자 승인 절차가 필요하다. 본 문서 정비는 수집 재시도나 인증 변경 작업이 아니다.
+
+## 3. 운영 배포 주소 및 표시
+
+| 브랜드 | 내부 GitHub Pages | 독립 Cloudflare Pages |
+|---|---|---|
+| Acer | https://kvicious23-eng.github.io/market-pulse-dashboard/brand/acer/ | https://market-pulse-acer.pages.dev/ |
+| Lenovo | https://kvicious23-eng.github.io/market-pulse-dashboard/brand/lenovo/ | https://market-pulse-lenovo.pages.dev/ |
+| Godox | https://kvicious23-eng.github.io/market-pulse-dashboard/brand/godox/ | https://market-pulse-godox.pages.dev/ |
+| HP | https://kvicious23-eng.github.io/market-pulse-dashboard/brand/hp/ | https://market-pulse-hp.pages.dev/ |
+
+- Legacy market-pulse-public.pages.dev는 11/10 이후 정상 콘텐츠 정기 배포 대상이 아니다. config/legacy-public-retirement.json 및 public-dashboard.yml의 명시적 redirect-only 전환이 근거다.
+- 소비자용 https://redwolfcorp.pages.dev/ 유지. 별도 사용자 도메인/유료 플랜 추가하지 않는 사용자 결정. config/redwolf-public.json showPrices=true 확인. D1 집계 구현과 VIEWS 바인딩 정책은 현행; 이번 읽기전용 점검에서 실제 D1 증가를 발생시키거나 토큰, 개별 실시간 카운트 검사를 실행하지 않았다.
+- 현재 저장소 CSS의 폰트는 본문 Malgun Gothic / Apple SD Gothic Neo / system-ui / sans-serif, 모델·가격 Segoe UI 우선. 현행 SNS 안내 문구와 실제 HTML을 대조했다.
+- 고객 공개 코드 배포는 GitHub/Cloudflare 성공과 실제 파일 비교가 필요하다. 문서 정비는 사이트 데이터를 갱신하거나 새 운영 수집을 요구하지 않는다.
+
+## 4. 남은 확인 및 갱신 원칙
+
+- 12/16 최신 Supplier CSV/배치 지연 및 Chrome 인증 보호 차단은 해결되지 않았다. 별개의 장애이며 추가 인증·중복 요청 보호를 우회하지 않는다.
+- 다음 가격 자연 회차, 새 전일 유효 재고 및 실제 웹 반영은 별도 증거로 상태 갱신. 문서 정비와 운영 성공을 혼동하지 않는다.
+- 실제 실행 증거(브라우저/버전/시각/결과) 없는 설치 또는 계획을 성공으로 수정하지 않는다. 문서 버전 번호는 manifest와 일치해야 하지만 실제 워커 설치 성공을 대신하지 않는다.
+
+### 2026-12-16 추가 문서 대조
+
+- Redwolf 폰트: 과거 사용자가 요청한 Pretendard 우선 선호와 실제 최신 소스의 CSS 폰트 스택(Malgun Gothic / Apple SD Gothic Neo / system-ui / sans-serif, 모델명·가격 Segoe UI 우선)은 다르다. 이 차이를 정책이 구현됐다고 단정하지 않고 기록했다. 이번 문서 정비 중 CSS 변경은 하지 않았다.

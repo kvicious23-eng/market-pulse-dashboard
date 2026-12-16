@@ -1,3 +1,13 @@
+# 현행 기준 안내 (2026-12-16)
+
+현행 manifest 0.1.34, 08:00 Chrome, 08:05 유효 CSV/게시 대기열 부재 시 Edge 공식 세션 복구. 검증 직후 게시, 08:31 백업. 실제 기준일·행 날짜와 큐/원격 게시까지 확인한다. 아래 과거 시작·복구 예제는 현행과 충돌하면 적용하지 않는다.
+
+**현재 유효 기준:** [PROJECT_RULES.md](PROJECT_RULES.md) · [CURRENT_STATE.md](CURRENT_STATE.md) · [QA_CHECKLIST.md](QA_CHECKLIST.md) · [INCIDENT_HISTORY.md](INCIDENT_HISTORY.md).
+
+---
+
+## 과거 상세 기록 — 아래는 기존 원문이며 현재 지시 아님
+
 # Supplier Hub 아침 CSV 자동 갱신
 
 가격 확장 1.9.39과 Supplier Hub 확장 0.1.20은 아래 순서로 연결한다.

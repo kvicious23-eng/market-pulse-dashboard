@@ -1,3 +1,13 @@
+# 현행 기준 안내 (2026-12-16)
+
+현행 manifest 0.1.34. 공식 Supplier 접속/인증 흐름 및 Chrome의 인증 보호를 준수하고, 08:05 Edge 독립 세션 복구에서 로그인·CSV 완료·실제 내용 날짜·분석·게시를 각각 검증한다. 유효 전일 데이터가 없으면 새 재고 배포 금지. 현재 증거는 CURRENT_STATE 및 INCIDENT_HISTORY 참조.
+
+**현재 유효 기준:** [PROJECT_RULES.md](PROJECT_RULES.md) · [CURRENT_STATE.md](CURRENT_STATE.md) · [QA_CHECKLIST.md](QA_CHECKLIST.md) · [INCIDENT_HISTORY.md](INCIDENT_HISTORY.md).
+
+---
+
+## 과거 상세 기록 — 아래는 기존 원문이며 현재 지시 아님
+
 # Supplier Hub 연결·CSV 다운로드 및 PC 가공 (0.1.13)
 
 ## 아침 자동 갱신 적용

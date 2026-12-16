@@ -1,3 +1,13 @@
+# 현행 기준 안내 (2026-12-16)
+
+현재 Chrome/Whale 가격 회차, Edge 전환 및 수집·게시 안전 기준은 PROJECT_RULES의 §1~§4 및 QA_CHECKLIST를 따른다. Chrome 인증 보호 차단을 우회하지 않는다. Supplier Hub는 독립 08:00/08:05 절차이며 가격 복구와 구분한다.
+
+**현재 유효 기준:** [PROJECT_RULES.md](PROJECT_RULES.md) · [CURRENT_STATE.md](CURRENT_STATE.md) · [QA_CHECKLIST.md](QA_CHECKLIST.md) · [INCIDENT_HISTORY.md](INCIDENT_HISTORY.md).
+
+---
+
+## 과거 상세 기록 — 아래는 기존 원문이며 현재 지시 아님
+
 # Chrome 종료 시 전체 목록 Edge 복구
 
 가격 확장 1.9.43과 Windows 숨김 수집 감시 작업을 함께 적용한다. 접근 제한은 기존 완료 Chrome JSON의 `access-check` 분기를 사용하며, 프로세스 종료는 아래 별도 증거로 판단한다. 두 분기 모두 Edge에서 전체 목록을 새로 수집한다.
