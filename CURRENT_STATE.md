@@ -1,16 +1,16 @@
 # Market Pulse — 현재 상태 (CURRENT_STATE)
 
-**관측 기준: 2026-12-16 오전 KST(문서 정비 전 10:40~10:43 점검).** 이 문서는 정책이 아니라 특정 시점의 증거를 기록한다. 최신 정책은 [PROJECT_RULES.md](PROJECT_RULES.md), 변경 이력은 [CHANGELOG.md](CHANGELOG.md), 장애는 [INCIDENT_HISTORY.md](INCIDENT_HISTORY.md), 완료 조건은 [QA_CHECKLIST.md](QA_CHECKLIST.md). 이후 작업 때 실제 관측 시각과 증거로 갱신한다.
+**최신 관측 기준: 2026-12-18 오전 KST(08:46 재고 읽기 전용 및 08:50 이후 Git 진단 정비).** 12/16 관측 기록은 아래 역사적 근거로 보존한다. 이 문서는 정책이 아니라 특정 시점의 증거를 기록한다. 최신 정책은 [PROJECT_RULES.md](PROJECT_RULES.md), 변경 이력은 [CHANGELOG.md](CHANGELOG.md), 장애는 [INCIDENT_HISTORY.md](INCIDENT_HISTORY.md), 완료 조건은 [QA_CHECKLIST.md](QA_CHECKLIST.md). 이후 작업 때 실제 관측 시각과 증거로 갱신한다.
 
 ## 1. 저장소·버전·PC
 
 | 구분 | 기준 또는 실제 확인 | 근거/검증 경계 |
 |---|---|---|
 | HOST | Taegu_TP, C:\MarketPulse, 연결 정상 | Desktop Commander 및 OS 기록 |
-| 정비 직전 main | c8cc4a579d74c289de7e371646742e80a24242a0 | 10:40 Git HEAD와 원격 main 동일, clean. 문서 정비 후 커밋은 Git 이력으로 확인 |
+| 12/18 진단 정비 직전 main | e7970c5e401624f1ac81fa6f826668c6b82868d3 | 08:50 이후 Git HEAD와 원격 main 동일, clean. 진단 변경 커밋은 Git 이력으로 확인 |
 | 가격 소스 | **1.9.87** | chrome-extension/manifest.json; 도입 d22dfc0 (12/10 11:24) |
 | Supplier 소스 | **0.1.34** | supplier-hub-extension/manifest.json; 도입 346753d (12/9 18:20) |
-| 가격 Chrome 실제 워커 | 12/16 07시 **1.9.87**, 정상 완료 | collectionEvidence, runId 64cea9a0beb245ad8fa9d7bd92bc5a95 |
+| 가격 Chrome 실제 워커 | 12/18 07시 **1.9.87**, 18/18 대상 완료 | collectionEvidence, runId 642941d186a74eb99557dbe670a818ec, snapshot 07:12:45 |
 | 가격 Edge·Whale 실제 워커 | 12/10 1.9.87 적용·검증 당시 확인; 이 문서 정비는 재로드 없이 진행 | 이후 가격 회차별 실제 브라우저/버전은 해당 원본으로 확인해야 함. 12/16 오전 새 워커 활성화 진단 미실행 |
 | Supplier Chrome 실제 워커 | 12/16 10:28:49 **0.1.34**, nativeStatus ok/configured, 로그인 보호 차단 | 신규 상태 진단 영수증, login_failed / retry_blocked_until_credentials_updated |
 | Supplier Edge | 12/9 0.1.34 적용 당시 검증; 12/16 08:05 공식 로그인·다운로드 실제 성공 | EdgeDaily 브라우저 이력 ID 53; 오늘 별도 워커 버전 재로드/재진단은 하지 않음 |
@@ -32,7 +32,13 @@
 
 ## 2. 최신 실운영 증거
 
-### 가격/경쟁모델 — 2026-12-16 07시
+### 2026-12-18 오전 최신 운영 관측
+- 07시 Chrome 가격 게시 dace460 (07:14:05), 완료 영수증 runId 642941d186a74eb99557dbe670a818ec, push 시각 07:14:16. 지정 경쟁 phase complete, e7970c5 (07:25:07). 오전 예약 업로드 및 경쟁 회차 종료, repository journal 없음. 12/17 exit 1은 이전 날 장애이며 12/18 자연 가격 업로드는 정상.
+- Supplier 08:05 deadline validated_csv_missing 후 Edge 인계. 공식 업무 화면·요청 ID 3148595 (08:05:17~18 COMPLETED), 파일 08:06:08 수령. 2026120120261217.csv는 202,563 bytes, 823행, 실제 12/01~12/16, 12/17 행 없음, 전날 파일과 SHA-256 동일. csv_period_incomplete로 보호 차단. 신규 유효 재고 미게시. 최초 Chrome 로그인 실패 원인 미확정; 08:46 이후 실제 UI는 로그인 화면(비밀번호 필드 및 로그인 버튼) 관측.
+- 마지막 정상 재고 12/17 08:05:41 (커밋 3709090; 데이터 기준 12/16). 12/18 오전 내부 4곳/Cloudflare 4곳 HTTP 200, 18개 상품의 supplierMetrics 정본 완전 일치. 오래된 저장 원본 기준일은 유지되며 현재일 수치와 혼동하지 않는다.
+- 12/18 Git 진단 유지보수: Windows 공통 Git 호출의 실패만 관측(로컬 reports/git-diagnostics), 오류 메시지 안전 구문 분류와 명령/시각/회차/ID 기록; 기존 예외·종료 코드·수집·복구·가격·재고·예약·브라우저 버전 변경 없음. 신규 진단은 다음 자연 Git 오류에서 별도 확인; 격리 테스트 결과는 QA_CHECKLIST.md 참조.
+
+### 과거 관측: 가격/경쟁모델 — 2026-12-16 07시
 
 - 시작 07:00:04 KST, 완료 스냅샷 07:12:43, runId 64cea9a0beb245ad8fa9d7bd92bc5a95, Chrome 1.9.87. 18개 등록 대상 전체 원본·브랜드별 monitoring success. 이는 회차 완료/게시를 뜻하며 모든 개별 상품의 구매 가능을 뜻하지 않는다.
 - 내 상품 가격 import/push 커밋 e407343 (07:14:05), 업로드 완료 로그 07:14:14, 07:30:04 동일 결과 중복 import 생략.
@@ -49,7 +55,7 @@
 
 상품 수는 해당 게시 스냅샷의 실측이며 고정 카탈로그 규칙이 아니다.
 
-### Supplier — 2026-12-16 08시
+### 과거 관측: Supplier — 2026-12-16 08시
 
 | 단계 | Chrome | Edge |
 |---|---|---|

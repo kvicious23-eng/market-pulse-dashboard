@@ -2,6 +2,11 @@
 
 현행 규칙은 [PROJECT_RULES.md](PROJECT_RULES.md), 현재 운영 상태는 [CURRENT_STATE.md](CURRENT_STATE.md). 날짜별 장애는 그 시점의 사실·검증 범위만 기록하며 과거 사건을 현재 상태로 읽지 않는다. 이전 전체 원문 및 상세 기록은 [PROJECT_RULES_ARCHIVE_20261216.md](PROJECT_RULES_ARCHIVE_20261216.md), 변경 커밋은 [CHANGELOG.md](CHANGELOG.md)에 보존했다.
 
+## 2026-12-17 — 오전 가격 Git 업로드 오류, 정상 자동복구 (12/18 진단 보완)
+- HOST reports/scheduled-upload.log: 07:13:26.6823224 KST 처음 업로드 실패, Git operation failed (exit 1). 기존 공통 Git 실행기가 stderr를 반환했지만 import-extension-results.ps1 상위 함수가 종료 코드만 예외에 넣어 정확한 실패 명령/세부 원인 확인 불가. 이는 Chrome 가격수집 오류와 구분한다.
+- 07:30:06 예약 업로드 재시작, 07:30:38 가격 커밋 74f8de3, 07:30:45 업로드 완료. 07:41:08 경쟁 커밋 bef2cdb. 이전 정상 수집 결과 재사용 경로 유지. 당시 정확한 실패 원인은 사후 추측하지 않는다.
+- 12/18 사용자 요청으로 공통 Git 진단(실패 명령·종료/단계·안전 오류 구문·회차·시간·고유 ID)을 보완하고 기존 자동복구 및 중복 방지 정책은 유지한다. 상세 운영 규칙은 PROJECT_RULES.md 10~11절, 모의/실제 격리 테스트는 QA_CHECKLIST.md. 새로운 자연 장애가 발생하기 전 실제 장애 로그 생성/복구를 성공으로 간주하지 않는다.
+
 ## 2026-12-16 — Chrome 인증 보호 차단 + 외부 최신 CSV 미제공
 
 | 단계 | KST 시각 | 확인 결과 |

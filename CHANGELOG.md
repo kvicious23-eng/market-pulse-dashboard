@@ -2,6 +2,10 @@
 
 기준: 2026-12-16, 문서 정비 직전 main [c8cc4a5](https://github.com/kvicious23-eng/market-pulse-dashboard/commit/c8cc4a579d74c289de7e371646742e80a24242a0). 이 문서는 과거 변경 이력이다. 현재 정책은 [PROJECT_RULES.md](PROJECT_RULES.md), 운영 증거는 [CURRENT_STATE.md](CURRENT_STATE.md), 장애는 [INCIDENT_HISTORY.md](INCIDENT_HISTORY.md). 원본 [PROJECT_RULES_ARCHIVE_20261216.md](PROJECT_RULES_ARCHIVE_20261216.md)는 그대로 보존한다.
 
+## 2026-12-18 — Windows Git 오류 진단 보완
+- 12/17 07:13:26 업로드 exit 1의 실패 명령/원문 오류가 누락된 사건을 계기로 git-timeout.ps1 공통 지점의 진단을 강화했다. 실행/예산/시간초과 및 비정상 종료를 구분하고 안전한 오류 구문과 고유 ID를 로컬 JSON/호출 로그에 기록한다. 민감 원문 및 임의 인자는 제외한다.
+- Git 실행·기존 복구·가격 계산·재고 검증·카탈로그·대시보드 데이터, 확장 manifest 및 예약은 변경하지 않는다. 가격 확장 1.9.87 / Supplier Connector 0.1.34 유지. 새 Windows 진단 회귀를 market-pulse.yml CI에 추가했다. 세부 근거/검증은 INCIDENT_HISTORY.md, CURRENT_STATE.md, QA_CHECKLIST.md 참조.
+
 ## 2026-12-16 문서 관리 정비
 
 - 직전 원본 PROJECT_RULES.md: 348,871 bytes, 1,351개 내용 행(마지막 개행 분리 시 1,352개 항목); 과거/current 혼재를 분리. SHA-256 C048A7821095652CD18D1EB141048A7D505CF2ED92F6060D1C6A6E3C3DD7A160.

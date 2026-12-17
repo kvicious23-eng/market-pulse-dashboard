@@ -233,6 +233,7 @@ jobs:
           ./scripts/test-schedule-transition.ps1
           ./scripts/test-whale-noon.ps1
           ./scripts/test-whale-noon.ps1 -FlowSlot "2026-10-26T20:00+09:00"
+          ./scripts/test-git-diagnostics.ps1
           ./scripts/test-upload-timeout.ps1
           ./scripts/test-model-edge.ps1
           ./scripts/test-model-edge.ps1 -FlowSlot "2026-10-28T20:00+09:00"

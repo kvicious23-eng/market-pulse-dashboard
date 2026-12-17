@@ -19,7 +19,7 @@
 | 카탈로그/상품/브랜드 | test-options-save-flow.mjs, test-competitor-catalog-save.mjs, test-brand-lifecycle.ps1, test-archived-brand.mjs, test-canonical-routes.mjs |
 | 지정 경쟁모델 | test-competitor-worker.mjs, test-competitor-policy.mjs, test-competitor-phase.ps1, test-competitor-history.mjs, test-competitor-shipping.mjs, test-competitor-import.ps1, test-competitor-publication.ps1 |
 | Supplier 인증/CSV/Native/큐/집계 | test-supplier-auth.mjs, test-supplier-premium.mjs, test-supplier-popups.mjs, test-supplier-csv.mjs, test-supplier-daily.mjs/.ps1, test-supplier-edge-launch.ps1, test-supplier-native.ps1, test-supplier-metrics.ps1, test-supplier-metrics-ui.mjs |
-| 게시/이력/Cloudflare/Redwolf | test-publication-flow.ps1, test-price-publication.ps1, test-completion-state.mjs, test-completion-upload.ps1, test-upload-timeout.ps1, test-history-corrections.ps1, test-history-export.mjs, test-public-dashboard.mjs, test-brand-public-sites.mjs, test-legacy-retirement.mjs, test-redwolf-public.mjs |
+| 게시/이력/Cloudflare/Redwolf | test-git-diagnostics.ps1 (안전 오류 구문·민감정보 제외·정상 predicate·원래 실패 보존), test-publication-flow.ps1, test-price-publication.ps1, test-completion-state.mjs, test-completion-upload.ps1, test-upload-timeout.ps1, test-history-corrections.ps1, test-history-export.mjs, test-public-dashboard.mjs, test-brand-public-sites.mjs, test-legacy-retirement.mjs, test-redwolf-public.mjs |
 | 공통 | test-line-endings.mjs, Ubuntu/Windows CI, PowerShell 5.1 구문/BOM과 해당 workflow 테스트 |
 
 표는 대표 파일이다. 변경 시 실제 의존성, 현재 workflow의 전체 검사와 필요한 추가 회귀를 확인한다. 실제 로그인/다운로드/결제 또는 운영 게시가 필요한 검사와 격리/모의 검사는 분리한다. 검증만 할 때에는 실제 운영 데이터를 바꾸거나 임의 차단을 만들지 않는다.
@@ -41,6 +41,7 @@
 | 복구 브라우저 | 인계 시각/소유권, 접속/인증/업무 페이지, 요청/다운로드 | 동일 |
 | 데이터 | 파일명, 완료 시각, 실제 기준일, 이전과 일치/불일치, 검증 이유 | 동일 |
 | 분석/게시 | 수집/분석, 큐, GitHub push와 실제 웹 게시 대조, 마지막 정상 기준일 | 동일 |
+| Git 오류 | 진단 ID·실패 명령/단계·종료 코드·관측 안전 구문/분류·KST/회차, 동일 원본 재시도 및 push/실제 게시 영수증 | 동일; 분류는 근본 원인 확정 아님 |
 | 원인·보호 | 직접/근본 원인, 내외부 요인, 정상 보호/남은 리스크 | 증거/추정/미확인 명시 |
 
 값은 근거로 채우며 빈 기록을 성공이나 실패로 단정하지 않는다. 실패한 하위 단계가 다른 단계의 성공을 취소하지 않는다. 소스/설치/회귀/실제 자연회차 성공을 분리한다.
@@ -57,3 +58,10 @@
 - 현행/상태/이력/QA/README/AGENTS 및 연계 안내 문서의 상대 Markdown 링크 검사: 누락 0. Git diff --check: 통과. 보존 원본 SHA-256 및 Git blob e4a58e2b14bea262817c051c0aaf8330fd75c9ca 모두 정비 직전 원본과 동일.
 - Git main manifest 이력 추출: 가격 버전 변화 141건, Supplier 버전 변화 35건, 기존 규칙 변경 커밋 267건, 감사 대상 미동시 수정 26건.
 - 범위: 문서 정비와 격리 회귀 검사. 오늘 가격/재고 자동 작업의 추가 실행, 설치/재로드, 재고 또는 가격 강제 게시, live 인증 재시험은 하지 않았다. 현재 운영 결과는 CURRENT_STATE에 기록된 관측 기준이며 이 문서 테스트 통과로 갱신하지 않는다.
+
+## F. 2026-12-18 Git 진단 보완 실제 검증
+
+- HOST 격리 worktree, base e7970c5, Windows PowerShell 5.1 및 Node. 대상 회귀 16/16 exit 0(약 212초): test-git-diagnostics, test-publication-flow, test-price-publication, test-completion-upload, test-competitor-publication, test-competitor-phase, test-supplier-daily.ps1, test-supplier-metrics.ps1, test-product-page-price.ps1, test-upload-timeout.ps1, test-discount-rules.mjs, test-product-page-price.mjs, test-competitor-policy.mjs, test-supplier-csv.mjs, test-line-endings.mjs, test-supplier-metrics-ui.mjs.
+- 신규 테스트: 정상 stderr/정상 predicate exit 1 미기록, push/DNS/충돌/저장소 잠금/미분류 오류, 원래 exit/stdout/stderr 반환값 보존, 회차·안전 구문 및 명령 인자 제한, 민감정보 미기록, 시간초과와 예산 소진 및 실행 실패, 보고서 기록 불가 시 원래 오류 보존, 실제 로컬 Git 오류. 실제 운영 GitHub에 장애를 유도하지 않음.
+- 실제 로컬 bare remote 격리 게시 회귀: 가격/경쟁/재고 기존 결과 재사용 및 중복 방지, 실패 후 보존/복구, 독립 재고 mutex 접근, 다음 회차 예산, 카드/쿠폰/최종가 및 CSV 최신성 보호. JS LF 54/54, CRLF 54/54 통과.
+- 수정 범위 Windows 공통 Git 실행기, 신규 진단 테스트와 CI 등록, 현행 규칙/상태/변경/장애/QA 문서. 수집 원본·브랜드 데이터·가격 및 경쟁 이력·가격 로직·브라우저 manifest·예약/복구 설정은 동일. 코드 진단 보완만 반영하며 재수집/확장 재로드/강제 재고 배포는 실시하지 않음. 자연회차 신규 오류 발생 시 진단 및 실제 게시 성공 여부는 별도 검증.
