@@ -136,3 +136,58 @@ for(const state of [
 f=fixture({day:kstDay(fixed),stage:'authentication',batchRetrySlot:'2026-10-08T11:00+09:00'});f.now=at('11:11:00');
 await new DailyCsv(f.io).tick();assert.equal(f.saved.reason,'batch_retry_start_window_expired');assert.equal(f.clicks,0);
 console.log('Batch retry: exact KST windows, stale-only grant, new download isolation, legacy terminal evidence, success cancels later slots, and protected stops passed.');
+
+/* Maintenance incident regression: no synthetic CSV, browser, native host or credentials. */
+{
+  const {ReadOnlyWatchProbe,maintenanceBusyReasons}=await import('../supplier-hub-extension/watch-probe-core.mjs');
+  const defer=()=>{let resolve;const promise=new Promise(r=>{resolve=r;});return {promise,resolve};};
+  const cycle=()=>new Promise(r=>setImmediate(r));
+  let q=fixture();q.ready=false;let saves=0,inspections=0;const load=q.io.load;
+  q.io.load=async()=>{throw Error('fixture_initial_read_failure');};
+  q.io.save=async()=>{saves++;};q.io.inspect=async()=>{inspections++;};
+  let d=new DailyCsv(q.io);
+  await assert.rejects(d.tick(),/fixture_initial_read_failure/);
+  assert.equal(d.running,false);assert.equal(d.runningSince,null);assert.equal(d.activePhase,null);
+  assert.equal(saves,0);assert.equal(inspections,0);
+  q.io.load=load;await d.tick();assert.equal(d.running,false);assert.equal(q.clicks,0);
+
+  q=fixture({day:kstDay(fixed),stage:'download',requestedAt:new Date(fixed).toISOString()});
+  q.items=[download(q)];q.valid={ok:false,reason:'csv_period_incomplete',status:'batch_lag'};
+  const gate=defer(),started=defer(),save=q.io.save;
+  q.io.save=async value=>{if(value.stage==='stopped'){started.resolve();await gate.promise;}await save(value);};
+  let seen; q.io.inspect=async()=>{seen=q.saved.stage;};
+  d=new DailyCsv(q.io);const pending=d.tick();await started.promise;
+  assert.equal(d.running,true);assert.equal(q.saved.stage,'validating');
+  await d.tick();assert.equal(q.checks,1);assert.equal(q.clicks,0);
+  gate.resolve();await pending;assert.equal(seen,'stopped');assert.equal(d.running,false);
+
+  q=fixture();q.ready=false;let reads=0;const original=q.io.load;
+  q.io.load=async()=>{if(++reads===2)throw Error('fixture_cleanup_read_failure');return original();};
+  d=new DailyCsv(q.io);await assert.rejects(d.tick(),/fixture_cleanup_read_failure/);
+  assert.equal(d.running,false);assert.equal(d.activePhase,null);
+
+  const probe=new ReadOnlyWatchProbe({timeoutMs:15});
+  const late=defer();let calls=0,aborted=false;
+  const stalled=await probe.run(async signal=>{calls++;await late.promise;aborted=signal.aborted;return 'late-result';});
+  assert.deepEqual(stalled,{ok:false,reason:'watch_probe_timeout'});
+  assert.ok(probe.pending);assert.deepEqual(maintenanceBusyReasons({watchProbePending:true}),['edge_watch_pending']);
+  assert.deepEqual(await probe.run(async()=>{calls++;}),{ok:false,reason:'watch_probe_pending'});
+  assert.equal(calls,1);late.resolve();await cycle();assert.equal(aborted,true);assert.equal(probe.pending,null);
+  assert.deepEqual(await probe.run(async()=>({state:'authenticated'})),{ok:true,value:{state:'authenticated'}});
+  assert.deepEqual(await probe.run(async()=>{throw Error('mock tab query');}),{ok:false,reason:'watch_probe_failed'});
+  assert.equal(probe.pending,null);
+  assert.deepEqual(maintenanceBusyReasons({dailyRunning:true,connectorRunning:true,premiumRunning:true,csvClickRunning:true,edgeWatchRunning:true,watchProbePending:true,stage:'download'}),['daily_tick','session_check','premium_check','csv_click','edge_watch','edge_watch_pending','csv_download']);
+  assert.deepEqual(maintenanceBusyReasons({stage:'validating'}),['csv_validating']);
+  assert.deepEqual(maintenanceBusyReasons({stage:'stopped'}),[]);
+  // A read-only caller timeout must release the DailyCsv tick, not the unresolved probe.
+  q=fixture({day:kstDay(fixed),stage:'stopped',requestedAt:new Date(fixed).toISOString(),reason:'csv_period_mismatch'});
+  const held=defer();q.io.claim=async()=>false;q.io.inspect=()=>probe.run(()=>held.promise);
+  d=new DailyCsv(q.io);await d.tick();assert.equal(d.running,false);assert.ok(probe.pending);
+  assert.equal(q.clicks,0);assert.equal(q.checks,0);assert.equal(q.saved.stage,'stopped');
+  held.resolve();await cycle();assert.equal(probe.pending,null);
+  const maintenance=readTestFile('supplier-hub-extension/maintenance.js','utf8');
+  assert.match(maintenance,/status:health\.busy\?'busy'/);
+  assert.match(supplier,/watchProbePending:!!watchProbe\.pending/);
+  assert.match(supplier,/premiumRunning:premium\.running/);
+  console.log('Maintenance diagnostics: initial read rejection, save ordering, cleanup rejection, read-only timeout/late result, non-overlap, fail-closed health and unchanged terminal state passed.');
+}

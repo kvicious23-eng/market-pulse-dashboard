@@ -2,6 +2,7 @@ param([string]$RequestBase64,[string]$RepoPath=(Split-Path $PSScriptRoot -Parent
 $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot 'supplier-daily.ps1')
 . (Join-Path $PSScriptRoot 'supplier-batch-retry.ps1')
+. (Join-Path $PSScriptRoot 'supplier-auth-diagnostic.ps1')
 $root=Join-Path ([Environment]::GetFolderPath('UserProfile')) 'Downloads'
 $folder=Join-Path $root 'MarketPulse'
 $zone=[TimeZoneInfo]::FindSystemTimeZoneById('Korea Standard Time')
@@ -18,6 +19,12 @@ function Start-PendingSupplierPublication($Queue) {
 try {
   $request=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($RequestBase64)) | ConvertFrom-Json
   $result=@{ok=$false;reason='invalid_operation'}
+  if ($request.operation -eq 'daily_status' -and $request.PSObject.Properties['authDiagnostic']) {
+    $saved=Save-SupplierAuthDiagnostic $RepoPath $request $now
+    $result=if($saved){@{ok=$true;status='auth_diagnostic_saved'}}else{@{ok=$false;reason='auth_diagnostic_rejected'}}
+    $result | ConvertTo-Json -Compress
+    return
+  }
   if ($request.operation -eq 'daily_status' -and $request.handoff) {
     $browser=[string]$request.browser
     $action=[string]$request.handoff

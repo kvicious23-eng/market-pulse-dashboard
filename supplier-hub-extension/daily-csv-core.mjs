@@ -33,13 +33,15 @@ export function supplierDownload(item,job){
 // State is persisted before clicks. A restarted worker searches the same request,
 // and never re-clicks an ambiguous request merely because no event was observed.
 export class DailyCsv {
-  constructor(io){this.io=io;this.running=false;}
+  constructor(io){this.io=io;this.running=false;this.runningSince=null;this.activePhase=null;}
   async read(){return await this.io.load()||{};}
   async set(job,patch){const next={...job,...patch,checkedAt:new Date(this.io.now()).toISOString()};await this.io.save(next);return next;}
   async tick(){
     if(this.running)return this.read();this.running=true;
-    let job=await this.read();
+    this.runningSince=Date.now();this.activePhase='state_load';
+    let job,loaded=false;
     try {
+      job=await this.read();loaded=true;this.activePhase='processing';
       const day=kstDay(this.io.now());
       if(job.day===day&&job.stage==='complete') {await this.io.publishStatus();return job;}
       // Migrate a same-day terminal result from the pre-batch-retry worker by
@@ -62,7 +64,7 @@ export class DailyCsv {
         // Never reuse request/export/download IDs from the stale generation.
         job=await this.set({}, {day,stage:'authentication',reason:'batch_retry_granted',batchRetrySlot:slot,previousDownloadId:job.downloadId});
       }
-      if(job.day===day&&job.batchRetrySlot&&!job.requestedAt&&['authentication','page'].includes(job.stage)&&supplierBatchRetrySlot(this.io.now())!==job.batchRetrySlot)return this.set(job,{stage:'stopped',reason:'batch_retry_start_window_expired',noClickConfirmed:true});
+      if(job.day===day&&job.batchRetrySlot&&!job.requestedAt&&['authentication','page'].includes(job.stage)&&supplierBatchRetrySlot(this.io.now())!==job.batchRetrySlot)return await this.set(job,{stage:'stopped',reason:'batch_retry_start_window_expired',noClickConfirmed:true});
       if(this.io.claim && !await this.io.claim())return job;
       if(job.day!==day){
         const signal=await this.io.signal();
@@ -73,7 +75,7 @@ export class DailyCsv {
       // That path never clicked; still check download history before resuming it.
       if(job.stage==='stopped'&&job.reason==='csv_button_missing'&&job.requestedAt&&!job.downloadId){
         const candidates=(await this.io.downloads(job)).filter(item=>supplierDownload(item,job));
-        if(candidates.length)return this.set(job,{stage:'download',reason:'existing_download_observed'});
+        if(candidates.length)return await this.set(job,{stage:'download',reason:'existing_download_observed'});
         job=await this.set(job,{stage:'authentication',reason:'no_click_retry',previousRequestedAt:job.requestedAt,requestedAt:null,pageChecks:0});
       }
       if(job.stage==='stopped'&&!job.requestedAt&&!job.noClickConfirmed&&(await this.io.authState?.())?.status==='connected')job=await this.set(job,{stage:'authentication',authChecks:0,reason:'authentication_restored'});
@@ -90,7 +92,7 @@ export class DailyCsv {
           if(holdHandoff)await this.io.blocked?.();
           const waiting=['checking','logging_in','connection_error','unverified'].includes(auth?.status);
           const retries=(job.authChecks||0)+1;
-          return this.set(job,{stage:waiting&&retries<5?'authentication':'stopped',authChecks:retries,holdHandoff,reason:auth?.reason||'authentication_unconfirmed'});
+          return await this.set(job,{stage:waiting&&retries<5?'authentication':'stopped',authChecks:retries,holdHandoff,reason:auth?.reason||'authentication_unconfirmed'});
         }
         job=await this.set(job,{stage:'page',reason:'authentication_confirmed'});
       }
@@ -99,20 +101,20 @@ export class DailyCsv {
         if(page?.status!=='page_opened'){
           const holdHandoff=['access_blocked','verification'].includes(page?.status);
           if(holdHandoff)await this.io.blocked?.();
-          if(page?.status==='login_required')return this.set(job,{stage:'authentication',reason:'premium_login_required'});
+          if(page?.status==='login_required')return await this.set(job,{stage:'authentication',reason:'premium_login_required'});
           const retries=(job.pageChecks||0)+1;
-          return this.set(job,{stage:page?.status==='unverified'&&retries<5?'page':'stopped',pageChecks:retries,holdHandoff,reason:page?.reason||'csv_page_not_ready'});
+          return await this.set(job,{stage:page?.status==='unverified'&&retries<5?'page':'stopped',pageChecks:retries,holdHandoff,reason:page?.reason||'csv_page_not_ready'});
         }
         const ready=await this.io.prepare?.()||{ok:true};
         if(!ready.ok){
-          if(ready.reason==='csv_login_required')return this.set(job,{stage:'authentication',reason:'premium_login_required'});
+          if(ready.reason==='csv_login_required')return await this.set(job,{stage:'authentication',reason:'premium_login_required'});
           const retries=(job.pageChecks||0)+1;
           const retryable=['csv_button_missing','csv_page_not_ready','csv_busy'].includes(ready.reason);
-          return this.set(job,{stage:retryable&&retries<5?'page':'stopped',pageChecks:retries,reason:ready.reason||'csv_page_not_ready',noClickConfirmed:true});
+          return await this.set(job,{stage:retryable&&retries<5?'page':'stopped',pageChecks:retries,reason:ready.reason||'csv_page_not_ready',noClickConfirmed:true});
         }
         // Arm only after readiness, before the actual click. Unknown click errors
         // remain durable and must never be blindly retried after worker restart.
-        if(job.batchRetrySlot&&supplierBatchRetrySlot(this.io.now())!==job.batchRetrySlot)return this.set(job,{stage:'stopped',reason:'batch_retry_start_window_expired',noClickConfirmed:true});
+        if(job.batchRetrySlot&&supplierBatchRetrySlot(this.io.now())!==job.batchRetrySlot)return await this.set(job,{stage:'stopped',reason:'batch_retry_start_window_expired',noClickConfirmed:true});
         if(this.io.reserve && !await this.io.reserve())return job;
         job=await this.set(job,{stage:'download',reason:'awaiting_download',requestedAt:new Date(this.io.now()).toISOString()});
         const click=await this.io.click();
@@ -120,14 +122,14 @@ export class DailyCsv {
           const retries=(job.pageChecks||0)+1;
           if(click?.clicked===false&&['csv_button_missing','csv_page_not_ready'].includes(click.reason)){
             await this.io.unclicked?.();
-            return this.set(job,{stage:retries<5?'page':'stopped',pageChecks:retries,reason:click.reason,previousRequestedAt:job.requestedAt,requestedAt:null,noClickConfirmed:true});
+            return await this.set(job,{stage:retries<5?'page':'stopped',pageChecks:retries,reason:click.reason,previousRequestedAt:job.requestedAt,requestedAt:null,noClickConfirmed:true});
           }
-          return this.set(job,{stage:'stopped',reason:click?.reason||'csv_click_error'});
+          return await this.set(job,{stage:'stopped',reason:click?.reason||'csv_click_error'});
         }
       }
       if(job.stage==='download'||job.stage==='validating'){
         const candidates=(await this.io.downloads(job)).filter(item=>supplierDownload(item,job));
-        if(candidates.length>1)return this.set(job,{stage:'uncertain',reason:'csv_download_ambiguous'});
+        if(candidates.length>1)return await this.set(job,{stage:'uncertain',reason:'csv_download_ambiguous'});
         if(!candidates.length){
           // Journal the server-side confirmation separately from opening the dialog.
           if(this.io.exportForm&&!job.exportRequestAt){
@@ -135,41 +137,44 @@ export class DailyCsv {
             if(form?.phase==='form'){
               job=await this.set(job,{exportRequestAt:new Date(this.io.now()).toISOString(),reason:'export_request_armed'});
               const submitted=await this.io.exportForm(job,true);
-              if(submitted?.phase!=='requested')return this.set(job,{stage:'uncertain',reason:submitted?.reason||'export_request_unconfirmed'});
+              if(submitted?.phase!=='requested')return await this.set(job,{stage:'uncertain',reason:submitted?.reason||'export_request_unconfirmed'});
               job=await this.set(job,{reason:'export_requested_awaiting_file',exportClicked:true});
-            }else if(form?.phase==='unverified')return this.set(job,{stage:'stopped',reason:form.reason});
+            }else if(form?.phase==='unverified')return await this.set(job,{stage:'stopped',reason:form.reason});
           }
           if(job.exportClicked&&!job.fileClickAt&&this.io.receiveFile){
             const file=await this.io.receiveFile(job);
             if(file?.phase==='ready'){
               job=await this.set(job,{fileClickAt:new Date(this.io.now()).toISOString(),exportRequestId:file.requestId,reason:'export_file_click_armed'});
               const received=await this.io.receiveFile(job,true);
-              if(received?.phase!=='clicked')return this.set(job,{stage:'uncertain',reason:received?.reason||'export_file_click_unconfirmed'});
+              if(received?.phase!=='clicked')return await this.set(job,{stage:'uncertain',reason:received?.reason||'export_file_click_unconfirmed'});
               job=await this.set(job,{reason:'export_file_clicked_awaiting_download'});
-            }else if(file?.phase==='unverified')return this.set(job,{stage:'stopped',reason:file.reason});
+            }else if(file?.phase==='unverified')return await this.set(job,{stage:'stopped',reason:file.reason});
             else job=await this.set(job,{reason:file?.reason||'export_generation_pending'});
           }
           const waitFrom=job.fileClickAt||job.exportRequestAt||job.requestedAt;
           const waitMinutes=job.exportClicked&&!job.fileClickAt?65:20;
-          if(this.io.now()-Date.parse(waitFrom)>waitMinutes*60000)return this.set(job,{stage:'uncertain',reason:'csv_download_not_observed'});
+          if(this.io.now()-Date.parse(waitFrom)>waitMinutes*60000)return await this.set(job,{stage:'uncertain',reason:'csv_download_not_observed'});
           return job;
         }
         const item=candidates[0];
-        if(item.state==='interrupted')return this.set(job,{stage:'stopped',reason:'csv_download_interrupted'});
+        if(item.state==='interrupted')return await this.set(job,{stage:'stopped',reason:'csv_download_interrupted'});
         if(item.state!=='complete')return job;
         job=await this.set(job,{stage:'validating',reason:'download_complete',downloadId:item.id});
         const checked=await this.io.validate({filename:item.filename,day:job.day,requestedAt:job.requestedAt,downloadId:item.id,batchRetrySlot:job.batchRetrySlot});
         if(['csv_queue_busy','daily_bridge_timeout','daily_bridge_failed','daily_local_connection_error'].includes(checked?.reason)){
-          return this.set(job,{reason:checked.reason});
+          return await this.set(job,{reason:checked.reason});
         }
-        if(!checked?.ok)return this.set(job,{stage:'stopped',reason:checked?.reason||'csv_validation_failed',batchEvidenceRecorded:checked?.status==='batch_lag',batchEvidenceChecked:true});
-        return this.set(job,{stage:'complete',reason:'csv_validated_publish_queued',asOfDate:checked.asOfDate,monthThrough:checked.monthThrough});
+        if(!checked?.ok)return await this.set(job,{stage:'stopped',reason:checked?.reason||'csv_validation_failed',batchEvidenceRecorded:checked?.status==='batch_lag',batchEvidenceChecked:true});
+        return await this.set(job,{stage:'complete',reason:'csv_validated_publish_queued',asOfDate:checked.asOfDate,monthThrough:checked.monthThrough});
       }
       return job;
-    }catch{
-      return this.set(job,{stage:job.day&&!job.requestedAt?'stopped':job.stage,reason:'daily_local_connection_error'});
+    }catch(error){
+      if(!loaded)throw error;
+      return await this.set(job,{stage:job.day&&!job.requestedAt?'stopped':job.stage,reason:'daily_local_connection_error'});
     }finally{
+      this.activePhase='terminal_cleanup';
       try{
+        if(loaded){
         const state=await this.read();
         if(state.day===kstDay(this.io.now()) && state.requestedAt && ['stopped','uncertain'].includes(state.stage))await this.io.inspect?.();
         if(state.day===kstDay(this.io.now()) && state.stage==='stopped' && !state.requestedAt){
@@ -177,7 +182,8 @@ export class DailyCsv {
           if(hold)await this.io.blocked?.();
           else await this.io.release?.();
         }
-      }finally{this.running=false;}
+        }
+      }finally{this.running=false;this.runningSince=null;this.activePhase=null;}
     }
   }
 }

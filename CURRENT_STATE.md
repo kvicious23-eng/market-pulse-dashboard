@@ -1,6 +1,19 @@
 # Market Pulse — 현재 상태 (CURRENT_STATE)
 
-**최신 관측 기준: 2026-12-18 오전 KST(08:46 재고 읽기 전용 및 08:50 이후 Git 진단 정비).** 12/16 관측 기록은 아래 역사적 근거로 보존한다. 이 문서는 정책이 아니라 특정 시점의 증거를 기록한다. 최신 정책은 [PROJECT_RULES.md](PROJECT_RULES.md), 변경 이력은 [CHANGELOG.md](CHANGELOG.md), 장애는 [INCIDENT_HISTORY.md](INCIDENT_HISTORY.md), 완료 조건은 [QA_CHECKLIST.md](QA_CHECKLIST.md). 이후 작업 때 실제 관측 시각과 증거로 갱신한다.
+**최신 관측 기준: 2026-12-18 14:34 KST 수동 재고 배포 검증 및 후속 0.1.37 격리 진단 정비.** 12/16 관측 기록은 아래 역사적 근거로 보존한다. 이 문서는 정책이 아니라 특정 시점의 증거를 기록한다. 최신 정책은 [PROJECT_RULES.md](PROJECT_RULES.md), 변경 이력은 [CHANGELOG.md](CHANGELOG.md), 장애는 [INCIDENT_HISTORY.md](INCIDENT_HISTORY.md), 완료 조건은 [QA_CHECKLIST.md](QA_CHECKLIST.md). 이후 작업 때 실제 관측 시각과 증거로 갱신한다.
+
+## 2026-12-18 오후 — Supplier 0.1.37 인증 진단 후보 / 수동 재고 정상 복구
+
+- 08:05:02 deadline `validated_csv_missing` 이후 Edge 정상 다운로드(08:05:17~18 ID 3148595). Chrome은 08:46 로그인 화면 관측; 오늘 최초 제출 여부/실패 사유는 미확정. 12/16의 `retry_blocked_until_credentials_updated`는 과거 증거이며 오늘과 동일 원인이라고 단정하지 않는다.
+- 사용자가 14:21:45 공식 내보내기 ID 3150444를 직접 요청, 14:25:21 새 CSV 216,291 bytes/879행 수령. 실제 12/17까지 완전성 검증 후 기존 Publisher 14:28:34 push ce1711b3c610a1b22be24c6b2ec8ca73ebf76c73, 14:34:26 내부4+Cloudflare4 18개 모델 일치. 16개 수치 확인, HP 15-fb3420AX/Lenovo 83N30046KR 기존 SKU 미존재 유지. Windows/Ubuntu/Pages/Cloudflare/Redwolf 성공, 가격 1.9.87과 비재고 필드 불변. 영수증 reports/supplier-20261218-manual-inventory-site-verification.json. 현재 날짜 유효 큐 published; 오늘 추가 재고 요청 금지.
+- 격리 worktree supplier-auth-audit-20261218에서 ce1711b 위에 0.1.36 후보 재적용 후 0.1.37 진단 추가. 초기 보호 플래그/동일 자격증명 버전 여부(값 자체 없이)/로그인 화면/Native 설정/실제 호출 및 제출 증거/최종 고정 오류 단계 구분. 로컬 당일 감사 이력 최초 30+최근 130 보존, HOST reports/supplier-auth-diagnostics/YYYYMMDD/ 개별 안전 JSON. HOST 기록 실패 시 브라우저 보존 기록을 확인하며 로그인 판단/후속 인계는 바꾸지 않는다.
+- 14:17 Chrome 0.1.35 stopped/verified; Edge 최신 nonce 응답 없음/유휴 미확인. 11/14 회차 미실행 및 Windows 작업 미등록. 실제 운영 설치 및 자연 인증 진단/다음 적격 조건부 회차는 별도 검증. 강제 재로드/인증 보호 우회/기존 15시 가격 회차 충돌 금지.
+
+## 2026-12-18 오전 후속 — Supplier worker busy 진단 (격리 0.1.36 후보)
+
+- 10:13 main e2ac90f4a4e5752dc2d4340262c0c77b2339dd73에 0.1.35 소스 반영. 해당 Windows/Ubuntu CI, GitHub Pages/Cloudflare 4/Redwolf 성공; 8개 내부·외부 브랜드 페이지 가격/재고 핵심 필드 18개 모델 일치. 실제 확장 0.1.35 설치와 조건부 작업 등록은 Edge 0.1.34 busy로 미완료; 11시 자연 회차 신규 다운로드/게시 증거 없음. 유지 재고 12/16.
+- 11:30:58 HOST 읽기 전용: 수집·게시 예약 Ready, Commander만 Running, 확인된 수집/게시 프로세스 없음. Edge 소유권 마지막 seenAt 11:13:07, watchOnly/blocked, 당일 큐 없음. 오전 다운로드는 08:05 ID 3148595, 12/16까지만 포함. 기존 0.1.34 health는 busy 플래그만 기록하므로 실제 고착 지점 확정 불가.
+- 격리 worktree supplier-worker-idle-20261218 (base e2ac90f)에서 상태 최초 읽기 거부 시 running=true 잔류를 재현, 저장 순서 경쟁 및 Edge 비동기 확인 전용 호출 제한 부재를 보완. 0.1.36은 소스 후보이며 운영 설치·CI·자연 회차 성과와 구별한다. 실제 기저 관측 미종료이면 계속 busy; 강제 재로드/재수집/게시 금지. 가격 1.9.87 유지.
 
 ## 2026-12-18 조건부 재수집 변경 (Supplier 0.1.35)
 
@@ -15,7 +28,7 @@
 | HOST | Taegu_TP, C:\MarketPulse, 연결 정상 | Desktop Commander 및 OS 기록 |
 | 12/18 진단 정비 직전 main | e7970c5e401624f1ac81fa6f826668c6b82868d3 | 08:50 이후 Git HEAD와 원격 main 동일, clean. 진단 변경 커밋은 Git 이력으로 확인 |
 | 가격 소스 | **1.9.87** | chrome-extension/manifest.json; 도입 d22dfc0 (12/10 11:24) |
-| Supplier source | **0.1.35** | supplier-hub-extension/manifest.json; conditional batch retry; actual runtime receipt separate |
+| Supplier source | **0.1.37** (isolated candidate); main 0.1.35 | supplier-hub-extension/manifest.json; conditional batch retry; actual runtime receipt separate |
 | 가격 Chrome 실제 워커 | 12/18 07시 **1.9.87**, 18/18 대상 완료 | collectionEvidence, runId 642941d186a74eb99557dbe670a818ec, snapshot 07:12:45 |
 | 가격 Edge·Whale 실제 워커 | 12/10 1.9.87 적용·검증 당시 확인; 이 문서 정비는 재로드 없이 진행 | 이후 가격 회차별 실제 브라우저/버전은 해당 원본으로 확인해야 함. 12/16 오전 새 워커 활성화 진단 미실행 |
 | Supplier Chrome 실제 워커 | 12/16 10:28:49 **0.1.34**, nativeStatus ok/configured, 로그인 보호 차단 | 신규 상태 진단 영수증, login_failed / retry_blocked_until_credentials_updated |

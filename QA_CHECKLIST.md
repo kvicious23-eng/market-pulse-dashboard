@@ -2,6 +2,14 @@
 
 [PROJECT_RULES.md](PROJECT_RULES.md) 현행 규칙의 완료 조건. 본 파일은 실행 방법과 확인해야 할 증거를 정한다. 체크가 있다고 테스트나 배포가 실행됐다는 뜻이 아니다. 작업별 결과·날짜·커밋을 실제로 기록하고 실패/미실행을 명시한다.
 
+## 2026-12-18 인증 진단 검증 (0.1.37 후보)
+
+- JS `test-supplier-auth.mjs`: 동일 버전 보호/기존 pending 상태 무제출, 실제 제출 후 credential_error, 추가 인증/접근 제한/자격증명 오류, 진단 sink 예외/거부 시 기존 결과 유지, 응답 누락 시 제출 미확인(null), storage 자체 오류의 HOST 최선 노력 기록, 저장 완료 전 running 보호, 최초 기록 보존/비밀값 제외.
+- Windows PS5.1 `test-supplier-daily.ps1`: 안전 레코드 저장·거부, 원문 필드/임의 라벨/오래된 시각/혼합 handoff 거부, 실제 native bridge 분기, 큐·소유권 불변. 두 테스트 격리 통과.
+- 실제 운영 전 두 브라우저 nonce idle/로드/버전/두 알람, Windows/Ubuntu CI, 11/14/18 KST 트리거 검증. 자연 인증 시작·결과를 해당 브라우저 안전 레코드와 HOST 수신 기록으로 확인하되 실제 보호 실패를 의도적으로 유발하지 않는다. 다음 적격 자연 배치 지연 회차까지 기존 점검 유지. 가격/경쟁/재고 정본·이력·기존 예약 불변.
+
+- 최종 후보 격리 검증: PS5.1 8/8 (Supplier daily/native/metrics/batch-retry/edge-launch, Git diagnostics, price-publication, completion-upload), JS LF 54/54 및 CRLF 54/54, 종료 코드 0. 초기 native 시험 1회 출력 없는 exit 1은 원인 미확정, 단독 재시험 성공. 초기 bridge AST 회귀가 기존 분기 순서를 가정해 실패한 뒤 진단을 독립 조기 반환 분기로 수정, 기존 시험은 변경하지 않고 통과. 실제 Windows/Ubuntu CI 및 운영 nonce는 아직 미실행.
+
 ## 2026-12-18 조건부 배치 지연 복구 검증 (0.1.35)
 
 - test-supplier-batch-retry.ps1: 전일 단독 누락(실제 D-2)과 기타 누락 구분, 정상/근거 없음/중복/다른 브라우저/시간 범위/미해결 이전 요청 차단, 11/14/18 순서, 새 ID·요청 시각 검증, 유효 큐 후 종료, 날짜 변경, 실제 bridge 분기와 증거 전용 재검증, 가짜 스케줄러 3개 트리거 검증.
@@ -71,3 +79,11 @@
 - 신규 테스트: 정상 stderr/정상 predicate exit 1 미기록, push/DNS/충돌/저장소 잠금/미분류 오류, 원래 exit/stdout/stderr 반환값 보존, 회차·안전 구문 및 명령 인자 제한, 민감정보 미기록, 시간초과와 예산 소진 및 실행 실패, 보고서 기록 불가 시 원래 오류 보존, 실제 로컬 Git 오류. 실제 운영 GitHub에 장애를 유도하지 않음.
 - 실제 로컬 bare remote 격리 게시 회귀: 가격/경쟁/재고 기존 결과 재사용 및 중복 방지, 실패 후 보존/복구, 독립 재고 mutex 접근, 다음 회차 예산, 카드/쿠폰/최종가 및 CSV 최신성 보호. JS LF 54/54, CRLF 54/54 통과.
 - 수정 범위 Windows 공통 Git 실행기, 신규 진단 테스트와 CI 등록, 현행 규칙/상태/변경/장애/QA 문서. 수집 원본·브랜드 데이터·가격 및 경쟁 이력·가격 로직·브라우저 manifest·예약/복구 설정은 동일. 코드 진단 보완만 반영하며 재수집/확장 재로드/강제 재고 배포는 실시하지 않음. 자연회차 신규 오류 발생 시 진단 및 실제 게시 성공 여부는 별도 검증.
+
+## 2026-12-18 Supplier 0.1.36 후보 — busy 경계 회귀
+
+- [x] 격리 기존 코드 최초 load 거부 후 running=true 재현. 새 코드에서 오류 전달, busy 해제, 저장/관측 미발생, 다음 tick 정상.
+- [x] 지연 저장 동안 busy 유지, 중복 검증/새 클릭 없음, 완료 후 terminal 상태 관측. cleanup load 실패 시에도 tick 잠금 해제.
+- [x] read-only probe timeout, late 결과 폐기, 동시 관측 금지, 호출 거부, 실제 pending 유지, 정상 관측 복귀. 인증/CSV/프리미엄/확인 전용 작업은 busy로 분리. 새 유지보수 receipt는 기존 busy admission을 유지.
+- [ ] 운영 원격/로컬 main 반영 및 해당 커밋 Windows/Ubuntu CI, 기존 승인된 유지보수 영수증(두 Supplier worker version/알람/idle) 확인. 실제 새 CSV·당일 전일자 검증·큐·8개 대시보드 대조. 오래된 CSV 강제 게시 금지.
+- [x] HOST Windows 격리 회귀 완료: JS 10/10 (supplier-daily/auth/csv/premium/popups/metrics-ui, discount-rules, product-page-price, competitor-policy, line-endings), PS 8/8 (supplier-batch-retry/daily/edge-launch/metrics/native, price-publication, competitor-publication, git-diagnostics), 전체 exit 0. LF 54/54, CRLF 54/54. 가격·이력·대시보드 파일 git diff 없음. 운영 CI 및 자연 회차 검증은 별도.

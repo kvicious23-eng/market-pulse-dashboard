@@ -7,6 +7,12 @@
   if(typeof health?.busy!=='boolean')throw Error('health-unavailable');
   const version=chrome.runtime.getManifest().version;
   const receipt={nonce,mode,expected,version,workerVersion:health.version,at:new Date().toISOString(),dailyDay:health.dailyDay,dailyStage:health.dailyStage,status:health.busy?'busy':mode==='reload'?'reload-requested':version===expected&&health.version===expected?'verified':'verification-failed'};
+  const allowed=['daily_tick','session_check','premium_check','csv_click','edge_watch','edge_watch_pending','csv_download','csv_validating'];
+  if(Array.isArray(health.busyReasons))receipt.busyReasons=health.busyReasons.filter(x=>allowed.includes(x));
+  if(['state_load','processing','terminal_cleanup'].includes(health.dailyPhase))receipt.dailyPhase=health.dailyPhase;
+  if(Number.isFinite(health.dailyAgeMs)&&health.dailyAgeMs>=0)receipt.dailyAgeMs=health.dailyAgeMs;
+  if(['idle','completed','watch_probe_pending','watch_probe_timeout','watch_probe_failed'].includes(health.watchProbeStatus))receipt.watchProbeStatus=health.watchProbeStatus;
+  if(typeof health.watchProbePending==='boolean')receipt.watchProbePending=health.watchProbePending;
   receipt.alarms=(await chrome.alarms.getAll()).map(x=>x.name).sort();
   const filename='MarketPulse/supplier-maintenance-'+mode+'.json';
   const id=await chrome.downloads.download({url:'data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(receipt)),filename,conflictAction:'overwrite',saveAs:false});

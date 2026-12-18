@@ -250,3 +250,63 @@ m=await maintain('verify',{version:'0.1.20',busy:false});assert.equal(m.receipt.
 m=await maintain('reload',{version:'0.1.21',busy:false});assert.equal(m.reloads,1);assert.equal(m.receipt.status,'reload-requested');
 m=await maintain('verify',{version:'0.1.21',busy:false});assert.equal(m.receipt.status,'verified');assert.equal(m.closes,1);
 console.log('Supplier auth checks passed. Separate extension ID: '+id);
+
+/* Persistent authentication observations must never change the protection decision. */
+{
+  const f=fixture(['login_form'],{blockedVersion:'v1',status:'login_failed',reason:'login_not_confirmed'});
+  const host=[]; f.io.extensionVersion='0.1.37';f.io.audit=async record=>{host.push(structuredClone(record));};
+  f.io.probe=async()=>({state:'login_form',diagnostic:{probe:'inspected',host:'seller_auth',view:'login',visiblePassword:true,body:'secret-marker'}});
+  const result=await f.connector.check();const event=result.authAudit.entries.at(-1);
+  assert.equal(result.reason,'retry_blocked_until_credentials_updated');
+  assert.equal(f.get().submits,0);assert.equal(f.get().reads,0);
+  assert.equal(event.sameVersion,true);assert.equal(event.initialBlocked,true);assert.equal(event.submitInvoked,false);
+  assert.equal(event.loginFormSeen,true);assert.equal(event.nativeConfigured,true);assert.equal(event.startReason,'login_not_confirmed');
+  assert.deepEqual(host,[event]);assert(!JSON.stringify(host).includes('secret-marker'));assert(!JSON.stringify(host).includes('v1'));
+}
+{
+  const f=fixture(['login_form','credential_error']);const host=[];
+  f.io.audit=record=>{host.push(record);return Promise.reject(Error('private native error'));};
+  f.io.submit=async()=>({submitted:true,submitObserved:true});
+  const result=await f.connector.check();const [start,end]=result.authAudit.entries;
+  assert.equal(start.reason,'attempt_started');assert.equal(start.submitInvoked,false);
+  assert.equal(end.reason,'credential_error');assert.equal(end.submitInvoked,true);assert.equal(end.submitted,true);assert.equal(end.submitObserved,true);
+  assert.equal(result.blockedVersion,'v1');assert.equal(host.length,2);assert(!JSON.stringify(host).includes('test-secret'));
+}
+{
+  for(const [page,expected] of [['verification','additional_verification'],['access_blocked','access_message'],['credential_error','credential_error']]){
+    const f=fixture([page]);let emitted;f.io.audit=r=>{emitted=r;};
+    const result=await f.connector.check();assert.equal(result.reason,expected);assert.equal(emitted.submitInvoked,false);
+    assert.equal(emitted.nativeConfigured,null);assert.equal(f.get().reads,0);
+  }
+}
+{
+  const f=fixture(['login_form'],{pendingAttempt:true});let event;f.io.audit=r=>{event=r;throw Error('audit failure');};
+  assert.equal((await f.connector.check()).reason,'interrupted_attempt_requires_review');
+  assert.equal(event.initialPending,true);assert.equal(event.submitInvoked,false);assert.equal(f.get().submits,0);
+}
+{
+  const f=fixture(['login_form'],{blockedVersion:'v1'});let pendingSave;const orig=f.io.save;
+  f.io.save=async value=>{if(value.reason==='retry_blocked_until_credentials_updated'){await new Promise(r=>{pendingSave=r;});}await orig(value);};
+  const task=f.connector.check();while(!pendingSave)await new Promise(r=>setTimeout(r,0));
+  assert.equal(f.connector.running,true);pendingSave();await task;assert.equal(f.connector.running,false);
+}
+{
+  const {keepAuthAudit}=await import('../supplier-hub-extension/auth-audit-core.mjs');
+  let ledger;for(let i=0;i<200;i++)ledger=keepAuthAudit(ledger,{at:'2026-12-18T00:00:00.000Z',i});
+  assert.equal(ledger.entries.length,160);assert.equal(ledger.entries[0].i,0);assert.equal(ledger.entries.at(-1).i,199);
+}
+console.log('Supplier auth persistent audit checks passed.');
+
+{
+  const f=fixture(['login_form']);let event;f.io.audit=r=>{event=r;};f.io.submit=async()=>undefined;
+  assert.equal((await f.connector.check()).reason,'login_form_changed');
+  assert.equal(event.submitInvoked,true);assert.equal(event.submitted,null);assert.equal(event.submitObserved,null);
+}
+{
+  const f=fixture(['login_form']);let event;f.io.audit=r=>{event=r;};
+  f.io.load=async()=>{throw Error('private storage error');};
+  await assert.rejects(f.connector.check(),/supplier_storage_failed/);
+  assert.equal(event.phase,'state_load');assert.equal(event.reason,'supplier_state_error');
+  assert.equal(event.submitInvoked,false);assert.equal(f.connector.running,false);
+  assert(!JSON.stringify(event).includes('private storage error'));
+}

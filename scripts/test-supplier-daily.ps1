@@ -252,3 +252,34 @@ try {
   $global:LASTEXITCODE=0
   Write-Host 'Daily CSV dates/schema/freshness, morning signal, zero/unknown, late Git publication, preserved prices/history, idempotency and cross-process lock passed.'
 } finally {Remove-Item -LiteralPath $temp -Recurse -Force}
+
+# Auth audit bridge uses independent files and rejects unsafe labels and fields.
+& {
+  $ErrorActionPreference='Stop'
+  . (Join-Path $PSScriptRoot 'supplier-daily.ps1')
+  . (Join-Path $PSScriptRoot 'supplier-auth-diagnostic.ps1')
+  $sandbox=Join-Path ([IO.Path]::GetTempPath()) ('SupplierAuthAudit-'+[guid]::NewGuid().ToString('N'))
+  $now=[DateTimeOffset]::Now
+  try{
+    $a=[pscustomobject]@{at=$now.UtcDateTime.ToString("yyyy-MM-ddTHH:mm:ss.fff'Z'");extensionVersion='0.1.37';status='unknown';reason='unknown';startStatus='unknown';startReason='unknown';phase='unknown';failureStage='unknown';failureKind='unknown';probe='unknown';host='unknown';view='unknown';visiblePassword=$null;initialPending=$null;initialBlocked=$null;sameVersion=$null;nativeConfigured=$null;enabled=$null;manualRetry=$null;loginFormSeen=$null;submitInvoked=$null;submitObserved=$null;submitted=$null}
+    $a.status='login_failed';$a.reason='retry_blocked_until_credentials_updated';$a.sameVersion=$true;$a.submitInvoked=$false
+    $req=[pscustomobject]@{operation='daily_status';browser='chrome';authDiagnostic=$a}
+    if(!(Save-SupplierAuthDiagnostic $sandbox $req $now)){throw 'valid audit rejected'}
+    $files=@(Get-ChildItem (Join-Path $sandbox 'reports\supplier-auth-diagnostics') -File -Recurse)
+    if($files.Count -ne 1){throw 'expected one audit file'}
+    $saved=Get-Content $files[0].FullName -Raw | ConvertFrom-Json
+    if($saved.reason -cne $a.reason -or !$saved.sameVersion -or $saved.submitInvoked -ne $false){throw 'invalid audit output'}
+    $a.reason='private-secret';if(Save-SupplierAuthDiagnostic $sandbox $req $now){throw 'raw label accepted'};$a.reason='retry_blocked_until_credentials_updated'
+    $a|Add-Member NoteProperty password 'private-secret';if(Save-SupplierAuthDiagnostic $sandbox $req $now){throw 'unknown field accepted'};$a.PSObject.Properties.Remove('password')
+    $req|Add-Member NoteProperty handoff 'claim';if(Save-SupplierAuthDiagnostic $sandbox $req $now){throw 'mixed request accepted'};$req.PSObject.Properties.Remove('handoff')
+    $a.at=$now.AddMinutes(-11).UtcDateTime.ToString("yyyy-MM-ddTHH:mm:ss.fff'Z'");if(Save-SupplierAuthDiagnostic $sandbox $req $now){throw 'stale audit accepted'}
+    $a.at=[DateTime]::UtcNow.ToString("yyyy-MM-ddTHH:mm:ss.fff'Z'")
+    $base64=[Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes(($req|ConvertTo-Json -Depth 5 -Compress)))
+    $reply=(& (Join-Path $PSScriptRoot 'supplier-daily-bridge.ps1') -RequestBase64 $base64 -RepoPath $sandbox)|ConvertFrom-Json
+    if(!$reply.ok -or $reply.status -cne 'auth_diagnostic_saved'){throw 'bridge audit failed'}
+    if(Test-Path (Join-Path $sandbox 'reports\supplier-daily-queue.json')){throw 'audit mutated publication queue'}
+    if(Test-Path (Join-Path $sandbox 'reports\supplier-browser-owner.json')){throw 'audit mutated browser owner'}
+    if(@(Get-ChildItem (Join-Path $sandbox 'reports\supplier-auth-diagnostics') -File -Recurse).Count -ne 2){throw 'audit count wrong'}
+    Write-Output 'Supplier auth diagnostic bridge checks passed.'
+  }finally{if(Test-Path $sandbox){Remove-Item -LiteralPath $sandbox -Force -Recurse}}
+}

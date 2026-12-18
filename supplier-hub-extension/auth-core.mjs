@@ -1,3 +1,4 @@
+import {authAuditRecord,keepAuthAudit} from './auth-audit-core.mjs';
 export const ENTRY = 'https://supplier.coupang.com/dashboard/KR';
 export const CHECK_ALARM = 'supplier-session-check';
 export const RETRY_INTERVAL = 60 * 60 * 1000;
@@ -77,33 +78,41 @@ export class SupplierConnector {
     try {return await this.io.save(value);}
     catch {throw Object.assign(new Error('supplier_storage_failed'),{supplierStage:'state_save'});}
   }
-  async noteProbe(p) { await this.save({...await this.read(),diagnostic:safeDiagnostic(p.diagnostic)}); }
-  async state(status,reason,extra={}) {
+  async noteProbe(p) { const observation=safeDiagnostic(p.diagnostic);if(this.auditContext){this.auditContext.observation=observation;if(p.state==='login_form')this.auditContext.loginFormSeen=true;}await this.save({...await this.read(),diagnostic:observation}); }
+  emitAudit(record) { if(record && this.io.audit){try{Promise.resolve(this.io.audit(record)).catch(()=>{});}catch{}} }
+  async state(status,reason,extra={},context=null) {
     const old=await this.read(); const at=new Date(this.io.now()).toISOString();
     const next={...old,...extra,status,reason,checkedAt:at};if(status==="connected")next.failure=null;
     next.events=[...(old.events||[]),{at,status,reason,...(extra.failure?{failure:extra.failure}:{})}].slice(-50);
-    await this.save(next); return next;
+    const record=context && (status!=='checking')?authAuditRecord(next,context,at,extra):null;
+    if(record)next.authAudit=keepAuthAudit(old.authAudit,record);
+    await this.save(next);
+    // Local state is committed first; optional HOST audit cannot block or authorize login.
+    this.emitAudit(record);
+    return next;
   }
   async check({manualRetry=false}={}) {
     if(this.running) return this.read();
     this.running=true;
     let attemptArmed=false,submissionPossible=false,pendingAtStart=false,phase='state_load';
+    this.auditContext={phase:()=>phase,manualRetry:manualRetry===true,extensionVersion:this.io.extensionVersion,loginFormSeen:false,submitInvoked:false};
+    const state=(status,reason,extra={})=>this.state(status,reason,extra,this.auditContext);
     try {
       let s=await this.read();
-      pendingAtStart=s.pendingAttempt===true;
+      pendingAtStart=s.pendingAttempt===true;Object.assign(this.auditContext,{startStatus:s.status,startReason:s.reason,initialPending:pendingAtStart,initialBlocked:!!s.blockedVersion,enabled:s.enabled===true});
       phase='tab_lookup';
       let tab=await this.io.tab(s.tabId);
       let opened=false;
       if(!officialOrPending(tab)&&this.io.findExisting) {
         tab=await this.io.findExisting();
-        if(officialOrPending(tab))s=await this.state('checking','existing_supplier_tab_found',{tabId:tab.id});
+        if(officialOrPending(tab))s=await state('checking','existing_supplier_tab_found',{tabId:tab.id});
       }
       // A replaced or navigated tab is not used as a credential destination.
       if(!officialOrPending(tab)) {
         phase='tab_open';
         tab=await this.io.open(ENTRY);
         opened=true;
-        s=await this.state('checking','opening_supplier',{tabId:tab.id});
+        s=await state('checking','opening_supplier',{tabId:tab.id});
       }
       // Verify a fresh Supplier response, rather than an old authenticated DOM.
       // Only the connector's own tab is refreshed; xauth challenge/login pages are left in place.
@@ -112,11 +121,11 @@ export class SupplierConnector {
       const recoverTab=async reason=>{
         if(opened || s.tabRecoveryUsed || s.pendingAttempt)return false;
         phase='tab_recovery';
-        s=await this.state('checking','recovering_supplier_tab',{tabRecoveryUsed:true,failure:{stage:reason==='reload_failed'?'tab_refresh':'page_probe',kind:reason}});
+        s=await state('checking','recovering_supplier_tab',{tabRecoveryUsed:true,failure:{stage:reason==='reload_failed'?'tab_refresh':'page_probe',kind:reason}});
         phase='tab_open';
         tab=await this.io.open(ENTRY);
         opened=true;
-        s=await this.state('checking','supplier_recovery_tab_opened',{tabId:tab.id});
+        s=await state('checking','supplier_recovery_tab_opened',{tabId:tab.id});
         return true;
       };
       if(!opened && !tab.pendingUrl && tab.status!=='loading' && permittedUrl(tab.url) && new URL(tab.url).hostname==='supplier.coupang.com') {
@@ -135,7 +144,7 @@ export class SupplierConnector {
           languageAttempted=true;
           const action=await this.io.normalizeLanguage?.(tab.id);
           if(action?.clicked!==true)return {...result,state:'supplier_language_unresolved'};
-          await this.state('checking','supplier_language_switching');
+          await state('checking','supplier_language_switching');
           for(let i=0;i<4;i++){
             await this.io.sleep(750);
             result=await this.io.probe(tab.id);
@@ -150,7 +159,7 @@ export class SupplierConnector {
         phase='password_reminder';
         const action=await this.io.postponePassword?.(tab.id);
         if(action?.clicked!==true)return {...result,state:'password_reminder_unresolved'};
-        await this.state('checking','password_reminder_postponed');
+        await state('checking','password_reminder_postponed');
         await this.io.sleep(750);
         result=await this.io.probe(tab.id);
         return result.state==='password_reminder'?{...result,state:'password_reminder_unresolved'}:result;
@@ -161,58 +170,70 @@ export class SupplierConnector {
       if(p.state==='unverified' && ['script_error','tab_missing'].includes(p.diagnostic?.probe) && await recoverTab(p.diagnostic.probe)) {
         phase='page_probe';p=await probe();await this.noteProbe(p);
       }
-      if(p.state==='supplier_language_unresolved')return this.state('unverified','supplier_korean_language_not_restored');
-      if(p.state==='password_reminder_unresolved')return this.state('unverified','password_reminder_not_confirmed');
-      if(p.state==='authenticated') return this.state('connected',p.evidence==='supplier_dashboard_widgets'?'supplier_dashboard_confirmed':'supplier_session_confirmed',{pendingAttempt:false,blockedVersion:'',tabRecoveryUsed:false,failure:null});
-      if(p.state==='verification') return this.state('verification_required','additional_verification');
-      if(p.state==='access_blocked') return this.state('access_blocked','access_message');
-      if(p.state==='credential_error') return this.state('login_failed','credential_error');
-      if(p.state!=='login_form') return this.state('unverified',({loading:'page_still_loading',unsupported_page:'unsupported_target_page',script_error:'page_probe_error',tab_missing:'target_tab_closed'})[p.diagnostic?.probe]||'page_not_confirmed');
-      if(s.pendingAttempt) return this.state('login_failed','interrupted_attempt_requires_review',{pendingAttempt:false});
+      if(p.state==='supplier_language_unresolved')return await state('unverified','supplier_korean_language_not_restored');
+      if(p.state==='password_reminder_unresolved')return await state('unverified','password_reminder_not_confirmed');
+      if(p.state==='authenticated') return await state('connected',p.evidence==='supplier_dashboard_widgets'?'supplier_dashboard_confirmed':'supplier_session_confirmed',{pendingAttempt:false,blockedVersion:'',tabRecoveryUsed:false,failure:null});
+      if(p.state==='verification') return await state('verification_required','additional_verification');
+      if(p.state==='access_blocked') return await state('access_blocked','access_message');
+      if(p.state==='credential_error') return await state('login_failed','credential_error');
+      if(p.state!=='login_form') return await state('unverified',({loading:'page_still_loading',unsupported_page:'unsupported_target_page',script_error:'page_probe_error',tab_missing:'target_tab_closed'})[p.diagnostic?.probe]||'page_not_confirmed');
+      if(s.pendingAttempt) return await state('login_failed','interrupted_attempt_requires_review',{pendingAttempt:false});
       phase='native_status';
       const info=await this.io.native('status');
-      if(info?.ok===false) return this.state('connection_error','native_status_error',{failure:{stage:phase,kind:'native_rejected'}});
-      if(!info?.configured) return this.state('credentials_required','local_credentials_missing');
-      if(!s.enabled) return this.state('login_required','automatic_login_disabled');
+      this.auditContext.nativeConfigured=info?.ok===false?null:info?.configured===true;
+      this.auditContext.sameVersion=info?.configured===true?!!s.blockedVersion&&s.blockedVersion===info.version:null;
+      if(info?.ok===false) return await state('connection_error','native_status_error',{failure:{stage:phase,kind:'native_rejected'}});
+      if(!info?.configured) return await state('credentials_required','local_credentials_missing');
+      if(!s.enabled) return await state('login_required','automatic_login_disabled');
       // Only an explicit options-page action can authorize one more submission.
       // Current challenge/error evidence above and an interrupted attempt still stop it.
-      if(s.blockedVersion===info.version && !manualRetry) return this.state('login_failed','retry_blocked_until_credentials_updated');
-      if(s.lastAutoAt && this.io.now()-s.lastAutoAt<RETRY_INTERVAL && !manualRetry) return this.state('login_required','retry_cooldown');
+      if(s.blockedVersion===info.version && !manualRetry) return await state('login_failed','retry_blocked_until_credentials_updated');
+      if(s.lastAutoAt && this.io.now()-s.lastAutoAt<RETRY_INTERVAL && !manualRetry) return await state('login_required','retry_cooldown');
       // Block before requesting the secret. An interrupted worker cannot resubmit it.
-      await this.state('logging_in',manualRetry?'manual_attempt_started':'attempt_started',{lastAutoAt:this.io.now(),blockedVersion:info.version,pendingAttempt:true,submission:null});
+      await state('logging_in',manualRetry?'manual_attempt_started':'attempt_started',{lastAutoAt:this.io.now(),blockedVersion:info.version,pendingAttempt:true,submission:null});
       attemptArmed=true;
       let credential=null;
       try {
         phase='credential_read';
         credential=await this.io.native('read');
-        if(!credential?.configured || credential.version!==info.version) return this.state('credentials_required','credentials_changed_during_attempt',{pendingAttempt:false,blockedVersion:''});
+        if(!credential?.configured || credential.version!==info.version) return await state('credentials_required','credentials_changed_during_attempt',{pendingAttempt:false,blockedVersion:''});
         submissionPossible=true;
         phase='login_submit';
+        this.auditContext.submitInvoked=true;
         const result=await this.io.submit(tab.id,credential.username,credential.password);
+        this.auditContext.submitted=typeof result?.submitted==='boolean'?result.submitted:null;
+        this.auditContext.submitObserved=typeof result?.submitObserved==='boolean'?result.submitObserved:null;
         const reason=['login_input_changed','login_form_invalid','login_submit_not_observed'].includes(result?.reason)?result.reason:'login_form_changed';
         const submission={accountMatched:result?.accountMatched===true,submitObserved:result?.submitObserved===true};
-        if(!result?.submitted) return this.state('login_failed',reason,{pendingAttempt:false,submission});
+        if(!result?.submitted) return await state('login_failed',reason,{pendingAttempt:false,submission});
         await this.save({...await this.read(),submission});
       } finally { if(credential) { credential.password=''; credential.username=''; } credential=null; }
       for(let i=0;i<15;i++) {
         phase='post_login_probe';
         await this.io.sleep(2000); p=await probe();
         await this.noteProbe(p);
-        if(p.state==='supplier_language_unresolved')return this.state('unverified','supplier_korean_language_not_restored',{pendingAttempt:false});
-        if(p.state==='password_reminder_unresolved')return this.state('unverified','password_reminder_not_confirmed',{pendingAttempt:false});
-        if(p.state==='authenticated') return this.state('connected',p.evidence==='supplier_dashboard_widgets'?'relogin_dashboard_confirmed':'relogin_confirmed',{blockedVersion:'',pendingAttempt:false,tabRecoveryUsed:false,failure:null});
-        if(p.state==='verification') return this.state('verification_required','additional_verification',{pendingAttempt:false});
-        if(p.state==='access_blocked') return this.state('access_blocked','access_message',{pendingAttempt:false});
-        if(p.state==='credential_error') return this.state('login_failed','credential_error',{pendingAttempt:false});
+        if(p.state==='supplier_language_unresolved')return await state('unverified','supplier_korean_language_not_restored',{pendingAttempt:false});
+        if(p.state==='password_reminder_unresolved')return await state('unverified','password_reminder_not_confirmed',{pendingAttempt:false});
+        if(p.state==='authenticated') return await state('connected',p.evidence==='supplier_dashboard_widgets'?'relogin_dashboard_confirmed':'relogin_confirmed',{blockedVersion:'',pendingAttempt:false,tabRecoveryUsed:false,failure:null});
+        if(p.state==='verification') return await state('verification_required','additional_verification',{pendingAttempt:false});
+        if(p.state==='access_blocked') return await state('access_blocked','access_message',{pendingAttempt:false});
+        if(p.state==='credential_error') return await state('login_failed','credential_error',{pendingAttempt:false});
       }
-      return this.state('login_failed','login_not_confirmed',{pendingAttempt:false,failure:{stage:'post_login_probe',kind:p.state==='login_form'?'login_form_persisted':p.diagnostic?.probe==='loading'?'navigation_pending':'authentication_unverified'}});
+      return await state('login_failed','login_not_confirmed',{pendingAttempt:false,failure:{stage:'post_login_probe',kind:p.state==='login_form'?'login_form_persisted':p.diagnostic?.probe==='loading'?'navigation_pending':'authentication_unverified'}});
     } catch(error) {
       if(['state_load','state_save'].includes(error?.supplierStage))phase=error.supplierStage;
       const kind=({supplier_native_timeout:'native_timeout',supplier_native_start:'native_start_failed',supplier_native_missing:'native_host_missing',supplier_native_forbidden:'native_host_forbidden',supplier_native_exit:'native_host_exited',supplier_native_protocol:'native_protocol_error',supplier_native_transport:'native_transport_error'})[error?.code]||'operation_failed';
       // Fixed operation labels only; never retain exception text or secret values.
       const reason=({tab_lookup:'supplier_tab_error',tab_open:'supplier_tab_error',tab_refresh:'supplier_tab_error',tab_recovery:'supplier_tab_error',native_status:'native_status_error',credential_read:'native_read_error',login_submit:'login_submit_error',page_probe:'supplier_probe_error',post_login_probe:'supplier_probe_error',password_reminder:'supplier_reminder_error'})[phase]||'supplier_state_error';
-      return this.state('connection_error',reason,{failure:{stage:phase,kind},...(pendingAtStart?{pendingAttempt:true}:attemptArmed?{pendingAttempt:false}:{}),...attemptArmed&&!submissionPossible?{blockedVersion:''}:{}});
-    } finally { this.running=false; }
+      try { return await state('connection_error',reason,{failure:{stage:phase,kind},...(pendingAtStart?{pendingAttempt:true}:attemptArmed?{pendingAttempt:false}:{}),...attemptArmed&&!submissionPossible?{blockedVersion:''}:{}}); }
+      catch(stateError) {
+        // Storage itself may be inaccessible. Record the fixed failure at HOST if available,
+        // without pretending the local state was saved or changing the original rejection.
+        if(['state_load','state_save'].includes(stateError?.supplierStage))phase=stateError.supplierStage;
+        this.emitAudit(authAuditRecord({status:'connection_error',reason:'supplier_state_error'},this.auditContext,new Date(this.io.now()).toISOString(),{failure:{stage:phase,kind:'operation_failed'}}));
+        throw stateError;
+      }
+    } finally { this.auditContext=null;this.running=false; }
   }
 }
 

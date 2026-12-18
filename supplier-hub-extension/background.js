@@ -5,8 +5,10 @@ import {resumeAfterEdge} from './edge-resume-core.mjs';
 import {DailyCsv,DAILY_CSV_ALARM,kstDay,csvName,supplierDownload,supplierCsvNames} from './daily-csv-core.mjs';
 import {dismissSupplierNotice} from './popup-core.mjs';
 import {findSupplierDashboard,openSupplierTab} from './tab-core.mjs';
+import {ReadOnlyWatchProbe,maintenanceBusyReasons} from './watch-probe-core.mjs';
 const HOST='com.marketpulse.supplierhub';
-let csvClickRunning=false;
+let csvClickRunning=false,edgeWatchRunning=false;
+const watchProbe=new ReadOnlyWatchProbe();
 const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 async function native(operation,payload={}) {
   let timer;
@@ -39,6 +41,8 @@ const premium=new PremiumViewer({
   inspect:async tabId=>(await chrome.scripting.executeScript({target:{tabId},func:inspectPremiumPage}))[0]?.result
 });
 const connector=new SupplierConnector({
+  extensionVersion:chrome.runtime.getManifest().version,
+  audit:record=>native('daily_status',{browser:supplierBrowser,authDiagnostic:record}),
   load:async()=> (await chrome.storage.local.get('connection')).connection,
   save:async connection=>chrome.storage.local.set({connection}),
   now:()=>Date.now(),sleep:delay,native,tab,probe,
@@ -70,24 +74,39 @@ async function handoff(action){
 }
 // Observe the official page already loaded in this profile without submitting credentials.
 async function inspectEdgeSession(day){
-  const tabs=await chrome.tabs.query({url:['https://supplier.coupang.com/*','https://xauth.coupang.com/*']});
-  if(!tabs.length){
-    const previous=(await chrome.storage.local.get('supplierRecoveryCheck')).supplierRecoveryCheck;
-    if(previous?.day!==day){
-      await chrome.storage.local.set({supplierRecoveryCheck:{day,browser:'edge',state:'opening_dashboard',checkedAt:new Date().toISOString()}});
-      await open(ENTRY,false);
+  if(edgeWatchRunning)return;
+  edgeWatchRunning=true;
+  try {
+    // Only read-only calls are bounded. No new tab, storage update, login or CSV
+    // action may survive the observation timeout as a detached side effect.
+    const observed=await watchProbe.run(async signal=>{
+      const tabs=await chrome.tabs.query({url:['https://supplier.coupang.com/*','https://xauth.coupang.com/*']});
+      let state='no_official_tab';
+      for(const t of tabs){
+        if(signal.aborted)return null;
+        if(t.status!=='complete'){if(state==='no_official_tab')state='loading';continue;}
+        const result=await chrome.scripting.executeScript({target:{tabId:t.id},func:inspectSupplierPage}).catch(()=>[]);
+        if(signal.aborted)return null;
+        const current=result[0]?.result?.state||'unverified';
+        if(current==='authenticated'){state=current;break;}
+        if(!['access_blocked','verification'].includes(state))state=current;
+      }
+      return {state,hasTabs:tabs.length>0};
+    });
+    if(!observed.ok){
+      await chrome.storage.local.set({supplierWatchProbe:{day,browser:'edge',reason:observed.reason,checkedAt:new Date().toISOString()}});
       return;
     }
-  }
-  let state='no_official_tab';
-  for(const t of tabs){
-    if(t.status!=='complete'){if(state==='no_official_tab')state='loading';continue;}
-    const result=await chrome.scripting.executeScript({target:{tabId:t.id},func:inspectSupplierPage}).catch(()=>[]);
-    const observed=result[0]?.result?.state||'unverified';
-    if(observed==='authenticated'){state=observed;break;}
-    if(!['access_blocked','verification'].includes(state))state=observed;
-  }
-  await chrome.storage.local.set({supplierRecoveryCheck:{day,browser:'edge',state,checkedAt:new Date().toISOString()}});
+    if(!observed.value.hasTabs){
+      const previous=(await chrome.storage.local.get('supplierRecoveryCheck')).supplierRecoveryCheck;
+      if(previous?.day!==day){
+        await chrome.storage.local.set({supplierRecoveryCheck:{day,browser:'edge',state:'opening_dashboard',checkedAt:new Date().toISOString()}});
+        await open(ENTRY,false);
+        return;
+      }
+    }
+    await chrome.storage.local.set({supplierRecoveryCheck:{day,browser:'edge',state:observed.value.state,checkedAt:new Date().toISOString()}});
+  }finally{edgeWatchRunning=false;}
 }
 const daily=new DailyCsv({
   inspect:()=>handoff('inspect'),
@@ -181,7 +200,7 @@ chrome.downloads.onChanged.addListener(async delta=>{
 schedule().then(()=>daily.tick()).catch(()=>{});
 chrome.runtime.onMessage.addListener((message,sender,reply)=>{
   if(sender.id===chrome.runtime.id&&sender.url?.split('?')[0]===chrome.runtime.getURL('maintenance.html')&&message?.type==='SUPPLIER_MAINTENANCE_HEALTH') {
-    (async()=>{const job=await daily.read();return {version:chrome.runtime.getManifest().version,busy:daily.running||connector.running||csvClickRunning||['download','validating'].includes(job.stage),dailyDay:job.day||null,dailyStage:job.stage||null};})().then(reply).catch(()=>reply({error:'health-unavailable'}));return true;
+    (async()=>{const job=await daily.read();const busyReasons=maintenanceBusyReasons({dailyRunning:daily.running,connectorRunning:connector.running,premiumRunning:premium.running,csvClickRunning,edgeWatchRunning,watchProbePending:!!watchProbe.pending,stage:job.stage});return {version:chrome.runtime.getManifest().version,busy:busyReasons.length>0,busyReasons,dailyDay:job.day||null,dailyStage:job.stage||null,dailyPhase:daily.activePhase,dailyAgeMs:daily.runningSince===null?null:Math.max(0,Date.now()-daily.runningSince),watchProbeStatus:watchProbe.lastStatus,watchProbePending:!!watchProbe.pending};})().then(reply).catch(()=>reply({error:'health-unavailable'}));return true;
   }
   if(sender.id===chrome.runtime.id&&sender.url?.startsWith(chrome.runtime.getURL('daily-resume.html')+'?')&&message?.type==='RESUME_AFTER_EDGE') {
     resumeAfterEdge(message,{signal:()=>native('morning_status'),acknowledge:(id,signal)=>chrome.runtime.sendMessage(id,{type:'MARK_MORNING_RECOVERED',...signal}),tick:()=>daily.tick()})
