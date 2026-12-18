@@ -1,6 +1,6 @@
 window.MARKET_DATA = {
   "meta": {
-    "snapshotAt": "2026-12-18T07:12:45+09:00",
+    "snapshotAt": "2026-12-18T12:13:11+09:00",
     "sourceFile": "product-catalog.json",
     "comparisonBasis": "사용자가 지정한 쿠팡 경쟁모델의 가격 구성과 실제 확인시각 비교",
     "exclusions": "품절·수집 오류·이전 회차 가격은 현재 순위와 차액에서 제외. 카드사별 조건은 개별 확인.",
@@ -9,19 +9,19 @@ window.MARKET_DATA = {
       "quickWatch": "매일 07:00 · 12:00 · 15:00 · 20:00 KST",
       "fullResearch": "Basic and precision scan",
       "dashboardSync": "GitHub Pages automatic deployment",
-      "lastAttemptAt": "2026-12-18T07:12:45+09:00",
+      "lastAttemptAt": "2026-12-18T12:13:11+09:00",
       "lastAttemptStatus": "success",
       "lastAttemptText": "HP 수집 결과: 검증 3, 품절 0, 일부 0 / 전체 3",
-      "collectionRoute": "Windows PC · 일반 Chrome 확장프로그램",
+      "collectionRoute": "Windows PC · 일반 Whale 확장프로그램",
       "competitionValidationStatus": "coupang-models",
       "alertEvaluation": ""
     },
     "competitorPhase": {
-      "scanSlot": "2026-12-18T07:00+09:00",
-      "state": "complete",
+      "scanSlot": "2026-12-18T12:00+09:00",
+      "state": "scheduled-skip",
       "count": 4,
-      "sourceRunId": "642941d186a74eb99557dbe670a818ec",
-      "completedAt": "2026-12-17T22:24:18.598Z"
+      "sourceRunId": null,
+      "completedAt": null
     },
     "priceCalculationPolicy": "product-page-v1",
     "pricePolicyAppliedAt": "2026-11-16T05:25:29.451Z",
@@ -29,19 +29,19 @@ window.MARKET_DATA = {
     "wowCouponPolicyAppliedAt": "2026-11-16T06:41:54.179Z",
     "brand": "HP",
     "collectionEvidence": {
-      "browser": "chrome",
+      "browser": "whale",
       "extensionVersion": "1.9.87",
-      "scanSlot": "2026-12-18T07:00+09:00",
+      "scanSlot": "2026-12-18T12:00+09:00",
       "policyId": "chrome-07-15-whale-12-20-v1",
-      "runId": "642941d186a74eb99557dbe670a818ec",
-      "sourceRunId": "642941d186a74eb99557dbe670a818ec",
-      "startedAt": "2026-12-17T22:00:06.090Z",
-      "completedAt": "2026-12-17T22:12:45.839Z",
+      "runId": "a448a1dd763a436e90f4044a4235c0e9",
+      "sourceRunId": "a448a1dd763a436e90f4044a4235c0e9",
+      "startedAt": "2026-12-18T03:00:21.982Z",
+      "completedAt": "2026-12-18T03:13:11.330Z",
       "targetCount": 18,
       "resultCount": 18
     },
     "recoveryEvidence": null,
-    "publishedAt": "2026-12-18T07:12:45+09:00",
+    "publishedAt": "2026-12-18T12:13:11+09:00",
     "historyBrands": [
       "HP"
     ],
@@ -67,17 +67,17 @@ window.MARKET_DATA = {
           "shipping": 0,
           "condition": "정확한 Item ID와 상품페이지·주문서 할인을 직접 확인.",
           "sourceType": "관리화면 등록 URL",
-          "checkedAt": "2026-12-18 07:03",
+          "checkedAt": "2026-12-18 12:04",
           "confidence": "A",
-          "confidenceText": "동일 Item ID의 일반 Chrome 화면에서 가격 확인",
+          "confidenceText": "동일 Item ID의 일반 Whale 화면에서 가격 확인",
           "url": "https://www.coupang.com/vp/products/9641812639?itemId=28810435903&vendorItemId=95745501474",
           "collectionEvidence": {
-            "browser": "chrome",
+            "browser": "whale",
             "extensionVersion": "1.9.87",
-            "runId": "642941d186a74eb99557dbe670a818ec",
-            "checkedAt": "2026-12-17T22:03:57.864Z"
+            "runId": "a448a1dd763a436e90f4044a4235c0e9",
+            "checkedAt": "2026-12-18T03:04:16.558Z"
           },
-          "availabilityCheckedAt": "2026-12-18 07:04",
+          "availabilityCheckedAt": "2026-12-18 12:04",
           "srp": 2699000,
           "observedListPrice": 2699000,
           "productPagePrice": 2136950,
@@ -148,7 +148,7 @@ window.MARKET_DATA = {
           "wowCouponTreatment": "included",
           "excludedWowCouponDiscount": null,
           "wowCouponDiscount": 182050,
-          "checkoutDiscountCheckedAt": "2026-12-17T22:04:12.261Z",
+          "checkoutDiscountCheckedAt": "2026-12-18T03:04:31.689Z",
           "checkoutUnparsedFields": [],
           "checkoutDiscountFieldStatus": null,
           "checkoutDiscountEvidence": [
@@ -163,10 +163,10 @@ window.MARKET_DATA = {
           "alertEligible": true,
           "priceChange": 0,
           "priceTrend": "same",
-          "priceComparisonAt": "2026-12-17 20:04",
+          "priceComparisonAt": "2026-12-18 07:03",
           "lastVerifiedFinalPrice": 1965994,
-          "lastVerifiedPriceCheckedAt": "2026-12-18 07:03",
-          "priceCheckedAt": "2026-12-18 07:03"
+          "lastVerifiedPriceCheckedAt": "2026-12-18 12:04",
+          "priceCheckedAt": "2026-12-18 12:04"
         }
       ],
       "competitorModels": [],
@@ -218,17 +218,17 @@ window.MARKET_DATA = {
           "shipping": 0,
           "condition": "정확한 Item ID와 상품페이지·주문서 할인을 직접 확인.",
           "sourceType": "관리화면 등록 URL",
-          "checkedAt": "2026-12-18 07:03",
+          "checkedAt": "2026-12-18 12:03",
           "confidence": "A",
-          "confidenceText": "동일 Item ID의 일반 Chrome 화면에서 가격 확인",
+          "confidenceText": "동일 Item ID의 일반 Whale 화면에서 가격 확인",
           "url": "https://www.coupang.com/vp/products/9724920050?itemId=29102163402&vendorItemId=96027226300",
           "collectionEvidence": {
-            "browser": "chrome",
+            "browser": "whale",
             "extensionVersion": "1.9.87",
-            "runId": "642941d186a74eb99557dbe670a818ec",
-            "checkedAt": "2026-12-17T22:03:07.389Z"
+            "runId": "a448a1dd763a436e90f4044a4235c0e9",
+            "checkedAt": "2026-12-18T03:03:25.147Z"
           },
-          "availabilityCheckedAt": "2026-12-18 07:03",
+          "availabilityCheckedAt": "2026-12-18 12:03",
           "srp": 1549000,
           "observedListPrice": 1549000,
           "productPagePrice": 1254570,
@@ -299,7 +299,7 @@ window.MARKET_DATA = {
           "wowCouponTreatment": "included",
           "excludedWowCouponDiscount": null,
           "wowCouponDiscount": 94430,
-          "checkoutDiscountCheckedAt": "2026-12-17T22:03:21.809Z",
+          "checkoutDiscountCheckedAt": "2026-12-18T03:03:40.693Z",
           "checkoutUnparsedFields": [],
           "checkoutDiscountFieldStatus": null,
           "checkoutDiscountEvidence": [
@@ -314,10 +314,10 @@ window.MARKET_DATA = {
           "alertEligible": true,
           "priceChange": 0,
           "priceTrend": "same",
-          "priceComparisonAt": "2026-12-17 20:03",
+          "priceComparisonAt": "2026-12-18 07:03",
           "lastVerifiedFinalPrice": 1129113,
-          "lastVerifiedPriceCheckedAt": "2026-12-18 07:03",
-          "priceCheckedAt": "2026-12-18 07:03"
+          "lastVerifiedPriceCheckedAt": "2026-12-18 12:03",
+          "priceCheckedAt": "2026-12-18 12:03"
         }
       ],
       "competitorModels": [
@@ -335,10 +335,10 @@ window.MARKET_DATA = {
           "observedListPrice": 1399000,
           "preCardPrice": 1235080,
           "finalPrice": 1123923,
-          "alertEligible": true,
+          "alertEligible": false,
           "cardBenefitStatus": "captured",
           "checkoutDiscountStatus": "captured",
-          "status": "현재가 직접 확인",
+          "status": "직전 경쟁 조사 참고",
           "collectionStatus": null,
           "collectionIssue": null,
           "priceCheckedAt": "2026-12-18 07:23:07",
@@ -415,7 +415,9 @@ window.MARKET_DATA = {
           "brand": "HP",
           "note": "i5-13420H/RTX3050/8GB/512GB/FD",
           "comparisonSlot": "2026-12-18T07:00+09:00",
-          "phaseState": "collected"
+          "phaseState": "scheduled-reference",
+          "lastVerifiedFinalPrice": 1123923,
+          "lastVerifiedPriceCheckedAt": "2026-12-18 07:23:07"
         },
         {
           "role": "competitor",
@@ -431,10 +433,10 @@ window.MARKET_DATA = {
           "observedListPrice": 1498000,
           "preCardPrice": 1348000,
           "finalPrice": 1243140,
-          "alertEligible": true,
+          "alertEligible": false,
           "cardBenefitStatus": "captured",
           "checkoutDiscountStatus": "captured",
-          "status": "현재가 직접 확인",
+          "status": "직전 경쟁 조사 참고",
           "collectionStatus": null,
           "collectionIssue": null,
           "priceCheckedAt": "2026-12-18 07:23:58",
@@ -505,7 +507,9 @@ window.MARKET_DATA = {
           "brand": "HP",
           "note": "i5-13420H/RTX3050/16GB/512GB/FD",
           "comparisonSlot": "2026-12-18T07:00+09:00",
-          "phaseState": "collected"
+          "phaseState": "scheduled-reference",
+          "lastVerifiedFinalPrice": 1243140,
+          "lastVerifiedPriceCheckedAt": "2026-12-18 07:23:58"
         }
       ],
       "redwolfPublic": true,
@@ -557,17 +561,17 @@ window.MARKET_DATA = {
           "shipping": 0,
           "condition": "정확한 Item ID와 상품페이지·주문서 할인을 직접 확인.",
           "sourceType": "관리화면 등록 URL",
-          "checkedAt": "2026-12-18 07:02",
+          "checkedAt": "2026-12-18 12:02",
           "confidence": "A",
-          "confidenceText": "동일 Item ID의 일반 Chrome 화면에서 가격 확인",
+          "confidenceText": "동일 Item ID의 일반 Whale 화면에서 가격 확인",
           "url": "https://www.coupang.com/vp/products/9743934264?itemId=29329320227&vendorItemId=96089390075",
           "collectionEvidence": {
-            "browser": "chrome",
+            "browser": "whale",
             "extensionVersion": "1.9.87",
-            "runId": "642941d186a74eb99557dbe670a818ec",
-            "checkedAt": "2026-12-17T22:02:25.335Z"
+            "runId": "a448a1dd763a436e90f4044a4235c0e9",
+            "checkedAt": "2026-12-18T03:02:42.649Z"
           },
-          "availabilityCheckedAt": "2026-12-18 07:02",
+          "availabilityCheckedAt": "2026-12-18 12:02",
           "srp": 729000,
           "observedListPrice": 726370,
           "productPagePrice": 525470,
@@ -638,7 +642,7 @@ window.MARKET_DATA = {
           "wowCouponTreatment": "included",
           "excludedWowCouponDiscount": null,
           "wowCouponDiscount": 16260,
-          "checkoutDiscountCheckedAt": "2026-12-17T22:02:32.218Z",
+          "checkoutDiscountCheckedAt": "2026-12-18T03:02:50.587Z",
           "checkoutUnparsedFields": [],
           "checkoutDiscountFieldStatus": null,
           "checkoutDiscountEvidence": [
@@ -653,12 +657,12 @@ window.MARKET_DATA = {
             "와우회원 총 추가 혜택 -60,320원 와우 전용 즉시할인 -7,270원 와우 전용 쿠폰할인 변경 -16,260원 와우 전용 카드 즉시할인 -36,790원 배송비 0원"
           ],
           "alertEligible": true,
-          "priceChange": 19,
-          "priceTrend": "up",
-          "priceComparisonAt": "2026-12-17 20:02",
+          "priceChange": 0,
+          "priceTrend": "same",
+          "priceComparisonAt": "2026-12-18 07:02",
           "lastVerifiedFinalPrice": 488688,
-          "lastVerifiedPriceCheckedAt": "2026-12-18 07:02",
-          "priceCheckedAt": "2026-12-18 07:02"
+          "lastVerifiedPriceCheckedAt": "2026-12-18 12:02",
+          "priceCheckedAt": "2026-12-18 12:02"
         }
       ],
       "nickname": "2026 Laptop 15",
@@ -685,10 +689,10 @@ window.MARKET_DATA = {
           "observedListPrice": 598000,
           "preCardPrice": 540020,
           "finalPrice": 540020,
-          "alertEligible": true,
+          "alertEligible": false,
           "cardBenefitStatus": "none",
           "checkoutDiscountStatus": "captured",
-          "status": "현재가 직접 확인",
+          "status": "직전 경쟁 조사 참고",
           "collectionStatus": null,
           "collectionIssue": null,
           "priceCheckedAt": "2026-12-18 07:21:33",
@@ -732,7 +736,9 @@ window.MARKET_DATA = {
           "brand": "Basics",
           "note": "N100/8GB/256GB/Win11",
           "comparisonSlot": "2026-12-18T07:00+09:00",
-          "phaseState": "collected"
+          "phaseState": "scheduled-reference",
+          "lastVerifiedFinalPrice": 540020,
+          "lastVerifiedPriceCheckedAt": "2026-12-18 07:21:33"
         },
         {
           "role": "competitor",
@@ -748,10 +754,10 @@ window.MARKET_DATA = {
           "observedListPrice": 699000,
           "preCardPrice": 561630,
           "finalPrice": 551630,
-          "alertEligible": true,
+          "alertEligible": false,
           "cardBenefitStatus": "captured",
           "checkoutDiscountStatus": "captured",
-          "status": "현재가 직접 확인",
+          "status": "직전 경쟁 조사 참고",
           "collectionStatus": null,
           "collectionIssue": null,
           "priceCheckedAt": "2026-12-18 07:22:24",
@@ -812,7 +818,9 @@ window.MARKET_DATA = {
           "brand": "Lenovo",
           "note": "N150/8GB/256GB/Win11",
           "comparisonSlot": "2026-12-18T07:00+09:00",
-          "phaseState": "collected"
+          "phaseState": "scheduled-reference",
+          "lastVerifiedFinalPrice": 551630,
+          "lastVerifiedPriceCheckedAt": "2026-12-18 07:22:24"
         }
       ],
       "supplierMetrics": {
