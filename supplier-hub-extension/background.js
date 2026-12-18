@@ -147,7 +147,8 @@ const daily=new DailyCsv({
     return supplierAction(id,supplierExportFile,[name,job.exportRequestAt,job.exportRequestId||'',click]);
   },
   downloads:job=>chrome.downloads.search({startedAfter:new Date(kstDay(Date.parse(job.requestedAt))+'T00:00:00+09:00').toISOString(),filenameRegex:'basic_operation_rocket_.*\\.csv$'}),
-  validate:payload=>native('csv_complete',payload),publishStatus:()=>native('daily_status')
+  batchRetry:(job,slot)=>native('daily_status',{browser:supplierBrowser,handoff:'batch_retry',day:job.day,scanSlot:slot,requestedAt:job.requestedAt,downloadId:job.downloadId}),
+  validate:payload=>native('csv_complete',{...payload,browser:supplierBrowser}),publishStatus:()=>native('daily_status')
 });
 async function schedule() {
   const s=await connector.read();

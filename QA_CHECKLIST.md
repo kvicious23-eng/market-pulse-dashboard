@@ -2,6 +2,12 @@
 
 [PROJECT_RULES.md](PROJECT_RULES.md) 현행 규칙의 완료 조건. 본 파일은 실행 방법과 확인해야 할 증거를 정한다. 체크가 있다고 테스트나 배포가 실행됐다는 뜻이 아니다. 작업별 결과·날짜·커밋을 실제로 기록하고 실패/미실행을 명시한다.
 
+## 2026-12-18 조건부 배치 지연 복구 검증 (0.1.35)
+
+- test-supplier-batch-retry.ps1: 전일 단독 누락(실제 D-2)과 기타 누락 구분, 정상/근거 없음/중복/다른 브라우저/시간 범위/미해결 이전 요청 차단, 11/14/18 순서, 새 ID·요청 시각 검증, 유효 큐 후 종료, 날짜 변경, 실제 bridge 분기와 증거 전용 재검증, 가짜 스케줄러 3개 트리거 검증.
+- test-supplier-daily.mjs: 11시 지연→14시 유효→18시 생략, 다른 오류 제외, 기존 완료 다운로드 증거 확인, 새 다운로드 ID/시각, 마감 및 회차 중복 방지.
+- 위 2종 격리 테스트 통과. 기존 Supplier 인증/CSV/Native/집계 및 가격/게시 회귀와 Windows CI를 요구한다. 운영 확인: Chrome/Edge nonce로 0.1.35/worker/알람, Windows 작업 3개 정확한 KST 트리거, 현재 날짜 실제 지연 근거, 11시 자연 회차의 새 다운로드와 검증·큐·대시보드 반영을 각각 확인한다. 자연 회차 전 임의 요청/오래된 CSV 강제 게시 금지.
+
 ## A. 사전 점검과 안전 경계
 
 - [ ] 요청 범위 및 현행 정책, CURRENT_STATE, CHANGELOG, 관련 INCIDENT를 읽고 사용자 결정/이전 구현을 대조.
@@ -18,7 +24,7 @@
 | 예약·기본 Chrome/Whale·Edge 복구 | test-local-schedule.ps1, test-schedule-transition.mjs/.ps1, test-common-primary.mjs/.ps1, test-primary-supervisor.mjs, test-worker-lifecycle.mjs, test-whale-noon.mjs/.ps1, test-whale-evening.mjs, test-access-stop.ps1, test-scan-recovery.mjs/.ps1, test-model-edge.mjs/.ps1, test-save-recovery.mjs |
 | 카탈로그/상품/브랜드 | test-options-save-flow.mjs, test-competitor-catalog-save.mjs, test-brand-lifecycle.ps1, test-archived-brand.mjs, test-canonical-routes.mjs |
 | 지정 경쟁모델 | test-competitor-worker.mjs, test-competitor-policy.mjs, test-competitor-phase.ps1, test-competitor-history.mjs, test-competitor-shipping.mjs, test-competitor-import.ps1, test-competitor-publication.ps1 |
-| Supplier 인증/CSV/Native/큐/집계 | test-supplier-auth.mjs, test-supplier-premium.mjs, test-supplier-popups.mjs, test-supplier-csv.mjs, test-supplier-daily.mjs/.ps1, test-supplier-edge-launch.ps1, test-supplier-native.ps1, test-supplier-metrics.ps1, test-supplier-metrics-ui.mjs |
+| Supplier 인증/CSV/Native/큐/집계 | test-supplier-auth.mjs, test-supplier-premium.mjs, test-supplier-popups.mjs, test-supplier-csv.mjs, test-supplier-daily.mjs/.ps1, test-supplier-batch-retry.ps1, test-supplier-edge-launch.ps1, test-supplier-native.ps1, test-supplier-metrics.ps1, test-supplier-metrics-ui.mjs |
 | 게시/이력/Cloudflare/Redwolf | test-git-diagnostics.ps1 (안전 오류 구문·민감정보 제외·정상 predicate·원래 실패 보존), test-publication-flow.ps1, test-price-publication.ps1, test-completion-state.mjs, test-completion-upload.ps1, test-upload-timeout.ps1, test-history-corrections.ps1, test-history-export.mjs, test-public-dashboard.mjs, test-brand-public-sites.mjs, test-legacy-retirement.mjs, test-redwolf-public.mjs |
 | 공통 | test-line-endings.mjs, Ubuntu/Windows CI, PowerShell 5.1 구문/BOM과 해당 workflow 테스트 |
 

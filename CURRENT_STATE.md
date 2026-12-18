@@ -2,6 +2,12 @@
 
 **최신 관측 기준: 2026-12-18 오전 KST(08:46 재고 읽기 전용 및 08:50 이후 Git 진단 정비).** 12/16 관측 기록은 아래 역사적 근거로 보존한다. 이 문서는 정책이 아니라 특정 시점의 증거를 기록한다. 최신 정책은 [PROJECT_RULES.md](PROJECT_RULES.md), 변경 이력은 [CHANGELOG.md](CHANGELOG.md), 장애는 [INCIDENT_HISTORY.md](INCIDENT_HISTORY.md), 완료 조건은 [QA_CHECKLIST.md](QA_CHECKLIST.md). 이후 작업 때 실제 관측 시각과 증거로 갱신한다.
 
+## 2026-12-18 조건부 재수집 변경 (Supplier 0.1.35)
+
+- 08시 실제: Edge 공식 다운로드 ID 3148595, 08:05:17~18 완료, 파일 basic_operation_rocket_2026120120261217.csv (202,563 bytes, 823행), 데이터 12/16까지. 전일 12/17은 누락; 12/17에 게시한 12/16 기준 재고 유지. Chrome 로그인 화면과 Edge 다운로드 성공/최신성 실패는 각각 별도 상태다.
+- 08시 공식 CSV로 전일 배치 지연이 증명된 경우에만 11시/14시/18시 KST 회차를 허용하도록 Supplier 0.1.35 및 Windows 예약 작업을 추가한다. 새 요청/다운로드 ID, 일자·소유권·양호한 기간, 미완료 요청/게시 큐 중복 차단, 10분 시작 창을 확인한다. 오전 0.1.34의 완료된 실제 다운로드도 증거 전용 재검증 가능하며 기존 파일을 재게시하지 않는다.
+- 소스 및 규칙 변경과 실제 HOST 배포·확장 활성·예약 작업 상태·자연 회차 결과는 구분한다. 운영 반영은 별도 nonce/예약/CI 영수증, 자연 회차는 11/14/18 실제 요청·파일·큐·배포 결과로 검증한다. 이 문서 작성 시점에는 11시 자연 회차 전이다. 가격 확장 1.9.87과 기존 게시·집계 규칙은 유지한다.
+
 ## 1. 저장소·버전·PC
 
 | 구분 | 기준 또는 실제 확인 | 근거/검증 경계 |
@@ -9,7 +15,7 @@
 | HOST | Taegu_TP, C:\MarketPulse, 연결 정상 | Desktop Commander 및 OS 기록 |
 | 12/18 진단 정비 직전 main | e7970c5e401624f1ac81fa6f826668c6b82868d3 | 08:50 이후 Git HEAD와 원격 main 동일, clean. 진단 변경 커밋은 Git 이력으로 확인 |
 | 가격 소스 | **1.9.87** | chrome-extension/manifest.json; 도입 d22dfc0 (12/10 11:24) |
-| Supplier 소스 | **0.1.34** | supplier-hub-extension/manifest.json; 도입 346753d (12/9 18:20) |
+| Supplier source | **0.1.35** | supplier-hub-extension/manifest.json; conditional batch retry; actual runtime receipt separate |
 | 가격 Chrome 실제 워커 | 12/18 07시 **1.9.87**, 18/18 대상 완료 | collectionEvidence, runId 642941d186a74eb99557dbe670a818ec, snapshot 07:12:45 |
 | 가격 Edge·Whale 실제 워커 | 12/10 1.9.87 적용·검증 당시 확인; 이 문서 정비는 재로드 없이 진행 | 이후 가격 회차별 실제 브라우저/버전은 해당 원본으로 확인해야 함. 12/16 오전 새 워커 활성화 진단 미실행 |
 | Supplier Chrome 실제 워커 | 12/16 10:28:49 **0.1.34**, nativeStatus ok/configured, 로그인 보호 차단 | 신규 상태 진단 영수증, login_failed / retry_blocked_until_credentials_updated |

@@ -1,6 +1,7 @@
 param([string]$RequestBase64,[string]$RepoPath=(Split-Path $PSScriptRoot -Parent))
 $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot 'supplier-daily.ps1')
+. (Join-Path $PSScriptRoot 'supplier-batch-retry.ps1')
 $root=Join-Path ([Environment]::GetFolderPath('UserProfile')) 'Downloads'
 $folder=Join-Path $root 'MarketPulse'
 $zone=[TimeZoneInfo]::FindSystemTimeZoneById('Korea Standard Time')
@@ -20,9 +21,13 @@ try {
   if ($request.operation -eq 'daily_status' -and $request.handoff) {
     $browser=[string]$request.browser
     $action=[string]$request.handoff
-    if($browser -cnotin @('chrome','edge') -or $action -cnotin @('claim','reserve','release','unclicked','blocked','inspect','restored') -or $request.day -cne $date){throw 'Invalid handoff request'}
+    if($browser -cnotin @('chrome','edge') -or $action -cnotin @('claim','reserve','release','unclicked','blocked','inspect','restored','batch_retry') -or $request.day -cne $date){throw 'Invalid handoff request'}
     $lock=Enter-MarketPulseRepositoryLock $RepoPath 3
     try {
+      if($action -ceq 'batch_retry'){
+        Grant-SupplierBatchRetry $RepoPath $request $now | ConvertTo-Json -Compress
+        return
+      }
       $file=Join-Path $RepoPath 'reports\supplier-browser-owner.json'
       $owner=Read-SupplierLocalState $file
       $queue=Read-SupplierLocalState $queuePath
@@ -69,17 +74,31 @@ try {
     else {
       $check=Test-SupplierDailyCsv -Path ([string]$request.filename) -DownloadRoot $root -Day $day -RequestedAt ([DateTimeOffset]::Parse([string]$request.requestedAt))
       $result=$check
-      if ($check.ok) {
+      if ($request.batchEvidenceOnly -eq $true -and !$check.batchLag) {
+        $result=@{ok=$false;reason='csv_not_confirmed_batch_lag'}
+      } elseif ($check.ok -or $check.batchLag) {
         try { $lock=Enter-MarketPulseRepositoryLock $RepoPath 3 }
         catch { @{ok=$false;reason='csv_queue_busy'} | ConvertTo-Json -Compress;return }
         try {
           $queue=Read-SupplierLocalState $queuePath
-          if (-not $queue -or $queue.day -ne $date) {
-            $queue=[pscustomobject]@{day=$date;filename=[string]$request.filename;requestedAt=[string]$request.requestedAt;status='queued';attempts=0;reason='csv_validated';checkedAt=$now.ToString('o')}
-            Save-SupplierLocalState $queuePath $queue
+          if($check.batchLag){
+            if(Save-SupplierBatchLagEvidence $RepoPath $request $check $now){$result.status='batch_lag'}
+          } elseif($check.ok) {
+            # A lost success response may be replayed for precisely the same
+            # already queued CSV. No new queue is created without a valid grant.
+            $sameQueue=$queue -and $queue.day -ceq $date -and $queue.filename -ceq [string]$request.filename -and [DateTimeOffset]$queue.requestedAt -eq [DateTimeOffset]$request.requestedAt
+            if($request.batchRetrySlot -and !$sameQueue -and !(Test-SupplierBatchRetryReceipt $RepoPath $request $now)){
+              $result=@{ok=$false;reason='csv_batch_retry_unverified'}
+            }else{
+              if (-not $queue -or $queue.day -ne $date) {
+                $queue=[pscustomobject]@{day=$date;filename=[string]$request.filename;requestedAt=[string]$request.requestedAt;status='queued';attempts=0;reason='csv_validated';checkedAt=$now.ToString('o')}
+                Save-SupplierLocalState $queuePath $queue
+              }
+              Complete-SupplierBatchRetry $RepoPath $request $now
+            }
           }
         } finally { $lock.ReleaseMutex();$lock.Dispose() }
-        Start-PendingSupplierPublication $queue
+        if($result.ok){Start-PendingSupplierPublication $queue}
       }
     }
   } elseif ($request.operation -eq 'daily_status') {

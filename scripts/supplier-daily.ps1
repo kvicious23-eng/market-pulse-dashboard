@@ -100,8 +100,16 @@ function Test-SupplierDailyCsv {
       $dateKey=$date.ToString('yyyy-MM-dd');[void]$days.Add($dateKey)
       if (-not $keys.Add("$dateKey|$sku|$center")) { return @{ok=$false;reason='csv_duplicate_row'} }
     }
+    $missing=@()
     for ($date=$start;$date -le $previous;$date=$date.AddDays(1)) {
-      if (-not $days.Contains($date.ToString('yyyy-MM-dd'))) { return @{ok=$false;reason='csv_period_incomplete'} }
+      if (-not $days.Contains($date.ToString('yyyy-MM-dd'))) { $missing+=@($date.ToString('yyyy-MM-dd')) }
+    }
+    if($missing.Count){
+      $actualThrough=@($days|Sort-Object)[-1]
+      # Only a complete earlier period ending exactly D-2 is a batch-delay
+      # witness. Other incomplete/corrupt/incorrect-period data stay blocked.
+      $lag=$missing.Count -eq 1 -and $missing[0] -ceq $previous.ToString('yyyy-MM-dd') -and $actualThrough -ceq $previous.AddDays(-1).ToString('yyyy-MM-dd')
+      return @{ok=$false;reason='csv_period_incomplete';batchLag=$lag;actualThrough=$actualThrough}
     }
     return @{ok=$true;asOfDate=$previous.ToString('yyyy-MM-dd');monthThrough=$previous.ToString('yyyy-MM-dd')}
   } catch { return @{ok=$false;reason='csv_invalid'} }

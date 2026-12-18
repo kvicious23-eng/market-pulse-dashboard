@@ -3,6 +3,13 @@ import {premiumUrl} from './premium-core.mjs';
 export const DAILY_CSV_ALARM='supplier-daily-csv';
 export const csvName=filename=>(String(filename||'').split(/[\\/]/).pop()||'').match(/^basic_operation_rocket_(\d{8})(\d{8})(?: \(\d+\))?\.csv$/i)?.[0]||'';
 export function kstDay(now){return new Date(now+9*3600000).toISOString().slice(0,10);}
+// A scheduled slot admits a new request only in its ten-minute start window.
+// In-flight generation/file retrieval continues under the existing durable state.
+export function supplierBatchRetrySlot(now){
+  const local=new Date(now+9*3600000),hour=local.getUTCHours();
+  return [11,14,18].includes(hour)&&local.getUTCMinutes()<10?kstDay(now)+'T'+String(hour).padStart(2,'0')+':00+09:00':'';
+}
+const completedStale=job=>job?.stage==='stopped'&&job.reason==='csv_period_incomplete'&&Number.isInteger(job.downloadId)&&job.downloadId>0&&!!job.requestedAt;
 // On the first day, Supplier may retain the full previous-month range.
 // Accept that range OR the previous day only; both require native validation.
 export function supplierCsvNames(day) {
@@ -17,6 +24,7 @@ export function supplierCsvNames(day) {
 export function supplierDownload(item,job){
   const started=Date.parse(item?.startTime),requested=Date.parse(job?.requestedAt);
   if(!csvName(item?.filename)||!Number.isFinite(started)||!Number.isFinite(requested)||kstDay(started)!==kstDay(requested))return false;
+  if(job?.batchRetrySlot&&(started<requested||item?.id===job.previousDownloadId||!supplierCsvNames(kstDay(requested)).includes(csvName(item.filename).replace(/(?: \(\d+\))?\.csv$/i,''))))return false;
   try {
     const url=new URL(item.url),ref=item.referrer?new URL(item.referrer):null;
     return premiumUrl(item.referrer)||(url.protocol==='blob:'&&url.origin==='https://supplier.coupang.com')||(!ref&&url.origin==='https://supplier.coupang.com');
@@ -34,6 +42,27 @@ export class DailyCsv {
     try {
       const day=kstDay(this.io.now());
       if(job.day===day&&job.stage==='complete') {await this.io.publishStatus();return job;}
+      // Migrate a same-day terminal result from the pre-batch-retry worker by
+      // revalidating only its exact completed download: no new export or publish.
+      if(job.day===day&&completedStale(job)&&this.io.batchRetry){
+        if(!job.batchEvidenceRecorded&&!job.batchEvidenceChecked){
+          let observed;try{observed=(await this.io.downloads(job)).filter(item=>item.id===job.downloadId&&item.state==='complete'&&supplierDownload(item,job));}catch{return job;}
+          if(observed.length===1){
+            let checked;try{checked=await this.io.validate({filename:observed[0].filename,day:job.day,requestedAt:job.requestedAt,downloadId:job.downloadId,batchRetrySlot:job.batchRetrySlot,batchEvidenceOnly:true});}catch{return job;}
+            if(!['csv_queue_busy','daily_bridge_timeout','daily_bridge_failed','daily_local_connection_error'].includes(checked?.reason)){
+              job=await this.set(job,{batchEvidenceRecorded:checked?.status==='batch_lag',batchEvidenceChecked:true});
+            }
+          }
+        }
+        const slot=supplierBatchRetrySlot(this.io.now());
+        if(!job.batchEvidenceRecorded||!slot)return job;
+        let grant;try{grant=await this.io.batchRetry(job,slot);}catch{return job;}
+        if(grant?.ready!==true||grant.day!==day||grant.scanSlot!==slot)return job;
+        // Persist the new generation BEFORE authentication or a new click.
+        // Never reuse request/export/download IDs from the stale generation.
+        job=await this.set({}, {day,stage:'authentication',reason:'batch_retry_granted',batchRetrySlot:slot,previousDownloadId:job.downloadId});
+      }
+      if(job.day===day&&job.batchRetrySlot&&!job.requestedAt&&['authentication','page'].includes(job.stage)&&supplierBatchRetrySlot(this.io.now())!==job.batchRetrySlot)return this.set(job,{stage:'stopped',reason:'batch_retry_start_window_expired',noClickConfirmed:true});
       if(this.io.claim && !await this.io.claim())return job;
       if(job.day!==day){
         const signal=await this.io.signal();
@@ -83,6 +112,7 @@ export class DailyCsv {
         }
         // Arm only after readiness, before the actual click. Unknown click errors
         // remain durable and must never be blindly retried after worker restart.
+        if(job.batchRetrySlot&&supplierBatchRetrySlot(this.io.now())!==job.batchRetrySlot)return this.set(job,{stage:'stopped',reason:'batch_retry_start_window_expired',noClickConfirmed:true});
         if(this.io.reserve && !await this.io.reserve())return job;
         job=await this.set(job,{stage:'download',reason:'awaiting_download',requestedAt:new Date(this.io.now()).toISOString()});
         const click=await this.io.click();
@@ -128,11 +158,11 @@ export class DailyCsv {
         if(item.state==='interrupted')return this.set(job,{stage:'stopped',reason:'csv_download_interrupted'});
         if(item.state!=='complete')return job;
         job=await this.set(job,{stage:'validating',reason:'download_complete',downloadId:item.id});
-        const checked=await this.io.validate({filename:item.filename,day:job.day,requestedAt:job.requestedAt});
+        const checked=await this.io.validate({filename:item.filename,day:job.day,requestedAt:job.requestedAt,downloadId:item.id,batchRetrySlot:job.batchRetrySlot});
         if(['csv_queue_busy','daily_bridge_timeout','daily_bridge_failed','daily_local_connection_error'].includes(checked?.reason)){
           return this.set(job,{reason:checked.reason});
         }
-        if(!checked?.ok)return this.set(job,{stage:'stopped',reason:checked?.reason||'csv_validation_failed'});
+        if(!checked?.ok)return this.set(job,{stage:'stopped',reason:checked?.reason||'csv_validation_failed',batchEvidenceRecorded:checked?.status==='batch_lag',batchEvidenceChecked:true});
         return this.set(job,{stage:'complete',reason:'csv_validated_publish_queued',asOfDate:checked.asOfDate,monthThrough:checked.monthThrough});
       }
       return job;

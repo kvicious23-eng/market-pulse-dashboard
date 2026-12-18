@@ -26,6 +26,7 @@ $edgeRegistry='HKCU:\Software\Microsoft\Edge\NativeMessagingHosts\com.marketpuls
 New-Item -Path $edgeRegistry -Force | Out-Null
 Set-Item -Path $edgeRegistry -Value $hostManifest
 . (Join-Path $PSScriptRoot 'register-supplier-edge.ps1')
+& (Join-Path $PSScriptRoot 'register-supplier-batch-retry.ps1') -RepoPath $RepoPath
 $runner=Join-Path $RepoPath 'scripts\run-supplier-metrics-upload.ps1'
 $arguments='-NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File "'+$runner+'" -RepoPath "'+$RepoPath+'"'
 $action=New-ScheduledTaskAction -Execute "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -Argument $arguments
