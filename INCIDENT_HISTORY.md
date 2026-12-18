@@ -2,6 +2,12 @@
 
 현행 규칙은 [PROJECT_RULES.md](PROJECT_RULES.md), 현재 운영 상태는 [CURRENT_STATE.md](CURRENT_STATE.md). 날짜별 장애는 그 시점의 사실·검증 범위만 기록하며 과거 사건을 현재 상태로 읽지 않는다. 이전 전체 원문 및 상세 기록은 [PROJECT_RULES_ARCHIVE_20261216.md](PROJECT_RULES_ARCHIVE_20261216.md), 변경 커밋은 [CHANGELOG.md](CHANGELOG.md)에 보존했다.
 
+## 2026-12-18 17:42 KST — Busy 운영 복구 및 0.1.37 배포
+
+- 15:53 전용 Edge 유지보수 페이지 ERR_BLOCKED_BY_CLIENT; 사용자 UI에서 전용 profile과 미로드 확장 확인, 기존 폴더 정상 로드로 복구. 16시 Chrome busy 후 17:25 verified, Edge busy 재발. 기존 health 집계만으로 실제 개별 플래그 미확정.
+- 사용자 승인, 오늘 유효 재고 게시 및 작업 미실행 증거 확인 후 전용 Edge 정상 창 종료(강제 kill 없음), 정상 개방 및 초기화 대기, 17:35 양쪽 verified. 보호 조건 유지한 0.1.37 main 1239309 배포·실제 두 worker 검증·예약·CI 완료. Chrome 자연 인증 안전 로그에서 실제 제출과 연결 성공 확인. 오전 최초 실패의 정확한 원인은 여전히 미확정.
+- 현재 재고 12/17 유지, 과거 수동 복구를 미래 적격 자연 회차 성공으로 기록하지 않음. 오늘 18시 추가 CSV 금지.
+
 ## 2026-12-18 — Chrome 인증 최초 실패 사유 미보존 (0.1.37 진단 보완)
 
 - 08:05:02 유효 CSV 없음 → Edge 인계, 08:46 Chrome 로그인 화면 관측. Chrome 당일 최초 제출/오류 문구는 증거 부족으로 미확정. 12/16 실제 보호 중단과 구별. 쿠팡 외부 배치 지연은 Edge 수령 CSV의 12/17 행 누락으로 확인.

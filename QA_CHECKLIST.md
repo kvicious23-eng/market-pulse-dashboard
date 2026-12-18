@@ -2,6 +2,13 @@
 
 [PROJECT_RULES.md](PROJECT_RULES.md) 현행 규칙의 완료 조건. 본 파일은 실행 방법과 확인해야 할 증거를 정한다. 체크가 있다고 테스트나 배포가 실행됐다는 뜻이 아니다. 작업별 결과·날짜·커밋을 실제로 기록하고 실패/미실행을 명시한다.
 
+## 2026-12-18 17:42 KST — 0.1.37 운영 증거
+
+- 최신 데이터-only base 03e41eb에서 1239309 재적용 후 PS5.1 8/8, JS LF 54/54 및 CRLF 54/54, exit 0, 보호 대상 diff 0.
+- 17:35 두 기존 worker idle, 17:36:50 Chrome·17:37:22 Edge 실제 0.1.37 verified 및 busyReasons=[]/두 알람 정상. Windows 작업 세 트리거 KST 일치, 기존 6개 보존.
+- Windows/Ubuntu CI, Pages (50258221889), Cloudflare (50258811599), Redwolf (50258811219) 성공. 내부4+외부4 실제 필드 8/8 일치, Redwolf HTTP 200, 기존 공개 projection 규칙 적용. reports/supplier037-site-ci-verification-20261218.json.
+- Chrome 자연 인증 시작/종료 안전 기록 2건, 실제 제출 증거·connected 확인. Edge 추가 인증 강제 유발 없음. 오늘 유효 수동 게시 후 18시 plan ready=false. 실제 조건 적격 자연 재수집 검증은 미완료, 점검 유지.
+
 ## 2026-12-18 인증 진단 검증 (0.1.37 후보)
 
 - JS `test-supplier-auth.mjs`: 동일 버전 보호/기존 pending 상태 무제출, 실제 제출 후 credential_error, 추가 인증/접근 제한/자격증명 오류, 진단 sink 예외/거부 시 기존 결과 유지, 응답 누락 시 제출 미확인(null), storage 자체 오류의 HOST 최선 노력 기록, 저장 완료 전 running 보호, 최초 기록 보존/비밀값 제외.

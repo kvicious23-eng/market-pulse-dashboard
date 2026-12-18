@@ -1,6 +1,15 @@
 # Market Pulse — 현재 상태 (CURRENT_STATE)
 
-**최신 관측 기준: 2026-12-18 14:34 KST 수동 재고 배포 검증 및 후속 0.1.37 격리 진단 정비.** 12/16 관측 기록은 아래 역사적 근거로 보존한다. 이 문서는 정책이 아니라 특정 시점의 증거를 기록한다. 최신 정책은 [PROJECT_RULES.md](PROJECT_RULES.md), 변경 이력은 [CHANGELOG.md](CHANGELOG.md), 장애는 [INCIDENT_HISTORY.md](INCIDENT_HISTORY.md), 완료 조건은 [QA_CHECKLIST.md](QA_CHECKLIST.md). 이후 작업 때 실제 관측 시각과 증거로 갱신한다.
+**최신 관측 기준: 2026-12-18 17:42 KST Supplier 0.1.37 운영 설치·CI·실사이트 검증.** 12/16 관측 기록은 아래 역사적 근거로 보존한다. 이 문서는 정책이 아니라 특정 시점의 증거를 기록한다. 최신 정책은 [PROJECT_RULES.md](PROJECT_RULES.md), 변경 이력은 [CHANGELOG.md](CHANGELOG.md), 장애는 [INCIDENT_HISTORY.md](INCIDENT_HISTORY.md), 완료 조건은 [QA_CHECKLIST.md](QA_CHECKLIST.md). 이후 작업 때 실제 관측 시각과 증거로 갱신한다.
+
+## 2026-12-18 17:42 KST — Supplier 0.1.37 운영 반영 완료 / 자연 재수집 검증 대기
+
+- 15시 가격·경쟁모델 게시 완료 후 사용자 승인으로 전용 Edge만 정상 창 종료(강제 종료 없음), 정상 개방 후 30초 초기화 대기. 17:35:10 Chrome / 17:35:11 Edge 0.1.35 stopped/verified. 0.1.37 후보를 최신 데이터-only base 03e41eb 위에 재적용, PS5.1 8/8·JS LF54/54·CRLF54/54·diff check 통과, 보호 대상 가격/이력/대시보드 변경 0.
+- 기존 3개 잠금 하에 1239309d247ce84c4d51d28a8fd38ca1d6c8e17f를 main push 및 HOST fast-forward 완료. Windows/Ubuntu CI와 GitHub Pages run 50258221889 성공, Cloudflare run 50258811599 및 Redwolf run 50258811219 성공. 실제 내부4+외부4 데이터 8/8, 18개 모델, 12/17 재고 및 15시 가격 일치. 기존 공개 빌더의 redwolfPublic 제거 규칙 적용. Redwolf HTTP 200.
+- Chrome 17:36:50 / 전용 Edge 17:37:22 실제 workerVersion 0.1.37 verified, busyReasons=[], watchProbe idle/pending=false, 두 알람 정상. reports/supplier037-maintenance-20261218.json.
+- 17:38:09 Windows Market Pulse Supplier Batch Retry 등록, 11/14/18 KST trigger 정확, 기존 6개 작업 유지. 오늘 18시 plan current_day_csv_already_queued, ready=false. 실제 skip은 자연 회차에서 확인하며 새 CSV 요청 금지. reports/supplier037-batch-registration-20261218.json.
+- Chrome 자연 인증 17:37:22 시작/17:37:25 종료, 실제 submitInvoked/submitObserved/submitted=true, connected/relogin_dashboard_confirmed, manualRetry=false. HOST 안전 기록 2건 생성, 비밀값 제외. Edge 별도 자연 인증 기록은 아직 없음. reports/supplier-auth-diagnostics/20261218/ 및 reports/supplier037-site-ci-verification-20261218.json.
+- 다음 적격 배치 지연 자연 회차의 신규 다운로드/검증/큐/게시 실증은 미완료. 수동 성공 및 중복 차단을 자연 재수집 성공으로 환산하지 않음. 가격 1.9.87 유지.
 
 ## 2026-12-18 오후 — Supplier 0.1.37 인증 진단 후보 / 수동 재고 정상 복구
 
@@ -28,11 +37,11 @@
 | HOST | Taegu_TP, C:\MarketPulse, 연결 정상 | Desktop Commander 및 OS 기록 |
 | 12/18 진단 정비 직전 main | e7970c5e401624f1ac81fa6f826668c6b82868d3 | 08:50 이후 Git HEAD와 원격 main 동일, clean. 진단 변경 커밋은 Git 이력으로 확인 |
 | 가격 소스 | **1.9.87** | chrome-extension/manifest.json; 도입 d22dfc0 (12/10 11:24) |
-| Supplier source | **0.1.37** (isolated candidate); main 0.1.35 | supplier-hub-extension/manifest.json; conditional batch retry; actual runtime receipt separate |
+| Supplier source | **0.1.37** (main 1239309; HOST 설치 확인) | supplier-hub-extension/manifest.json; conditional batch retry; actual runtime receipt separate |
 | 가격 Chrome 실제 워커 | 12/18 07시 **1.9.87**, 18/18 대상 완료 | collectionEvidence, runId 642941d186a74eb99557dbe670a818ec, snapshot 07:12:45 |
 | 가격 Edge·Whale 실제 워커 | 12/10 1.9.87 적용·검증 당시 확인; 이 문서 정비는 재로드 없이 진행 | 이후 가격 회차별 실제 브라우저/버전은 해당 원본으로 확인해야 함. 12/16 오전 새 워커 활성화 진단 미실행 |
-| Supplier Chrome 실제 워커 | 12/16 10:28:49 **0.1.34**, nativeStatus ok/configured, 로그인 보호 차단 | 신규 상태 진단 영수증, login_failed / retry_blocked_until_credentials_updated |
-| Supplier Edge | 12/9 0.1.34 적용 당시 검증; 12/16 08:05 공식 로그인·다운로드 실제 성공 | EdgeDaily 브라우저 이력 ID 53; 오늘 별도 워커 버전 재로드/재진단은 하지 않음 |
+| Supplier Chrome 실제 워커 | 12/18 17:36:50 **0.1.37**, verified | 17:37:25 자연 인증 connected / relogin_dashboard_confirmed, HOST 안전 기록 |
+| Supplier Edge | 12/18 17:37:22 **0.1.37**, verified | 전용 profile, 두 알람 정상; watchProbe idle/pending=false |
 | HOST 자동 켜짐 | 사용자 06:30 설정, 12/16 Windows LastBootUpTime **06:30:19** 확인 | BIOS 자체 값 읽기는 검증하지 않음. 실제 PC 부팅 기록과 BIOS 설정값을 혼동하지 않음 |
 | HOST 자동 종료 | 운영 정책 23:00 | 종전 기록은 archive; 이번 점검에서 종료 예약 동작 자체 재검증하지 않음 |
 | 원격 연결 | Commander Remote Running | 로컬 수집 성공의 필수 전제조건 아님 |
@@ -46,6 +55,7 @@
 | Market Pulse Blue Model Recovery | 07:00 시작·PT1M (Ready) |
 | Market Pulse Supplier Edge Standby | 08:05 (Ready) |
 | Market Pulse Supplier Metrics | 08:31 (Ready, 보조 경로) |
+| Market Pulse Supplier Batch Retry | 11:00 / 14:00 / 18:00 (Ready, 전일 단독 누락 적격일만) |
 
 공유 routing policy: chrome-07-15-whale-12-20-v1, 효력 2026-11-06 15:00. Chrome 07/15, Whale 12/20, 경쟁 07/15. Supplier 08시 시작은 가격과 독립이다. 예약 Ready는 미래 회차 성공과 다르다.
 
