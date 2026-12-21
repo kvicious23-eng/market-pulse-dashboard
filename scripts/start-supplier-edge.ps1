@@ -11,8 +11,9 @@ if ($queue) {
   return
 }
 $edge=Join-Path (Join-Path $env:SystemDrive 'Program Files (x86)') 'Microsoft\Edge\Application\msedge.exe'
-$profile=Join-Path $env:LOCALAPPDATA 'MarketPulse\SupplierEdgeDaily'
+$profile=Join-Path $env:LOCALAPPDATA 'Microsoft\Edge\User Data'
 $extension=Join-Path $RepoPath 'supplier-hub-extension'
 if(!(Test-Path -LiteralPath (Join-Path $extension 'manifest.json'))){throw 'Supplier extension missing'}
-. (Join-Path $PSScriptRoot 'supplier-browser-launch.ps1')
-Invoke-SupplierBrowserLaunch { Start-Process $edge -WindowStyle Minimized -ArgumentList @(('--user-data-dir="'+$profile+'"'),('--load-extension="'+$extension+'"'),'--no-first-run','--no-default-browser-check','about:blank') }
+. (Join-Path $PSScriptRoot 'supplier-edge-profile.ps1')
+$launch=Start-SupplierEdge $profile $extension $edge
+Write-Output ('Supplier Edge '+$launch+'; awaiting official worker')

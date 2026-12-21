@@ -2,7 +2,30 @@ import {authAuditRecord,keepAuthAudit} from './auth-audit-core.mjs';
 export const ENTRY = 'https://supplier.coupang.com/dashboard/KR';
 export const CHECK_ALARM = 'supplier-session-check';
 export const RETRY_INTERVAL = 60 * 60 * 1000;
-export const DEFAULT_STATE = {enabled:false,status:'not_checked',reason:'',tabId:null,checkedAt:'',lastAutoAt:0,blockedVersion:'',pendingAttempt:false,tabRecoveryUsed:false,events:[],diagnostic:null};
+export const DEFAULT_STATE = {enabled:false,status:'not_checked',reason:'',tabId:null,checkedAt:'',lastAutoAt:0,blockedVersion:'',retryableFailureAt:null,pendingAttempt:false,tabRecoveryUsed:false,events:[],diagnostic:null};
+
+// Only a confirmed ordinary login-form persistence can renew an old block.
+// Legacy state requires the complete matching attempt and outcome, not a stale failure field.
+const retainedRetryReasons=new Set(['retry_blocked_until_credentials_updated','retry_cooldown']);
+function legacyRetryableAt(s){
+  if(s.retryableFailureAt!==null||s.pendingAttempt||s.submission?.submitObserved!==true||
+     s.failure?.stage!=='post_login_probe'||s.failure?.kind!=='login_form_persisted')return 0;
+  const attempt=s.lastAutoAt,events=s.events||[];
+  if(!Number.isFinite(attempt)||attempt<=0)return 0;
+  const start=events.findIndex(e=>e.status==='logging_in'&&['attempt_started','manual_attempt_started'].includes(e.reason)&&Math.abs(Date.parse(e.at)-attempt)<5000);
+  if(start<0)return 0;
+  const end=events.findIndex((e,i)=>i>start&&e.status==='login_failed'&&e.reason==='login_not_confirmed'&&e.failure?.stage==='post_login_probe'&&e.failure?.kind==='login_form_persisted');
+  if(end<0||events.slice(start+1,end).some(e=>e.status!=='checking')||
+     events.slice(end+1).some(e=>e.status!=='checking'&&!retainedRetryReasons.has(e.reason)))return 0;
+  return attempt;
+}
+function morningRetryAllowed(s,now){
+  const local=new Date(now+9*3600000);
+  if(local.getUTCHours()!==8||local.getUTCMinutes()>=5||s.pendingAttempt)return false;
+  const at=s.retryableFailureAt===null?legacyRetryableAt(s):s.retryableFailureAt;
+  return Number.isFinite(at)&&at>0&&at===s.lastAutoAt&&at<now&&
+    new Date(at+9*3600000).toISOString().slice(0,10)<local.toISOString().slice(0,10);
+}
 
 // Convert browser-provided errors to fixed categories only; never save raw messages.
 export function classifyNativeError(error) {
@@ -82,7 +105,9 @@ export class SupplierConnector {
   emitAudit(record) { if(record && this.io.audit){try{Promise.resolve(this.io.audit(record)).catch(()=>{});}catch{}} }
   async state(status,reason,extra={},context=null) {
     const old=await this.read(); const at=new Date(this.io.now()).toISOString();
-    const next={...old,...extra,status,reason,checkedAt:at};if(status==="connected")next.failure=null;
+    // Any terminal result other than the known protection/cooldown invalidates eligibility.
+    const keepRetry=status==='checking'||retainedRetryReasons.has(reason);
+    const next={...old,...(keepRetry?{}:{retryableFailureAt:0}),...extra,status,reason,checkedAt:at};if(status==="connected")next.failure=null;
     next.events=[...(old.events||[]),{at,status,reason,...(extra.failure?{failure:extra.failure}:{})}].slice(-50);
     const record=context && (status!=='checking')?authAuditRecord(next,context,at,extra):null;
     if(record)next.authAudit=keepAuthAudit(old.authAudit,record);
@@ -91,10 +116,10 @@ export class SupplierConnector {
     this.emitAudit(record);
     return next;
   }
-  async check({manualRetry=false}={}) {
+  async check({manualRetry=false,morningRetry=false}={}) {
     if(this.running) return this.read();
     this.running=true;
-    let attemptArmed=false,submissionPossible=false,pendingAtStart=false,phase='state_load';
+    let attemptArmed=false,submissionPossible=false,pendingAtStart=false,attemptAt=0,phase='state_load';
     this.auditContext={phase:()=>phase,manualRetry:manualRetry===true,extensionVersion:this.io.extensionVersion,loginFormSeen:false,submitInvoked:false};
     const state=(status,reason,extra={})=>this.state(status,reason,extra,this.auditContext);
     try {
@@ -185,12 +210,14 @@ export class SupplierConnector {
       if(info?.ok===false) return await state('connection_error','native_status_error',{failure:{stage:phase,kind:'native_rejected'}});
       if(!info?.configured) return await state('credentials_required','local_credentials_missing');
       if(!s.enabled) return await state('login_required','automatic_login_disabled');
-      // Only an explicit options-page action can authorize one more submission.
-      // Current challenge/error evidence above and an interrupted attempt still stop it.
-      if(s.blockedVersion===info.version && !manualRetry) return await state('login_failed','retry_blocked_until_credentials_updated');
+      // Only the Chrome daily morning path can renew a proven ordinary prior-day failure.
+      // The current challenge/error checks and interrupted attempt guard above still win.
+      const renewed=s.blockedVersion===info.version&&!manualRetry&&morningRetry===true&&morningRetryAllowed(s,this.io.now());
+      if(s.blockedVersion===info.version && !manualRetry&&!renewed) return await state('login_failed','retry_blocked_until_credentials_updated');
       if(s.lastAutoAt && this.io.now()-s.lastAutoAt<RETRY_INTERVAL && !manualRetry) return await state('login_required','retry_cooldown');
-      // Block before requesting the secret. An interrupted worker cannot resubmit it.
-      await state('logging_in',manualRetry?'manual_attempt_started':'attempt_started',{lastAutoAt:this.io.now(),blockedVersion:info.version,pendingAttempt:true,submission:null});
+      // Consume eligibility and arm the block before obtaining credentials, even across restart.
+      attemptAt=this.io.now();
+      await state('logging_in',manualRetry?'manual_attempt_started':renewed?'daily_retry_attempt_started':'attempt_started',{lastAutoAt:attemptAt,blockedVersion:info.version,pendingAttempt:true,submission:null,failure:null,retryableFailureAt:0});
       attemptArmed=true;
       let credential=null;
       try {
@@ -214,12 +241,12 @@ export class SupplierConnector {
         await this.noteProbe(p);
         if(p.state==='supplier_language_unresolved')return await state('unverified','supplier_korean_language_not_restored',{pendingAttempt:false});
         if(p.state==='password_reminder_unresolved')return await state('unverified','password_reminder_not_confirmed',{pendingAttempt:false});
-        if(p.state==='authenticated') return await state('connected',p.evidence==='supplier_dashboard_widgets'?'relogin_dashboard_confirmed':'relogin_confirmed',{blockedVersion:'',pendingAttempt:false,tabRecoveryUsed:false,failure:null});
+        if(p.state==='authenticated') return await state('connected',p.evidence==='supplier_dashboard_widgets'?'relogin_dashboard_confirmed':'relogin_confirmed',{blockedVersion:'',retryableFailureAt:0,pendingAttempt:false,tabRecoveryUsed:false,failure:null});
         if(p.state==='verification') return await state('verification_required','additional_verification',{pendingAttempt:false});
         if(p.state==='access_blocked') return await state('access_blocked','access_message',{pendingAttempt:false});
         if(p.state==='credential_error') return await state('login_failed','credential_error',{pendingAttempt:false});
       }
-      return await state('login_failed','login_not_confirmed',{pendingAttempt:false,failure:{stage:'post_login_probe',kind:p.state==='login_form'?'login_form_persisted':p.diagnostic?.probe==='loading'?'navigation_pending':'authentication_unverified'}});
+      return await state('login_failed','login_not_confirmed',{pendingAttempt:false,retryableFailureAt:p.state==='login_form'&&this.auditContext.submitted===true&&this.auditContext.submitObserved===true?attemptAt:0,failure:{stage:'post_login_probe',kind:p.state==='login_form'?'login_form_persisted':p.diagnostic?.probe==='loading'?'navigation_pending':'authentication_unverified'}});
     } catch(error) {
       if(['state_load','state_save'].includes(error?.supplierStage))phase=error.supplierStage;
       const kind=({supplier_native_timeout:'native_timeout',supplier_native_start:'native_start_failed',supplier_native_missing:'native_host_missing',supplier_native_forbidden:'native_host_forbidden',supplier_native_exit:'native_host_exited',supplier_native_protocol:'native_protocol_error',supplier_native_transport:'native_transport_error'})[error?.code]||'operation_failed';

@@ -25,3 +25,70 @@ try {
   [Environment]::SetEnvironmentVariable('ComSpec',$previous,'Process')
   Remove-Item -LiteralPath $folder -Recurse -Force
 }
+
+# Ordinary Supplier profile fixture: only the user-approved Default is usable.
+. (Join-Path $PSScriptRoot 'supplier-edge-profile.ps1')
+$fixture=Join-Path ([IO.Path]::GetTempPath()) ('SupplierEdgeProfile-'+[guid]::NewGuid().ToString('N'))
+$root=Join-Path $fixture 'User Data'
+$ext=Join-Path $fixture 'Supplier'
+$id='djmlkkflbncanonpjhkdhghjmcompjnp'
+function Write-LocalState($last,$active,$cached) {
+  $cache=@{};foreach($name in $cached){$cache[$name]=@{name='fixture'}}
+  @{profile=@{last_used=$last;last_active_profiles=@($active);info_cache=$cache}}|ConvertTo-Json -Depth 8|Set-Content (Join-Path $root 'Local State') -Encoding UTF8
+}
+function Write-Installation($name,$entry) {
+  $p=Join-Path $root $name;New-Item $p -ItemType Directory -Force|Out-Null
+  @{extensions=@{settings=@{$id=$entry}}}|ConvertTo-Json -Depth 8|Set-Content (Join-Path $p 'Secure Preferences') -Encoding UTF8
+}
+function Expect-Denied($expected,[int]$count=0) {
+  $actual='';try{Get-SupplierEdgeLaunchPlan $root $ext $count|Out-Null}catch{$actual=$_.Exception.Message}
+  if($actual -cne $expected){throw "Expected $expected, got $actual"}
+}
+try {
+  New-Item $root,$ext -ItemType Directory -Force|Out-Null
+  '{}'|Set-Content (Join-Path $ext 'manifest.json') -Encoding ASCII
+  Write-LocalState 'Profile 3' @('Profile 3') @('Profile 3')
+  Write-Installation 'Profile 3' @{path=$ext;state=1}
+  Expect-Denied 'supplier_edge_approved_profile_missing'
+  Write-Installation 'Default' @{path=$ext;disable_reasons=@()}
+  Write-LocalState 'Default' @('Default') @('Default')
+  Expect-Denied 'supplier_edge_approved_extension_missing_or_ambiguous'
+  Remove-Item (Join-Path $root 'Profile 3') -Recurse -Force
+  $p=Get-SupplierEdgeLaunchPlan $root $ext 0
+  if(!$p.ShouldLaunch -or $p.Profile -cne 'Default' -or $p.Arguments -notcontains '--profile-directory="Default"' -or @($p.Arguments|Where-Object {$_ -match '^--load-extension|^--profile-directory=.*Profile 3'}).Count){throw 'Wrong Supplier Edge launch plan'}
+  if((Get-SupplierEdgeLaunchPlan $root $ext 1).ShouldLaunch){throw 'Duplicate Edge start was allowed'}
+  Expect-Denied 'supplier_edge_process_ambiguous' 2
+  Write-LocalState 'Profile 3' @('Profile 3') @('Default','Profile 3')
+  Expect-Denied 'supplier_edge_profile_changed'
+  Write-LocalState 'Default' @('Default','Profile 3') @('Default','Profile 3')
+  Expect-Denied 'supplier_edge_active_profile_ambiguous' 1
+  Write-LocalState 'Default' @() @('Default')
+  Expect-Denied 'supplier_edge_active_profile_ambiguous' 1
+  if(!(Get-SupplierEdgeLaunchPlan $root $ext 0).ShouldLaunch){throw 'Closed approved profile could not launch'}
+  Write-LocalState 'Default' @('Default') @('Default')
+  Write-Installation 'Default' @{path=$ext;disable_reasons=@(1)}
+  Expect-Denied 'supplier_edge_approved_extension_missing_or_ambiguous'
+  Write-Installation 'Default' @{path=$ext;disable_reasons=@()}
+  Remove-Item (Join-Path $ext 'manifest.json')
+  Expect-Denied 'supplier_edge_extension_source_missing'
+  '{}'|Set-Content (Join-Path $ext 'manifest.json') -Encoding ASCII
+  '{broken'|Set-Content (Join-Path $root 'Local State')
+  Expect-Denied 'supplier_edge_profile_state_unavailable'
+  Write-Host 'Supplier Edge approved profile, explicit launch, active profile mismatch, registration ambiguity/disable and duplicate prevention passed.'
+} finally {Remove-Item -LiteralPath $fixture -Recurse -Force -ErrorAction SilentlyContinue}
+
+# The ordinary browser process frequently has no --user-data-dir argument.
+$standard=Get-SupplierEdgeUserDataPath
+$ordinary=[pscustomobject]@{CommandLine='"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" about:blank'}
+$explicit=[pscustomobject]@{CommandLine=('msedge.exe --user-data-dir="'+$standard+'" --profile-directory=Default about:blank')}
+$quoted=[pscustomobject]@{CommandLine=('msedge.exe "--user-data-dir='+$standard+'" about:blank')}
+$other=[pscustomobject]@{CommandLine='msedge.exe --user-data-dir="C:\Other Edge" about:blank'}
+$child=[pscustomobject]@{CommandLine='msedge.exe --type=renderer'}
+if((Get-SupplierEdgeMainProcessCount @($ordinary,$other,$child) $standard) -ne 1){throw 'Ordinary process not counted exactly once'}
+if((Get-SupplierEdgeMainProcessCount @($explicit,$quoted) $standard) -ne 2){throw 'Explicit ordinary processes not counted'}
+if((Get-SupplierEdgeMainProcessCount @($other) $standard) -ne 0){throw 'Another browser root counted as ordinary'}
+foreach($bad in @('msedge.exe --user-data-dir "C:\Other Edge"','msedge.exe --user-data-dir=C:\One --user-data-dir=C:\Two')){
+  $denied=$false;try{Get-SupplierEdgeMainProcessCount @([pscustomobject]@{CommandLine=$bad}) $standard|Out-Null}catch{$denied=$true}
+  if(!$denied){throw 'Ambiguous browser command line accepted'}
+}
+Write-Host 'Supplier ordinary Edge process-root classification passed.'

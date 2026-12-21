@@ -2,6 +2,11 @@
 
 [PROJECT_RULES.md](PROJECT_RULES.md) 현행 규칙의 완료 조건. 본 파일은 실행 방법과 확인해야 할 증거를 정한다. 체크가 있다고 테스트나 배포가 실행됐다는 뜻이 아니다. 작업별 결과·날짜·커밋을 실제로 기록하고 실패/미실행을 명시한다.
 
+## 2026-12-21 — Supplier 0.1.38 후보 검증
+
+- test-supplier-auth.mjs: 실제 제출 이벤트+폼 잔류 후 다음 날 예정 경로만 허용, 정상 주기 확인 및 허용창 밖·같은 날 차단, 다음 날 연결 성공 후 해제, 추가 인증/접근 제한/명시 계정 오류/미확인 판독 및 중단 보호, 제출 증거 없음/legacy 이벤트 소실/후속 제한 차단, 감사 사유 확인. 격리 단위 테스트 통과; 전체 JavaScript LF 55/55, CRLF 55/55 exit 0, Windows PowerShell 5.1 8/8 exit 0. 실제 계정/브라우저 로그인 유도 없음.
+- 두 운영 확장 idle/nonce 확인 및 승인된 유지보수, 최신 data-only base 확인 후 반영하고 CI 및 실제 오전 자연 시도/수집/게시 검증 필요. 운영 12시 작업 중 변경 금지. 구차단의 로컬 이력 소실 시 임의 해제 금지.
+
 ## 2026-12-21 — Pages 재시도와 실제 내부 게시 검증
 
 - test-pages-deploy-guard.mjs: URL 수신+deployment_failed, URL 미수신+연속 404, pending/일시 오류/콘텐츠 오류/인증·API·취소·lost/성공/취소된 step 재시도 차단, HTTP 404 이후 실제 pending 발견 차단, 동일 snapshot/지연 반영/지속 불일치/HTTP redirect 차단.
@@ -99,3 +104,22 @@
 - [x] read-only probe timeout, late 결과 폐기, 동시 관측 금지, 호출 거부, 실제 pending 유지, 정상 관측 복귀. 인증/CSV/프리미엄/확인 전용 작업은 busy로 분리. 새 유지보수 receipt는 기존 busy admission을 유지.
 - [ ] 운영 원격/로컬 main 반영 및 해당 커밋 Windows/Ubuntu CI, 기존 승인된 유지보수 영수증(두 Supplier worker version/알람/idle) 확인. 실제 새 CSV·당일 전일자 검증·큐·8개 대시보드 대조. 오래된 CSV 강제 게시 금지.
 - [x] HOST Windows 격리 회귀 완료: JS 10/10 (supplier-daily/auth/csv/premium/popups/metrics-ui, discount-rules, product-page-price, competitor-policy, line-endings), PS 8/8 (supplier-batch-retry/daily/edge-launch/metrics/native, price-publication, competitor-publication, git-diagnostics), 전체 exit 0. LF 54/54, CRLF 54/54. 가격·이력·대시보드 파일 git diff 없음. 운영 CI 및 자연 회차 검증은 별도.
+
+### 2026-12-21 15:39 최신 base 재검증
+
+- d95fb87 위 격리 후보: 15:35 동일 Native 단계 확인 exit 0, 15:39:33 전체 PS5.1 8/8 (Native 포함) 및 JS LF/CRLF 각각 55/55 exit 0. 실패 원인 미확정; 실패를 성공으로 환산하지 않으며 실제 단계 표식과 예외 유형/행번호 추가. Native 실행 코드, assertion, 기존 가격 및 예약 불변. 운영 nonce/CI/자연 오전 검증 별도.
+
+- 15:42 유지보수: Chrome 0.1.37 verify PASS; Edge nonce receipt timeout, idle/두 알람 미검증. 승인된 개방 1회 소진. 실제 운영 설치 미실행; 전체 검증/CI/다음 실제 오전 재고 정확성은 별도. 최종 완료 처리 금지.
+
+- Supplier Edge 프로필 fixture: 승인 Profile 1 명시(공백 포함 인수), Default/프로필 누락, 다른 last_used/복수 active, 중복 설치/비활성, 손상 Local State/원본 누락, 기존 프로세스/복수 프로세스에서 중복 실행 방지, 자동 load-extension 금지. 승인 프로필 정상 표시와 운영 nonce, 다음 자연 08:05/조건부 재수집 실제 실증은 별도.
+
+- 2026-12-21 15:57:47: updated Profile 1 candidate regression JS LF/CRLF 55/55 each; Windows PowerShell 5.1 8/8 including Native + approved profile fixture, exit 0. No production browser/credential/CSV actions in fixtures.
+
+## 0.1.38 추가 회귀 — MV3 cold wake
+- [x] 기존 모듈 평가 시 Native 1회 호출 재현(실패). 수정 후 단순 cold wake 및 health는 0회, 실제 알람 진행 중 `daily_tick` Busy 및 정상 종결 후 idle, 실제 브라우저 startup catch-up 통과.
+- [ ] 양쪽 실제 worker 0.1.38 및 두 알람, 운영 배포/CI/실사이트 필드, 차기 정상 회차 확인(운영 영수증 후 체크).
+
+## 0.1.38 최종 일반 Edge Default 대상 회귀
+- [x] 사용자 승인 Default 경로, 정확한 설치 ID 및 active 프로필, 실제 읽기 전용 계획 ShouldLaunch=false. 기존 전용 루트 Profile 2 미등록.
+- [x] 일반 no-root/명시 quoted root 구별, 다른 root 배제, 모호한 명령행 거부, 복수 active·중복 등록·누락·비활성·중복 기동 fixture.
+- [ ] Chrome/Edge 실제 0.1.38 유지보수 nonce, CI 및 실사이트, 자연 회차 별도 입증.

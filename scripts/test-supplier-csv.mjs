@@ -91,10 +91,27 @@ try {
   global.location.href='https://supplier.coupang.com/dashboard/KR';assert.equal(clickSupplierCsvDownload().reason,'csv_wrong_page');global.location.href='https://evil.test/rpd/web-v2/basic/rocket';assert.equal(clickSupplierCsvDownload().reason,'csv_wrong_page');
 
   // Exercise production message dispatch, tab checks and injected click together.
-  global.location.href='https://supplier.coupang.com/rpd/web-v2/basic/rocket';let handler,nativeReads=0;clicks=0;
+  global.location.href='https://supplier.coupang.com/rpd/web-v2/basic/rocket';let handler,alarmHandler,startupHandler,nativeReads=0,nativeCalls=0,holdClaim=null;clicks=0;
   const storage={premium:{tabId:18}},listener={addListener:()=>{}};
-  global.chrome={runtime:{id:'test',getURL:p=>'chrome-extension://test/'+p,getManifest:()=>({version:'0.1.11'}),onMessage:{addListener:fn=>{handler=fn;}},onInstalled:listener,onStartup:listener,sendNativeMessage:async(host,message)=>{if(message.operation==='read'){nativeReads++;throw new Error('Must not read credentials');}return {ready:false};}},action:{onClicked:listener},downloads:{onChanged:listener,onDeterminingFilename:listener,search:async()=>[]},alarms:{onAlarm:listener,get:async()=>({}),clear:async()=>{}},storage:{local:{get:async key=>({[key]:storage[key]}),set:async value=>Object.assign(storage,value)}},tabs:{get:async id=>({id,url:global.location.href,status:'complete'})},scripting:{executeScript:async options=>[{result:await options.func()}]}};
+  global.chrome={runtime:{id:'test',getURL:p=>'chrome-extension://test/'+p,getManifest:()=>({version:'0.1.11'}),onMessage:{addListener:fn=>{handler=fn;}},onInstalled:listener,onStartup:{addListener:fn=>{startupHandler=fn;}},sendNativeMessage:async(host,message)=>{nativeCalls++;if(holdClaim&&message.handoff==="claim")await holdClaim;if(message.operation==='read'){nativeReads++;throw new Error('Must not read credentials');}return {ready:false};}},action:{onClicked:listener},downloads:{onChanged:listener,onDeterminingFilename:listener,search:async()=>[]},alarms:{onAlarm:{addListener:fn=>{alarmHandler=fn;}},get:async()=>({}),clear:async()=>{}},storage:{local:{get:async key=>({[key]:storage[key]}),set:async value=>Object.assign(storage,value)}},tabs:{get:async id=>({id,url:global.location.href,status:'complete'})},scripting:{executeScript:async options=>[{result:await options.func()}]}};
   await import('../supplier-hub-extension/background.js');
+  await new Promise(resolve=>setImmediate(resolve));
+  // A cold worker wake for maintenance is not itself a daily collection event.
+  assert.equal(nativeCalls,0,'Module wake must not start a daily tick');
+  const health=()=>new Promise(resolve=>handler({type:'SUPPLIER_MAINTENANCE_HEALTH'},{id:'test',url:'chrome-extension://test/maintenance.html?mode=verify'},resolve));
+  assert.equal((await health()).busy,false);
+  assert.equal(nativeCalls,0,'Health must not trigger native work');
+  // A genuine scheduled tick still runs and remains busy until its actual claim finishes.
+  let releaseClaim;holdClaim=new Promise(resolve=>{releaseClaim=resolve;});
+  const alarm=alarmHandler({name:'supplier-daily-csv'});
+  await new Promise(resolve=>setImmediate(resolve));
+  const during=await health();
+  assert.equal(during.busy,true);assert.ok(during.busyReasons.includes('daily_tick'));
+  releaseClaim();await alarm;holdClaim=null;
+  assert.equal((await health()).busy,false);assert.ok(nativeCalls>0);
+  const beforeStartup=nativeCalls;await startupHandler();
+  assert.ok(nativeCalls>beforeStartup,'Actual browser startup still executes catch-up');
+  assert.equal((await health()).busy,false);
   const sender={id:'test',url:'chrome-extension://test/options.html'};
   let unauthorizedReply=false;assert.equal(handler({type:'DOWNLOAD_CSV'},{id:'other',url:'https://evil.test/'},()=>{unauthorizedReply=true;}),false);assert.equal(unauthorizedReply,false);
   const send=()=>new Promise(resolve=>handler({type:'DOWNLOAD_CSV'},sender,resolve));

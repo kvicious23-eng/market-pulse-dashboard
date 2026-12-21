@@ -2,6 +2,10 @@
 
 기준: 2026-12-16, 문서 정비 직전 main [c8cc4a5](https://github.com/kvicious23-eng/market-pulse-dashboard/commit/c8cc4a579d74c289de7e371646742e80a24242a0). 이 문서는 과거 변경 이력이다. 현재 정책은 [PROJECT_RULES.md](PROJECT_RULES.md), 운영 증거는 [CURRENT_STATE.md](CURRENT_STATE.md), 장애는 [INCIDENT_HISTORY.md](INCIDENT_HISTORY.md). 원본 [PROJECT_RULES_ARCHIVE_20261216.md](PROJECT_RULES_ARCHIVE_20261216.md)는 그대로 보존한다.
 
+## 2026-12-21 — Supplier 0.1.38 후보
+
+- Chrome 오전 08:00~08:04:59 KST 정규 재고 인증에서 전날 실제 제출/폼 잔류가 증명된 동일 버전 차단만 1회 갱신. 성공 세션 재사용, 강제 로그아웃 없음. 보호/감사·Edge 인계/재고 재수집/가격 정책 보존. 모호한 legacy 차단은 유지. 새 고정 감사 사유 daily_retry_attempt_started. 운영 설치/CI/자연 오전 실증 별도 확인.
+
 ## 2026-12-21 — Pages terminal deployment failure recovery
 
 - 기존 deploy-pages v5의 page_url 수신 후 terminal failure를 재시도하지 않던 조건을 수정. Pages build SHA 상태 API allowlist 및 bounded retry, 상태 미확인/콘텐츠 오류/취소 보호 유지. 기존 artifact 이름/8회 가시성 확인 및 두 번 재시도 예산 유지.
@@ -530,3 +534,11 @@ Git --follow 기준. 각 제목은 커밋의 실제 제목이며 제목만으로
 | 2026-09-16 14:41:29 +0900 | [d0f7a5f](https://github.com/kvicious23-eng/market-pulse-dashboard/commit/d0f7a5fa68812bc85167c49acde1de4d1bcae261) | fix: synchronize verified price eligibility |
 | 2026-09-16 14:31:22 +0900 | [7f16129](https://github.com/kvicious23-eng/market-pulse-dashboard/commit/7f1612941b1e0431f2014d1226d50b5c7e17a778) | docs: preserve verified price display rules |
 | 2026-09-16 12:48:45 +0900 | [0e3dd7f](https://github.com/kvicious23-eng/market-pulse-dashboard/commit/0e3dd7fb5278c9ecffa4944d5cb00271d38f551e) | docs: define Market Pulse operating rules |
+
+- 2026-12-21 15:39 — 0.1.38 후보 Native fixture 단계 진단 보강(운영 Native 불변), 최신 data-only base에 재적용, 전체 JS 55/55 LF·CRLF 및 PS5.1 8/8 통과. 과거 원인 미확정.
+
+- 0.1.38 후보 추가: 승인된 SupplierEdgeDaily Profile 1만 명시적으로 사용하도록 08:05 standby와 조건부 재수집 Edge 실행을 통일. Local State/원본/유일한 설치 검증, 중복 실행 mutex, 자동 load-extension 플래그 제거. 다른 프로필/누락 상태는 안전 중단. 가격·예약 시각·인증 보호 불변.
+
+- 0.1.38 추가 후보: 워커 cold wake에서 수집 tick 자동 시작을 제거, 유지보수 health가 알람 복원 결과를 확인하도록 수정. 실제 startup/정규 알람 및 기존 다운로드·복구 경로 보존; 저장된 작업은 다음 daily 알람에서 복구. 실제 Busy 보호는 불변.
+
+- 0.1.38 추가 후보: 사용자 재승인으로 SupplierEdgeDaily/Profile 1 대신 일반 Edge `Microsoft\Edge\User Data\Default` 고정. No-root 일반 프로세스 인식과 root 판독 경계 검증, 이전 전용 설치가 재등장할 경우 중단. 기존 브라우저 자동 전환·재설치 없음.

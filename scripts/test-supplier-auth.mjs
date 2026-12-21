@@ -310,3 +310,48 @@ console.log('Supplier auth persistent audit checks passed.');
   assert.equal(event.submitInvoked,false);assert.equal(f.connector.running,false);
   assert(!JSON.stringify(event).includes('private storage error'));
 }
+
+// 0.1.38: only a proved ordinary failure may renew its same-version block at 08:00 KST.
+{
+  const prev=Date.parse('2026-12-18T18:52:20+09:00'),morning=Date.parse('2026-12-19T08:00:00+09:00');
+  const clock=(f,now)=>f.advance(now-f.io.now());
+  const observed=f=>{const submit=f.io.submit;f.io.submit=async(...args)=>({...await submit(...args),submitObserved:true,accountMatched:true});};
+  const ordinary=async()=>{const f=fixture(['login_form']);clock(f,prev);observed(f);
+    assert.equal((await f.connector.check()).reason,'login_not_confirmed');
+    assert.equal(f.get().saved.retryableFailureAt,prev);
+    return f;
+  };
+  let f=await ordinary();clock(f,morning);
+  assert.equal((await f.connector.check()).reason,'retry_blocked_until_credentials_updated','Periodic/manual check must not renew the old block');
+  f.states(['login_form']);assert.equal((await f.connector.check({morningRetry:true})).reason,'login_not_confirmed');
+  assert.equal(f.get().submits,2);assert.equal(f.get().saved.retryableFailureAt,morning);
+  assert.ok(f.get().saved.authAudit.entries.some(a=>a.reason==='daily_retry_attempt_started'));
+  assert.equal((await f.connector.check({morningRetry:true})).reason,'retry_blocked_until_credentials_updated');
+  assert.equal(f.get().submits,2);
+  clock(f,Date.parse('2026-12-20T08:00:00+09:00'));
+  f.states(['login_form','authenticated']);assert.equal((await f.connector.check({morningRetry:true})).status,'connected');
+  assert.equal(f.get().submits,3);assert.equal(f.get().saved.retryableFailureAt,0);
+  for(const now of [Date.parse('2026-12-18T18:59:00+09:00'),morning-1,morning+300000]){
+    f=await ordinary();clock(f,now);assert.equal((await f.connector.check({morningRetry:true})).reason,'retry_blocked_until_credentials_updated');assert.equal(f.get().submits,1);
+  }
+  for(const blocked of ['verification','access_blocked','credential_error','unverified']){
+    f=await ordinary();clock(f,morning);f.states([blocked]);await f.connector.check({morningRetry:true});
+    f.states(['login_form']);clock(f,morning+86400000);
+    assert.equal((await f.connector.check({morningRetry:true})).reason,'retry_blocked_until_credentials_updated',blocked);
+    assert.equal(f.get().submits,1,blocked);
+  }
+  f=fixture(['login_form'],{blockedVersion:'v1',lastAutoAt:prev,pendingAttempt:true,retryableFailureAt:prev});
+  clock(f,morning);assert.equal((await f.connector.check({morningRetry:true})).reason,'interrupted_attempt_requires_review');
+  assert.equal((await f.connector.check({morningRetry:true})).reason,'retry_blocked_until_credentials_updated');assert.equal(f.get().reads,0);
+  f=fixture(['login_form']);clock(f,prev);await f.connector.check();assert.equal(f.get().saved.retryableFailureAt,0);
+  clock(f,morning);assert.equal((await f.connector.check({morningRetry:true})).reason,'retry_blocked_until_credentials_updated');assert.equal(f.get().submits,1);
+  const failure={stage:'post_login_probe',kind:'login_form_persisted'};
+  const start={at:new Date(prev).toISOString(),status:'logging_in',reason:'attempt_started'};
+  const end={at:new Date(prev+30000).toISOString(),status:'login_failed',reason:'login_not_confirmed',failure};
+  for(const [events,allowed] of [[[start,end],true],[[end],false],[[start,end,{status:'verification_required',reason:'additional_verification'}],false]]){
+    f=fixture(['login_form','authenticated'],{blockedVersion:'v1',lastAutoAt:prev,submission:{submitObserved:true},failure,events});
+    clock(f,morning);const result=await f.connector.check({morningRetry:true});
+    assert.equal(result.status,allowed?'connected':'login_failed');assert.equal(f.get().submits,allowed?1:0);
+  }
+  console.log('Supplier next-morning bounded retry checks passed.');
+}

@@ -123,7 +123,7 @@ const daily=new DailyCsv({
       if(!state.enabled)await connector.save({...state,enabled:true});
       await schedule();
     }
-    return connector.check();
+    return connector.check({morningRetry:supplierBrowser==='chrome'});
   },authState:()=>connector.read(),
   prepare:async()=>{
     const id=(await chrome.storage.local.get('premium')).premium?.tabId;
@@ -196,11 +196,13 @@ chrome.downloads.onChanged.addListener(async delta=>{
 // listener. Such a listener can discard filenames requested by the price scanner,
 // even when it calls suggest() without an override for an unrelated download.
 // Native validation already accepts the Downloads root and preserves the source.
-// Recreate alarms after extension reloads and recover a persisted, in-flight job.
-schedule().then(()=>daily.tick()).catch(()=>{});
+// A cold MV3 worker wake may be a read-only maintenance message, not a collection event.
+// Recreate alarms here; persisted jobs resume on the next daily alarm (one minute),
+// actual browser startup, or existing download/resume events. Never start a tick on import.
+const alarmInitialization=schedule().then(()=>true,()=>false);
 chrome.runtime.onMessage.addListener((message,sender,reply)=>{
   if(sender.id===chrome.runtime.id&&sender.url?.split('?')[0]===chrome.runtime.getURL('maintenance.html')&&message?.type==='SUPPLIER_MAINTENANCE_HEALTH') {
-    (async()=>{const job=await daily.read();const busyReasons=maintenanceBusyReasons({dailyRunning:daily.running,connectorRunning:connector.running,premiumRunning:premium.running,csvClickRunning,edgeWatchRunning,watchProbePending:!!watchProbe.pending,stage:job.stage});return {version:chrome.runtime.getManifest().version,busy:busyReasons.length>0,busyReasons,dailyDay:job.day||null,dailyStage:job.stage||null,dailyPhase:daily.activePhase,dailyAgeMs:daily.runningSince===null?null:Math.max(0,Date.now()-daily.runningSince),watchProbeStatus:watchProbe.lastStatus,watchProbePending:!!watchProbe.pending};})().then(reply).catch(()=>reply({error:'health-unavailable'}));return true;
+    (async()=>{if(!await alarmInitialization)throw Error('alarm-initialization-failed');const job=await daily.read();const busyReasons=maintenanceBusyReasons({dailyRunning:daily.running,connectorRunning:connector.running,premiumRunning:premium.running,csvClickRunning,edgeWatchRunning,watchProbePending:!!watchProbe.pending,stage:job.stage});return {version:chrome.runtime.getManifest().version,busy:busyReasons.length>0,busyReasons,dailyDay:job.day||null,dailyStage:job.stage||null,dailyPhase:daily.activePhase,dailyAgeMs:daily.runningSince===null?null:Math.max(0,Date.now()-daily.runningSince),watchProbeStatus:watchProbe.lastStatus,watchProbePending:!!watchProbe.pending};})().then(reply).catch(()=>reply({error:'health-unavailable'}));return true;
   }
   if(sender.id===chrome.runtime.id&&sender.url?.startsWith(chrome.runtime.getURL('daily-resume.html')+'?')&&message?.type==='RESUME_AFTER_EDGE') {
     resumeAfterEdge(message,{signal:()=>native('morning_status'),acknowledge:(id,signal)=>chrome.runtime.sendMessage(id,{type:'MARK_MORNING_RECOVERED',...signal}),tick:()=>daily.tick()})
@@ -231,7 +233,7 @@ chrome.runtime.onMessage.addListener((message,sender,reply)=>{
     }
     if(message.type==='ENABLE') {await chrome.storage.local.set({connection:{...await connector.read(),enabled:message.enabled===true}});await schedule();return connector.read();}
     if(message.type==='CONFIGURE') return native('configure');
-    if(message.type==='FORGET') {const r=await native('delete');if(!r.ok) return r;await chrome.storage.local.set({connection:{...await connector.read(),enabled:false,blockedVersion:'',lastAutoAt:0,pendingAttempt:false}});await schedule();return connector.state('credentials_required','credentials_removed');}
+    if(message.type==='FORGET') {const r=await native('delete');if(!r.ok) return r;await chrome.storage.local.set({connection:{...await connector.read(),enabled:false,blockedVersion:'',lastAutoAt:0,retryableFailureAt:0,pendingAttempt:false}});await schedule();return connector.state('credentials_required','credentials_removed');}
     if(message.type==='OPEN') {const s=await connector.read();let t=await tab(s.tabId);if(!officialOrPending(t)) {t=await open(ENTRY,true);await chrome.storage.local.set({connection:{...s,tabId:t.id}});}else await chrome.tabs.update(t.id,{active:true});return {ok:true};}
     return {ok:false};
   };

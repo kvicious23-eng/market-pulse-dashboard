@@ -2,6 +2,12 @@
 
 **최신 관측 기준: 2026-12-21 11:36 KST Supplier 재고 실제 배포 복구 및 Pages 실패 분석.** 12/16 관측 기록은 아래 역사적 근거로 보존한다. 이 문서는 정책이 아니라 특정 시점의 증거를 기록한다. 최신 정책은 [PROJECT_RULES.md](PROJECT_RULES.md), 변경 이력은 [CHANGELOG.md](CHANGELOG.md), 장애는 [INCIDENT_HISTORY.md](INCIDENT_HISTORY.md), 완료 조건은 [QA_CHECKLIST.md](QA_CHECKLIST.md). 이후 작업 때 실제 관측 시각과 증거로 갱신한다.
 
+## 2026-12-21 12시 — Supplier 0.1.38 격리 후보 (운영 미반영)
+
+- 08:00:30 Chrome 동일 버전 보호로 실제 제출 미실행, 08:05:12~16 Edge 자연 로그인 확인 후 재고 수집. 12/18 실제 제출 후 폼 잔류의 근본 원인은 미확정. 다음 날 오전 일반 실패에 한해 1회 허용하는 사용자 승인 정책을 별도 후보로 정비.
+- 격리 복제본 C:\MarketPulse-worktrees\supplier-next-morning-20261221, base ba0f3a9, Chrome 오전 경로만 적용. 실제 제출/폼 잔류와 날짜 검증, 시도 전 소진, 불명확·추가 인증·접근 제한·계정 오류 보호 유지. 과거 정확한 로컬 이벤트 기록이 없으면 자동 이행하지 않음.
+- 운영 12시 가격·경쟁 모델 진행 중이라 main/브라우저 재로드/로그인/예약 변경 안 함. 후보 테스트 및 운영 다음 오전 실증은 구분. 현재 설치 마지막 확인 0.1.37, 가격 1.9.87.
+
 ## 2026-12-21 11:36 KST — Supplier 재고 실사이트 배포 복구 / Pages 재시도 보완
 
 - 08:05 Edge 정상 재고 CSV 257588 bytes/1048행, 12/20 전일 실제 57행; 08:05:38 queue published 및 Git eec6f238ca7031184a81cf06e15c9d325161492b. 오전 CI update/Windows 성공, Pages run 50692467620 attempt 1 실패; 실제 내부/외부는 12/19에 머물러 있었음. 11시 재수집은 조건 미성립 정상 skip.
@@ -130,3 +136,24 @@
 ### 2026-12-16 추가 문서 대조
 
 - Redwolf 폰트: 과거 사용자가 요청한 Pretendard 우선 선호와 실제 최신 소스의 CSS 폰트 스택(Malgun Gothic / Apple SD Gothic Neo / system-ui / sans-serif, 모델명·가격 Segoe UI 우선)은 다르다. 이 차이를 정책이 구현됐다고 단정하지 않고 기록했다. 이번 문서 정비 중 CSS 변경은 하지 않았다.
+
+## 2026-12-21 15:39 KST — 0.1.38 최신 격리 회귀
+
+- 13:43, 14:29 Native 테스트는 첫 fixture 생성 이후 exit 1, 상세 오류 및 cleanup 증거 없음; Native 소스/테스트는 로그인 후보에서 변경되지 않았고 이전 실패의 정확한 원인은 미확정. 15:35 동일 합성 테스트 단계 출력과 함께 재현 검사 exit 0. 실제 자격증명 변경 없음.
+- 정상 15시 가격 및 경쟁 모델 data-only d95fb87 기준으로 격리 재적용; 15:39:33 JS LF 55/55, CRLF 55/55, PS5.1 8/8 exit 0. Native 단계/예외 진단만 보강, 기존 assert 유지. 운영 설치, CI, 자연 오전 실증은 별도 기록.
+
+## 2026-12-21 15:42 KST — 운영 반영 보류
+
+- 12시 Blue Recovery expired(14:28:08 원래 기한), 15시 가격 15:13:46 verified/15:15:20 upload completed, 경쟁 phase complete d95fb87, 15:30 중복 생략. 15:41 Chrome 0.1.37 maintenance verified, 두 알람, busyReasons=[], watch idle. 사용자 승인 전용 Edge 1회 정상 개방/30초 안정화 후 nonce d880441a9bde4cf4b767efac9eca4d1d verify 30초 timeout. 실제 유휴 미확인, 원인 미확정. reports/supplier038-maintenance-20261221.json에 실제 Chrome 영수증. push/reload/운영 설치/신규 CI 없음, HOST main/tracking d95fb87, 가격 1.9.87/Supplier 0.1.37. 후보의 전체 회귀 성공과 운영 미반영을 분리한다.
+
+## 2026-12-21 — 전용 Edge 프로필 변경 복구 (0.1.38 후보)
+
+- 15:47 Default의 등록 정보·원본·개발자 모드는 정상이나 실제 확장 목록에 Supplier 없음. 사용자 화면과 HOST 확인으로 15:48:47 Profile 1 생성, Default 폴더 소실, Local State sole last/active Profile 1, 15:49 사용자 정상 UI로 0.1.37 로드. 15:51 기존 Default 전제 유지보수 차단. 근본 원인 미확정. 태구님 승인으로 Profile 1을 새 운영 프로필로 고정하고 기존 프로필/실제 설치 검증 및 중복 실행 차단 보강; 실제 설치는 후속 영수증으로 기록.
+
+## 2026-12-21 16:09 KST — Supplier cold wake Busy 추가 수정 후보
+- 사용자 Profile 1 자동 연결 옵션 복원 후 두 알람 확인. Chrome 0.1.37 verified/stopped, Edge 0.1.37 busy `daily_tick/state_load`, age 0ms, watchProbe idle. 운영 push/reload 중단. `reports/supplier038-maintenance-profile1-20261221-final.json` 실증.
+- 기존 모듈 평가 시 `schedule().then(()=>daily.tick())`가 단순 health 기동에도 수집 tick을 시작하는 경로를 재현했다. 새 후보는 기동 시 알람만 복원하고 실제 startup/알람/다운로드/복구 경로와 보호는 보존. 운영 설치 및 자연 회차 검증은 별도 실증 전 미완료다.
+
+## 2026-12-21 16:28 이후 — Supplier Edge 대상 재승인 (후보)
+- Profile 1 삭제·Profile 2 생성 및 기존 전용 루트 Supplier 등록 없음 확인. 사용자가 일반 업무용 Edge 사용을 승인. 일반 `%LOCALAPPDATA%\Microsoft\Edge\User Data\Default` last/active Default, Profile 3 별도 등록, Supplier 정상 UI 수동 설치/자동 연결 체크 보고 및 HOST에서 정확한 ID 활성 등록 확인. 이전 전용 루트 재사용 없음.
+- 후보의 Edge 실행 두 경로 및 테스트를 일반 Default 고정으로 교체. 일반 실행에 root flag 없을 때도 이미 실행 중으로 인식, 다른 data root를 구별, 다중 프로필 및 이전 전용 루트 설치를 fail closed. 실제 HOST 읽기 전용 계획 Default, ShouldLaunch=false. 운영 배포 및 자연 회차는 아직 실증 전.

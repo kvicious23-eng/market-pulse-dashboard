@@ -2,6 +2,11 @@
 
 현행 규칙은 [PROJECT_RULES.md](PROJECT_RULES.md), 현재 운영 상태는 [CURRENT_STATE.md](CURRENT_STATE.md). 날짜별 장애는 그 시점의 사실·검증 범위만 기록하며 과거 사건을 현재 상태로 읽지 않는다. 이전 전체 원문 및 상세 기록은 [PROJECT_RULES_ARCHIVE_20261216.md](PROJECT_RULES_ARCHIVE_20261216.md), 변경 커밋은 [CHANGELOG.md](CHANGELOG.md)에 보존했다.
 
+## 2026-12-21 — Chrome 장기 동일 자격증명 차단
+
+- 12/18 18:52:20~50 실제 제출 후 공식 로그인 폼 잔류, 19:07:20 보호 차단, 12/21 08:00:30 동일 보호로 제출 미실행. 08:05:12~16 Edge 자연 인증 성공; 자격증명 값 오류 또는 외부 서버 원인 미확정.
+- 사용자가 승인한 다음 날 정상 오전 회차의 일반 실패 1회 정책을 0.1.38 후보에 적용. 실제 제출 증거와 폼 잔류에만 적용, 불명확한 기존 상태/명시 제한 보호, 강제 로그아웃·고의 실패 없음. 운영 설치 및 자연 회차 실증 전 해결 완료 처리 금지.
+
 ## 2026-12-21 — 정상 재고 Git push 후 GitHub Pages 실패 및 실사이트 지연
 
 - 오전 eec6f23 데이터 커밋, run 50692467620/deploy job 156423546562. Artifact 생성/가시성 확인 및 Pages 요청 생성 성공 후 08:08:42 KST "Deployment failed, try again later." (deploy-pages v5 terminal deployment_failed). 후속 CF/Redwolf는 선행 실패로 skip. 직접 원인은 Pages 서비스 terminal failure와 URL 존재 시 재시도하지 않는 workflow 조건; 외부 서버 내부의 구체적 근본 원인은 미공개.
@@ -102,3 +107,21 @@
 | 9/16~10/6 가격 근거·품절 및 잘못된 가격/이력 correction·파일/배포·수집 검증 | archive 454~762행 및 Git 이력 |
 
 상세 증거와 실패 주입/격리/실운영 범위가 다르므로 원문의 당시 날짜를 보존한다.
+
+## 2026-12-21 — Native 회귀 간헐적 exit 1
+
+- 13:43와 14:29 격리 실행이 첫 fixture 생성 후 exit 1로 끝났으며 상세 원인 미기록. 15:35 동일 테스트 단계 출력 확인 exit 0, 15:39 최신 base 전체 8/8 통과. 이전 실패의 근본 원인은 미확정. 진단 표식 추가, 보호 조건 및 실제 Native 코드 변경 없음.
+
+- 15:42 운영 gate: Chrome verified, 승인된 전용 Edge 정상 개방 뒤 verify nonce timeout. 원인 미확정이며 busy/인증 실패라고 단정하지 않음. 추가 재실행·재로드·강제 종료 없이 안전 중단. 가격 및 기존 Supplier 재수집 작업 보호.
+
+## 2026-12-21 — Supplier Edge 프로필 교체 및 확장 runtime 미로드
+
+- 15:47 기존 Default에 Secure Preferences 등록은 남았으나 사용자 화면 확장 누락. 15:48:47 Profile 1 생성과 Default 부재, 15:49 정상 UI로 동일 확장 복구. 저장 기록과 실제 로드를 구별한다. 변경의 근본 원인(Edge 내부 정책/프로필 작업 등)은 확정 불가. 사용자 승인된 Profile 1만 사용할 수 있도록 소스의 두 Edge 실행 경로에 fail-closed 검사 및 중복 시작 잠금 적용; 사용자가 별도로 승인하지 않은 자동 전환/강제 재로드 없음.
+
+## 2026-12-21 16:09 — Edge 유지보수 cold wake와 daily tick 경합
+- Profile 1의 자동 연결 설정 기본 off로 누락된 session 알람은 사용자 복원 후 정상; 재검증 Edge `daily_tick/state_load`, age 0ms, 두 알람, watch idle. Chrome idle. push/재로드 없이 안전 중단.
+- 모듈 자체의 초기화 tick으로 단순 유지보수 조회 시에도 경쟁이 발생하는 소스 결함 및 모의 재현 확인. 후보에서 모듈 기동은 알람 복원만, 실제 작업 트리거와 Busy 판정은 보존. 실운영 시 해당 시점 경합 외 별도 장기 지연은 확인되지 않았으며, 운영 실증 전 해결 완료 처리 금지.
+
+## 2026-12-21 16:24 이후 — 사용자 계정 프로필 삭제와 승인 대상 변경
+- User 삭제 후 전용 Profile 1 사라지고 Profile 2만 남은 실제 Local State 및 Supplier 설치 소실 확인. 다른 업무용 Edge Default가 사용 중임을 확인했고 사용자 명시 선택으로 Supplier 소속을 일반 Edge Default로 변경. 새 정상 UI 수동 로드 및 자동 연결 확인 사용자 보고, HOST 확장 등록 확인. Microsoft 계정 정책/동기화 자체 원인까지는 단정하지 않음.
+- 0.1.38 후보에서 자동 대체/재설치 없이 일반 root 및 Default 고정, 이미 열린 no-root 프로세스 구별, 이전 전용 루트 등록 재등장 차단. 실제 유휴 확인 없이는 운영 반영하지 않는다.
