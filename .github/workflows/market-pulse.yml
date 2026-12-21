@@ -33,6 +33,7 @@ on:
       - "brand/**"
       - "dist/**"
       - "scripts/update-acer-data.mjs"
+      - "scripts/pages-deploy-guard.mjs"
       - "scripts/validate-market-data.mjs"
       - "scripts/test-source.mjs"
       - "scripts/test-*.mjs"
@@ -270,6 +271,9 @@ jobs:
       - uses: actions/checkout@v7
         with:
           ref: ${{ needs.update.outputs.deploy_sha }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
       - uses: actions/configure-pages@v6
         with:
           enablement: true
@@ -297,30 +301,44 @@ jobs:
           done
           echo "::error::The uploaded Pages artifact did not become visible"
           exit 1
-      # deploy-pages reports page_url after creating the deployment. Retry
-      # startup failures with the same artifact, without repeating the upload.
+      # A page_url is proof of creation, not proof of success. Confirm the
+      # Pages service state by the action's build SHA before retrying.
       - name: Deploy dashboard
         id: deployment
         continue-on-error: true
         uses: actions/deploy-pages@v5
         with:
           artifact_name: ${{ env.PAGES_ARTIFACT_NAME }}
-      - name: Wait before second Pages deployment attempt
-        if: steps.deployment.outcome == 'failure' && steps.deployment.outputs.page_url == ''
-        run: sleep 10
+      - name: Check whether second Pages deployment is safe
+        id: retry_guard
+        if: steps.deployment.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PAGES_OUTCOME: ${{ steps.deployment.outcome }}
+          PAGES_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          sleep 10
+          node scripts/pages-deploy-guard.mjs retry
       - name: Deploy dashboard (second attempt)
         id: deployment_retry
-        if: steps.deployment.outcome == 'failure' && steps.deployment.outputs.page_url == ''
+        if: steps.retry_guard.outputs.retry == 'true'
         continue-on-error: true
         uses: actions/deploy-pages@v5
         with:
           artifact_name: ${{ env.PAGES_ARTIFACT_NAME }}
-      - name: Wait before third Pages deployment attempt
-        if: steps.deployment_retry.outcome == 'failure' && steps.deployment_retry.outputs.page_url == ''
-        run: sleep 20
+      - name: Check whether third Pages deployment is safe
+        id: final_guard
+        if: steps.deployment_retry.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PAGES_OUTCOME: ${{ steps.deployment_retry.outcome }}
+          PAGES_URL: ${{ steps.deployment_retry.outputs.page_url }}
+        run: |
+          sleep 20
+          node scripts/pages-deploy-guard.mjs retry
       - name: Deploy dashboard (third attempt)
         id: deployment_final
-        if: steps.deployment_retry.outcome == 'failure' && steps.deployment_retry.outputs.page_url == ''
+        if: steps.final_guard.outputs.retry == 'true'
         uses: actions/deploy-pages@v5
         with:
           artifact_name: ${{ env.PAGES_ARTIFACT_NAME }}
@@ -329,3 +347,5 @@ jobs:
         run: |
           echo "::error::GitHub Pages did not complete deployment"
           exit 1
+      - name: Verify actual published internal snapshot
+        run: node scripts/pages-deploy-guard.mjs verify

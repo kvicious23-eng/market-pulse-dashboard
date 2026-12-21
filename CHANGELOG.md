@@ -2,6 +2,11 @@
 
 기준: 2026-12-16, 문서 정비 직전 main [c8cc4a5](https://github.com/kvicious23-eng/market-pulse-dashboard/commit/c8cc4a579d74c289de7e371646742e80a24242a0). 이 문서는 과거 변경 이력이다. 현재 정책은 [PROJECT_RULES.md](PROJECT_RULES.md), 운영 증거는 [CURRENT_STATE.md](CURRENT_STATE.md), 장애는 [INCIDENT_HISTORY.md](INCIDENT_HISTORY.md). 원본 [PROJECT_RULES_ARCHIVE_20261216.md](PROJECT_RULES_ARCHIVE_20261216.md)는 그대로 보존한다.
 
+## 2026-12-21 — Pages terminal deployment failure recovery
+
+- 기존 deploy-pages v5의 page_url 수신 후 terminal failure를 재시도하지 않던 조건을 수정. Pages build SHA 상태 API allowlist 및 bounded retry, 상태 미확인/콘텐츠 오류/취소 보호 유지. 기존 artifact 이름/8회 가시성 확인 및 두 번 재시도 예산 유지.
+- 실제 내부 HTTPS 데이터/HTML 및 공유 가격·경쟁 이력/자산 일치 검증을 Pages 성공 후 gate로 추가. 관련 모의 테스트: test-pages-deploy-guard.mjs. 가격/재고/이력 데이터 및 확장 버전 불변.
+
 ## 2026-12-18 — Supplier Hub 0.1.37 후보: 인증 실패 단계·보호 상태 감사 진단
 
 - 0.1.36 busy 보완을 포함한다. 인증 시도 시작 및 종결 시각, 최초/현재 상태·이유, 공식 화면의 안전 관측, Native 설정 여부, 보호 플래그 및 동일 버전 비교 결과, 실제 제출 호출/결과/이벤트 확인을 별개 기록한다. 값 미관측은 null/unknown.

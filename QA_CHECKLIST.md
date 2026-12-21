@@ -2,6 +2,11 @@
 
 [PROJECT_RULES.md](PROJECT_RULES.md) 현행 규칙의 완료 조건. 본 파일은 실행 방법과 확인해야 할 증거를 정한다. 체크가 있다고 테스트나 배포가 실행됐다는 뜻이 아니다. 작업별 결과·날짜·커밋을 실제로 기록하고 실패/미실행을 명시한다.
 
+## 2026-12-21 — Pages 재시도와 실제 내부 게시 검증
+
+- test-pages-deploy-guard.mjs: URL 수신+deployment_failed, URL 미수신+연속 404, pending/일시 오류/콘텐츠 오류/인증·API·취소·lost/성공/취소된 step 재시도 차단, HTTP 404 이후 실제 pending 발견 차단, 동일 snapshot/지연 반영/지속 불일치/HTTP redirect 차단.
+- 실제 검증 checkout과 내부 HTTPS의 브랜드별 data/HTML, 공유 이력 및 자산 일치가 성공 gate. CI Windows/Ubuntu/Pages 및 후속 Cloudflare/Redwolf를 구분; 의도적 운영 장애 재현 금지. 다음 자연 terminal failure까지는 모의 검증과 실제 정상 게시 검증을 구별.
+
 ## 2026-12-18 17:42 KST — 0.1.37 운영 증거
 
 - 최신 데이터-only base 03e41eb에서 1239309 재적용 후 PS5.1 8/8, JS LF 54/54 및 CRLF 54/54, exit 0, 보호 대상 diff 0.

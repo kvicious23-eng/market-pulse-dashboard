@@ -2,6 +2,11 @@
 
 현행 규칙은 [PROJECT_RULES.md](PROJECT_RULES.md), 현재 운영 상태는 [CURRENT_STATE.md](CURRENT_STATE.md). 날짜별 장애는 그 시점의 사실·검증 범위만 기록하며 과거 사건을 현재 상태로 읽지 않는다. 이전 전체 원문 및 상세 기록은 [PROJECT_RULES_ARCHIVE_20261216.md](PROJECT_RULES_ARCHIVE_20261216.md), 변경 커밋은 [CHANGELOG.md](CHANGELOG.md)에 보존했다.
 
+## 2026-12-21 — 정상 재고 Git push 후 GitHub Pages 실패 및 실사이트 지연
+
+- 오전 eec6f23 데이터 커밋, run 50692467620/deploy job 156423546562. Artifact 생성/가시성 확인 및 Pages 요청 생성 성공 후 08:08:42 KST "Deployment failed, try again later." (deploy-pages v5 terminal deployment_failed). 후속 CF/Redwolf는 선행 실패로 skip. 직접 원인은 Pages 서비스 terminal failure와 URL 존재 시 재시도하지 않는 workflow 조건; 외부 서버 내부의 구체적 근본 원인은 미공개.
+- 승인된 동일 실패 job 재실행 attempt 2 성공; 11:36 8/8 실제 18개 모델 재고 기준 12/20 일치, Redwolf HTTP 200. 신규 CSV/재수집 없이 기존 정본 배포만 복구. 재발 방지는 확인된 terminal failure를 기존 bounded retry에 포함하고 실제 내부 파일 일치 gate를 추가; pending/unknown 상태나 콘텐츠 오류를 강제 재시도하지 않음.
+
 ## 2026-12-18 17:42 KST — Busy 운영 복구 및 0.1.37 배포
 
 - 15:53 전용 Edge 유지보수 페이지 ERR_BLOCKED_BY_CLIENT; 사용자 UI에서 전용 profile과 미로드 확장 확인, 기존 폴더 정상 로드로 복구. 16시 Chrome busy 후 17:25 verified, Edge busy 재발. 기존 health 집계만으로 실제 개별 플래그 미확정.

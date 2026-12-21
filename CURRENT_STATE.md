@@ -1,6 +1,12 @@
 # Market Pulse — 현재 상태 (CURRENT_STATE)
 
-**최신 관측 기준: 2026-12-18 17:42 KST Supplier 0.1.37 운영 설치·CI·실사이트 검증.** 12/16 관측 기록은 아래 역사적 근거로 보존한다. 이 문서는 정책이 아니라 특정 시점의 증거를 기록한다. 최신 정책은 [PROJECT_RULES.md](PROJECT_RULES.md), 변경 이력은 [CHANGELOG.md](CHANGELOG.md), 장애는 [INCIDENT_HISTORY.md](INCIDENT_HISTORY.md), 완료 조건은 [QA_CHECKLIST.md](QA_CHECKLIST.md). 이후 작업 때 실제 관측 시각과 증거로 갱신한다.
+**최신 관측 기준: 2026-12-21 11:36 KST Supplier 재고 실제 배포 복구 및 Pages 실패 분석.** 12/16 관측 기록은 아래 역사적 근거로 보존한다. 이 문서는 정책이 아니라 특정 시점의 증거를 기록한다. 최신 정책은 [PROJECT_RULES.md](PROJECT_RULES.md), 변경 이력은 [CHANGELOG.md](CHANGELOG.md), 장애는 [INCIDENT_HISTORY.md](INCIDENT_HISTORY.md), 완료 조건은 [QA_CHECKLIST.md](QA_CHECKLIST.md). 이후 작업 때 실제 관측 시각과 증거로 갱신한다.
+
+## 2026-12-21 11:36 KST — Supplier 재고 실사이트 배포 복구 / Pages 재시도 보완
+
+- 08:05 Edge 정상 재고 CSV 257588 bytes/1048행, 12/20 전일 실제 57행; 08:05:38 queue published 및 Git eec6f238ca7031184a81cf06e15c9d325161492b. 오전 CI update/Windows 성공, Pages run 50692467620 attempt 1 실패; 실제 내부/외부는 12/19에 머물러 있었음. 11시 재수집은 조건 미성립 정상 skip.
+- 11:34 승인 후 실패 job만 재실행; 동일 run attempt 2 성공 11:35:24, Redwolf 50715318104 성공, Cloudflare 50715318131 성공. 11:36 직접 HTTP 200 내부4+외부4에서 18개 모델 SupplierMetrics 원본 일치, 기준 12/20, Redwolf HTTP 200. 신규 다운로드/로그인/가격 수집 없음.
+- Pages 보호 변경: service terminal deployment_failed 확인 시 URL 수신 여부와 무관하게 같은 artifact로 기존 제한 내 재시도, pending/unknown/content/cancel/lost 차단. 성공 후 실제 내부 snapshot 비교 gate 추가. 격리 Node 구문 검사, LF 55/55 및 CRLF 55/55, market-data 4개 검증, 기존 실제 내부 13/13 파일 일치 통과. 코드 변경의 새 CI/실운영 결과 및 자연 terminal 실패 복구는 별도 검증; 의도적으로 운영 실패를 만들지 않음. 가격 1.9.87 / Supplier 0.1.37 변경 없음.
 
 ## 2026-12-18 17:42 KST — Supplier 0.1.37 운영 반영 완료 / 자연 재수집 검증 대기
 
