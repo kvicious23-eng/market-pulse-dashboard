@@ -1,8 +1,15 @@
 # Market Pulse — 현재 상태 (CURRENT_STATE)
 
-**최신 관측 기준: 2026-12-21 11:36 KST Supplier 재고 실제 배포 복구 및 Pages 실패 분석.** 12/16 관측 기록은 아래 역사적 근거로 보존한다. 이 문서는 정책이 아니라 특정 시점의 증거를 기록한다. 최신 정책은 [PROJECT_RULES.md](PROJECT_RULES.md), 변경 이력은 [CHANGELOG.md](CHANGELOG.md), 장애는 [INCIDENT_HISTORY.md](INCIDENT_HISTORY.md), 완료 조건은 [QA_CHECKLIST.md](QA_CHECKLIST.md). 이후 작업 때 실제 관측 시각과 증거로 갱신한다.
+**최신 관측 기준: 2026-12-21 16:37 KST Supplier 0.1.38 운영 설치 완료.** 11:36 재고 실제 배포 복구 및 Pages 분석은 아래 과거 관측으로 보존한다. 12/16 관측 기록은 아래 역사적 근거로 보존한다. 이 문서는 정책이 아니라 특정 시점의 증거를 기록한다. 최신 정책은 [PROJECT_RULES.md](PROJECT_RULES.md), 변경 이력은 [CHANGELOG.md](CHANGELOG.md), 장애는 [INCIDENT_HISTORY.md](INCIDENT_HISTORY.md), 완료 조건은 [QA_CHECKLIST.md](QA_CHECKLIST.md). 이후 작업 때 실제 관측 시각과 증거로 갱신한다.
 
-## 2026-12-21 12시 — Supplier 0.1.38 격리 후보 (운영 미반영)
+## 2026-12-21 16:42 KST — Supplier 0.1.38 운영/CI 확인
+
+- 15시 가격 게시 및 경쟁모델 완료 후 Chrome/Edge 0.1.37 fresh nonce idle 확인. 기존 3개 잠금 하에 source 81514607000b5a6ebb052e65e29fd048d8167b2b main/remote fast-forward. Chrome 16:37:03, 일반 Edge Default 16:37:26 실제 0.1.38 verified, busyReasons=[], 두 알람 정상, watchProbe idle/pending false.
+- JS LF/CRLF 각각 55/55, PS5.1 8/8 exit 0. Native 및 profile-root 회귀 포함. 보호 가격/이력/대시보드 경로 diff 0, price 1.9.87, 기존 예약 유지.
+- 16:38 실사이트 내부4/외부4 HTTP 200 및 전 모델 18개 필드 일치, 12/20 재고 및 15:13:42 가격 보존; 외부 redwolfPublic 제외는 설계대로. Redwolf HTTP 200. 16:42 source CI 50752704593 (update/windows_history/deploy), 50753267596 (catalog), 50753267649 (publish) 모두 success; 외부 validate job은 워크플로 조건상 skipped.
+- HOST reports/supplier038-maintenance-ordinary-default-20261221-final.json, supplier038-site-verification-20261221.json, supplier038-ci-verification-20261221.json. 다음 자연 오전 인증/정상 인계 및 실제 조건 적격 재수집 실증 미완료; 금일 재고 이미 게시되어 추가 CSV 요청 없음. 0.1.37 일회성 관찰과 Windows 11/14/18 예약 유지.
+
+## 2026-12-21 12시 — Supplier 0.1.38 격리 후보 (당시 운영 미반영)
 
 - 08:00:30 Chrome 동일 버전 보호로 실제 제출 미실행, 08:05:12~16 Edge 자연 로그인 확인 후 재고 수집. 12/18 실제 제출 후 폼 잔류의 근본 원인은 미확정. 다음 날 오전 일반 실패에 한해 1회 허용하는 사용자 승인 정책을 별도 후보로 정비.
 - 격리 복제본 C:\MarketPulse-worktrees\supplier-next-morning-20261221, base ba0f3a9, Chrome 오전 경로만 적용. 실제 제출/폼 잔류와 날짜 검증, 시도 전 소진, 불명확·추가 인증·접근 제한·계정 오류 보호 유지. 과거 정확한 로컬 이벤트 기록이 없으면 자동 이행하지 않음.

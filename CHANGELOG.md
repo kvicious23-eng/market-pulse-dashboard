@@ -2,6 +2,11 @@
 
 기준: 2026-12-16, 문서 정비 직전 main [c8cc4a5](https://github.com/kvicious23-eng/market-pulse-dashboard/commit/c8cc4a579d74c289de7e371646742e80a24242a0). 이 문서는 과거 변경 이력이다. 현재 정책은 [PROJECT_RULES.md](PROJECT_RULES.md), 운영 증거는 [CURRENT_STATE.md](CURRENT_STATE.md), 장애는 [INCIDENT_HISTORY.md](INCIDENT_HISTORY.md). 원본 [PROJECT_RULES_ARCHIVE_20261216.md](PROJECT_RULES_ARCHIVE_20261216.md)는 그대로 보존한다.
 
+## 2026-12-21 — Supplier 0.1.38 운영 적용
+
+- 오전 인증 정책에 MV3 cold-wake daily_tick/state_load 경합 수정 및 일반 Edge Default 고정/검증 추가. 자동 프로필 생성/전환/재설치 없이 어긋난 등록이나 root는 fail closed. 실제 미종료 작업 Busy 보호 유지.
+- Source 8151460 Chrome/Edge 16:37 실제 worker 검증, JS LF/CRLF 55/55, PS5.1 8/8. CI 50752704593 / 50753267649 / 50753267596 success. 다음 자연 오전/조건 적격 회차는 별도 관찰.
+
 ## 2026-12-21 — Supplier 0.1.38 후보
 
 - Chrome 오전 08:00~08:04:59 KST 정규 재고 인증에서 전날 실제 제출/폼 잔류가 증명된 동일 버전 차단만 1회 갱신. 성공 세션 재사용, 강제 로그아웃 없음. 보호/감사·Edge 인계/재고 재수집/가격 정책 보존. 모호한 legacy 차단은 유지. 새 고정 감사 사유 daily_retry_attempt_started. 운영 설치/CI/자연 오전 실증 별도 확인.

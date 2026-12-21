@@ -2,6 +2,13 @@
 
 [PROJECT_RULES.md](PROJECT_RULES.md) 현행 규칙의 완료 조건. 본 파일은 실행 방법과 확인해야 할 증거를 정한다. 체크가 있다고 테스트나 배포가 실행됐다는 뜻이 아니다. 작업별 결과·날짜·커밋을 실제로 기록하고 실패/미실행을 명시한다.
 
+## 2026-12-21 — Supplier 0.1.38 최종 운영 증거
+
+- [x] Native 및 profile-root 회귀 포함 PowerShell 5.1 8/8, JS LF/CRLF 각 55/55, exit 0. Cold-wake maintenance-only tick 재현 및 수정, 실제 tick Busy 보존.
+- [x] Source 8151460, 기존 3개 잠금 및 remote base 확인 후 FF. Chrome 16:37:03, 일반 Edge Default 16:37:26 actual worker 0.1.38, busyReasons=[], 두 알람.
+- [x] CI 50752704593 Windows/Ubuntu/Pages, 50753267649 Cloudflare, 50753267596 Redwolf success. 실사이트 내부4/외부4 18개 모델 전체 일치 및 Redwolf HTTP200, 가격 1.9.87/예약 유지.
+- [ ] 다음 자연 오전 인증/CSV/게시 및 실제 조건 적격 11/14/18 재수집 검증. 강제 인증·CSV 요청 금지.
+
 ## 2026-12-21 — Supplier 0.1.38 후보 검증
 
 - test-supplier-auth.mjs: 실제 제출 이벤트+폼 잔류 후 다음 날 예정 경로만 허용, 정상 주기 확인 및 허용창 밖·같은 날 차단, 다음 날 연결 성공 후 해제, 추가 인증/접근 제한/명시 계정 오류/미확인 판독 및 중단 보호, 제출 증거 없음/legacy 이벤트 소실/후속 제한 차단, 감사 사유 확인. 격리 단위 테스트 통과; 전체 JavaScript LF 55/55, CRLF 55/55 exit 0, Windows PowerShell 5.1 8/8 exit 0. 실제 계정/브라우저 로그인 유도 없음.
