@@ -1,6 +1,6 @@
 window.MARKET_DATA = {
   "meta": {
-    "snapshotAt": "2026-12-21T15:13:42+09:00",
+    "snapshotAt": "2026-12-22T07:12:16+09:00",
     "sourceFile": "Lenovo_Slim3x_3MTM_온라인시장_가격조사_20260910_v4_마켓확장(1).xlsx",
     "comparisonBasis": "사용자가 지정한 쿠팡 경쟁모델의 가격 구성과 실제 확인시각 비교",
     "exclusions": "품절·수집 오류·이전 회차 가격은 현재 순위와 차액에서 제외. 카드사별 조건은 개별 확인.",
@@ -9,20 +9,20 @@ window.MARKET_DATA = {
       "quickWatch": "매일 07:00 · 12:00 · 15:00 · 20:00 KST",
       "fullResearch": "기본+정밀 동시 실행",
       "dashboardSync": "GitHub Pages 자동 반영",
-      "lastAttemptAt": "2026-12-21T15:13:42+09:00",
+      "lastAttemptAt": "2026-12-22T07:12:16+09:00",
       "lastAttemptStatus": "success",
-      "lastAttemptText": "Lenovo 수집 결과: 검증 1, 품절 0, 일부 0 / 전체 1",
+      "lastAttemptText": "Lenovo 수집 결과: 검증 0, 품절 1, 일부 0 / 전체 1",
       "collectionRoute": "Windows PC · 일반 Chrome 확장프로그램",
       "competitionValidationStatus": "coupang-models",
       "alertEvaluation": ""
     },
     "updatedAt": "2026-09-14T19:42:57+09:00",
     "competitorPhase": {
-      "scanSlot": "2026-12-21T15:00+09:00",
+      "scanSlot": "2026-12-22T07:00+09:00",
       "state": "complete",
       "count": 0,
-      "sourceRunId": "3cdebbda937b4bedabdb523ebc020c7a",
-      "completedAt": "2026-12-21T06:25:25.617Z"
+      "sourceRunId": null,
+      "completedAt": null
     },
     "priceCalculationPolicy": "product-page-v1",
     "pricePolicyAppliedAt": "2026-11-16T05:25:29.466Z",
@@ -32,17 +32,17 @@ window.MARKET_DATA = {
     "collectionEvidence": {
       "browser": "chrome",
       "extensionVersion": "1.9.87",
-      "scanSlot": "2026-12-21T15:00+09:00",
+      "scanSlot": "2026-12-22T07:00+09:00",
       "policyId": "chrome-07-15-whale-12-20-v1",
-      "runId": "3cdebbda937b4bedabdb523ebc020c7a",
-      "sourceRunId": "3cdebbda937b4bedabdb523ebc020c7a",
-      "startedAt": "2026-12-21T06:00:04.942Z",
-      "completedAt": "2026-12-21T06:13:42.174Z",
-      "targetCount": 18,
-      "resultCount": 18
+      "runId": "7bbf9b2482cc4546ad123c78e1b9d573",
+      "sourceRunId": "7bbf9b2482cc4546ad123c78e1b9d573",
+      "startedAt": "2026-12-21T22:00:06.010Z",
+      "completedAt": "2026-12-21T22:12:16.754Z",
+      "targetCount": 16,
+      "resultCount": 16
     },
     "recoveryEvidence": null,
-    "publishedAt": "2026-12-21T15:13:42+09:00",
+    "publishedAt": "2026-12-22T07:12:16+09:00",
     "historyBrands": [
       "Lenovo"
     ],
@@ -65,114 +65,61 @@ window.MARKET_DATA = {
           "wowPrice": null,
           "wowStatus": "현재 미확인",
           "membershipCondition": "현재 공개 WOW 가격 미확인",
-          "checkedAt": "2026-12-21 15:09",
-          "condition": "정확한 Item ID와 상품페이지·주문서 할인을 직접 확인.",
+          "checkedAt": "2026-12-22 07:09",
+          "condition": "정확한 Item ID 확인. 품절 상품의 주문서 쿠폰은 미확인.",
           "instantDiscount": 0,
           "finalPrice": 861420,
-          "couponDiscount": 320000,
+          "couponDiscount": null,
           "confidence": "A",
-          "cardDiscount": 17580,
-          "status": "현재가 직접 확인",
+          "cardDiscount": null,
+          "status": "품절",
           "confidenceText": "동일 Item ID의 일반 Chrome 화면에서 가격 확인",
           "collectionEvidence": {
             "browser": "chrome",
             "extensionVersion": "1.9.87",
-            "runId": "3cdebbda937b4bedabdb523ebc020c7a",
-            "checkedAt": "2026-12-21T06:09:29.271Z"
+            "runId": "7bbf9b2482cc4546ad123c78e1b9d573",
+            "checkedAt": "2026-12-21T22:09:31.162Z"
           },
-          "availabilityCheckedAt": "2026-12-21 15:09",
+          "lastVerifiedFinalPrice": 861420,
+          "lastVerifiedPriceCheckedAt": "2026-12-21 15:09",
+          "availabilityCheckedAt": "2026-12-22 07:09",
           "srp": 1199000,
           "observedListPrice": 1199000,
           "productPagePrice": 879000,
-          "preCardPrice": 879000,
+          "preCardPrice": null,
           "priceBasisType": "crossed-out",
-          "cardBenefitStatus": "captured",
-          "publishedPriceBasis": "final",
-          "cardEvidenceSource": "dom-snapshot",
-          "cardRate": 2,
-          "cardMaxDiscount": 20000,
-          "cardProviders": [
-            "하나"
-          ],
-          "cardTerms": [
-            {
-              "rate": 2,
-              "maxDiscount": 20000,
-              "providers": [
-                "와우카드(KB)"
-              ]
-            },
-            {
-              "rate": 2,
-              "maxDiscount": 20000,
-              "providers": [
-                "KB국민",
-                "KB"
-              ]
-            },
-            {
-              "rate": 2,
-              "maxDiscount": 20000,
-              "providers": [
-                "삼성"
-              ]
-            },
-            {
-              "rate": 2,
-              "maxDiscount": 20000,
-              "providers": [
-                "하나"
-              ]
-            },
-            {
-              "rate": 2,
-              "maxDiscount": 20000,
-              "providers": [
-                "NH농협"
-              ]
-            }
-          ],
-          "cardBenefitText": "최대 2% 카드 즉시할인 (와우카드(KB)",
-          "checkoutDiscountStatus": "captured",
-          "checkoutDiscountReason": "checkout-confirmed-absent-discount-fields-zero",
-          "checkoutCouponDiscount": 160000,
-          "checkoutCouponSource": "checkout",
-          "wowInstantDiscount": 160000,
+          "cardBenefitStatus": "none",
+          "publishedPriceBasis": "unavailable",
+          "cardEvidenceSource": "",
+          "cardRate": null,
+          "cardMaxDiscount": null,
+          "cardProviders": [],
+          "cardTerms": [],
+          "cardBenefitText": "",
+          "checkoutDiscountStatus": "soldout",
+          "checkoutDiscountReason": "buy-now-button-not-found",
+          "checkoutCouponDiscount": null,
+          "checkoutCouponSource": null,
+          "wowInstantDiscount": null,
           "priceCalculationPolicy": "product-page-v1",
-          "observedWowCouponDiscount": 0,
-          "checkoutPreCardItemPrice": 879000,
-          "wowCouponTreatment": "none",
+          "observedWowCouponDiscount": null,
+          "checkoutPreCardItemPrice": null,
+          "wowCouponTreatment": "unverified",
           "excludedWowCouponDiscount": null,
-          "wowCouponDiscount": 0,
-          "checkoutDiscountCheckedAt": "2026-12-21T06:09:45.249Z",
+          "wowCouponDiscount": null,
+          "checkoutDiscountCheckedAt": "",
           "checkoutUnparsedFields": [],
           "checkoutDiscountFieldStatus": null,
-          "checkoutDiscountEvidence": [
-            "쿠폰할인",
-            "쿠폰할인 변경",
-            "와우 전용 즉시할인",
-            "쿠폰할인 변경 -160,000원",
-            "와우 전용 즉시할인 -160,000원",
-            "와우회원 총 추가 혜택 -177,580원 와우 전용 즉시할인 -160,000원 와우 전용 카드 즉시할인 -17,580원 배송비 0원"
-          ],
-          "alertEligible": true,
-          "priceChange": 0,
-          "priceTrend": "same",
-          "priceComparisonAt": "2026-12-21 12:22",
-          "lastVerifiedFinalPrice": 861420,
-          "lastVerifiedPriceCheckedAt": "2026-12-21 15:09",
-          "priceCheckedAt": "2026-12-21 15:09"
+          "checkoutDiscountEvidence": [],
+          "alertEligible": false,
+          "priceChange": null,
+          "priceTrend": "unavailable",
+          "priceComparisonAt": "2026-12-21 15:09",
+          "priceCheckedAt": "2026-12-22 07:09"
         }
       ],
       "sourceSellerCount": 6,
       "competitorModels": [],
-      "mtm": "83N30046KR",
-      "productId": "8708708250",
-      "itemId": "25515648568",
-      "vendorItemId": "95415897536",
-      "category": "Notebook",
-      "srp": 1199000,
-      "references": [],
       "supplierMetrics": {
         "stock": null,
         "dailySales": null,
@@ -186,7 +133,14 @@ window.MARKET_DATA = {
         "sourceDate": "2026-12-20",
         "salesBasis": "outbound",
         "source": "Supplier Hub CSV"
-      }
+      },
+      "mtm": "83N30046KR",
+      "productId": "8708708250",
+      "itemId": "25515648568",
+      "vendorItemId": "95415897536",
+      "category": "Notebook",
+      "srp": 1199000,
+      "references": []
     }
   ],
   "history": [
