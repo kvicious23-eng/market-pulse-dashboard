@@ -21,6 +21,13 @@ try{
  }
  Assert-CommonRequest $q $Slot $catalog
  if(Get-CommonSavedResult $folder $Slot $RepoPath){Write-CommonLog 'already complete; start skipped';return}
+ # An absent/ambiguous fallback must not block a healthy primary. Record it
+ # before starting any product request; recovery still uses the existing gate.
+ try {
+  . (Join-Path $PSScriptRoot 'browser-profile.ps1')
+  $edgeReadiness=Get-PriceEdgeRecoveryReadiness (Join-Path $env:LOCALAPPDATA 'Microsoft\Edge\User Data') (Join-Path $RepoPath 'chrome-extension')
+  Write-CommonLog ("Edge price fallback preflight: "+$edgeReadiness.status+"; eligible="+$edgeReadiness.count)
+ } catch {try{Write-CommonLog 'Edge price fallback preflight: unavailable'}catch{}}
  if([int]$q.launchAttempts -lt 2){
   $q.launchAttempts++;$q.lastLaunchAt=[DateTimeOffset]::UtcNow.ToString('o');$q.lastProbeAt=$q.lastLaunchAt
   Write-ScanRecoveryJson $path $q

@@ -2,6 +2,12 @@
 
 **최신 관측 기준: 2026-12-21 16:37 KST Supplier 0.1.38 운영 설치 완료.** 11:36 재고 실제 배포 복구 및 Pages 분석은 아래 과거 관측으로 보존한다. 12/16 관측 기록은 아래 역사적 근거로 보존한다. 이 문서는 정책이 아니라 특정 시점의 증거를 기록한다. 최신 정책은 [PROJECT_RULES.md](PROJECT_RULES.md), 변경 이력은 [CHANGELOG.md](CHANGELOG.md), 장애는 [INCIDENT_HISTORY.md](INCIDENT_HISTORY.md), 완료 조건은 [QA_CHECKLIST.md](QA_CHECKLIST.md). 이후 작업 때 실제 관측 시각과 증거로 갱신한다.
 
+## 2026-12-22 12:50 KST — 정규 회차 및 가격 결함 조사
+
+- 07:12:16 Chrome 1.9.87 가격 16개 (15 검증, Lenovo 1 품절), 07:14:16 게시 완료. Supplier Chrome 0.1.38 실제 제출 08:00:53~56 connected, 신규 CSV 271817 bytes 08:01:44, 08:02:06 published 17b610e. 12/21 재고 기준, Lenovo SKU 미발견 별도. 11시 skip current_day_csv_already_queued. 오전 CI 50920648809, 50921310738, 50921310661 success; 내부4/외부4 전 16 모델 일치, Redwolf HTTP200.
+- 12:00:35 Whale 시작 승인, 12:00:58 Edge 가격 등록 0개로 실패. 12:30:23 freeze receipt workerRestarted=true/edge-ready, progress starting 0/16, lastError scan-interrupted-by-browser-restart; 12:30:25 게시 실패. 일반 Edge Default에는 Supplier만 등록 확인. 브라우저 재시작의 외부 원인 미확정. 마지막 제어 탭 자동 종료 경합 확인 및 격리 후보 1.9.88에 보완, 운영 전 실제 설치·검증 필요.
+- 16개 모델 07:12 가격과 12/21 재고 게시 유지. 12시 강제 재수집·중복 실행 금지.
+
 ## 2026-12-21 16:42 KST — Supplier 0.1.38 운영/CI 확인
 
 - 15시 가격 게시 및 경쟁모델 완료 후 Chrome/Edge 0.1.37 fresh nonce idle 확인. 기존 3개 잠금 하에 source 81514607000b5a6ebb052e65e29fd048d8167b2b main/remote fast-forward. Chrome 16:37:03, 일반 Edge Default 16:37:26 실제 0.1.38 verified, busyReasons=[], 두 알람 정상, watchProbe idle/pending false.
@@ -164,3 +170,7 @@
 ## 2026-12-21 16:28 이후 — Supplier Edge 대상 재승인 (후보)
 - Profile 1 삭제·Profile 2 생성 및 기존 전용 루트 Supplier 등록 없음 확인. 사용자가 일반 업무용 Edge 사용을 승인. 일반 `%LOCALAPPDATA%\Microsoft\Edge\User Data\Default` last/active Default, Profile 3 별도 등록, Supplier 정상 UI 수동 설치/자동 연결 체크 보고 및 HOST에서 정확한 ID 활성 등록 확인. 이전 전용 루트 재사용 없음.
 - 후보의 Edge 실행 두 경로 및 테스트를 일반 Default 고정으로 교체. 일반 실행에 root flag 없을 때도 이미 실행 중으로 인식, 다른 data root를 구별, 다중 프로필 및 이전 전용 루트 설치를 fail closed. 실제 HOST 읽기 전용 계획 Default, ShouldLaunch=false. 운영 배포 및 자연 회차는 아직 실증 전.
+
+### 2026-12-22 13:01 KST candidate verification (not deployed)
+- Price 1.9.88 candidate: LF 55/55, CRLF 55/55; common-primary JS and Edge profile fixture passed. Windows common-primary 24 cases (6 slots x 4 modes) exited 0, with morning Supplier-resume fixture warnings; the diagnostic-only preflight catch was added during this run. Worker probe, access-stop and Supplier Edge launch fixtures passed. Four market-data files validated. Separate unchanged Supplier Native synthetic vault self-test exited 1; cause unconfirmed; no credential changes/retries. Do not label full regression green.
+- Operator restored the normal Edge Default price extension; read-only exact-path check at 13:01 returned ready/count=1. Noon upload budget still failed, exhausted=false, deadline 14:30 KST; no forced collection/recovery or production changes. Deployment and CI require a terminal recovery budget, actual browser idle and final regression. Existing morning Supplier 0.1.38 is untouched.

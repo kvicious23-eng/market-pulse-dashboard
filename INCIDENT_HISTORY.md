@@ -2,6 +2,11 @@
 
 현행 규칙은 [PROJECT_RULES.md](PROJECT_RULES.md), 현재 운영 상태는 [CURRENT_STATE.md](CURRENT_STATE.md). 날짜별 장애는 그 시점의 사실·검증 범위만 기록하며 과거 사건을 현재 상태로 읽지 않는다. 이전 전체 원문 및 상세 기록은 [PROJECT_RULES_ARCHIVE_20261216.md](PROJECT_RULES_ARCHIVE_20261216.md), 변경 커밋은 [CHANGELOG.md](CHANGELOG.md)에 보존했다.
 
+## 2026-12-22 — Whale 시작 직후 중단 및 Edge 가격 확장 누락
+
+- 12:00:35 start accepted, 12:00:58 인계 실패 eligible price extension=0. 12:30:23 nonce proof workerRestarted=true, edge-ready, progress starting 0/16, scan-interrupted-by-browser-restart. 12:30:25 업로드 실패. Edge 일반 Default Supplier 0.1.38 등록 있으나 가격 scanner 없음. 계정/프로필 변경과 인과 및 Whale 재시작 외부 원인은 미확정.
+- 공통 시작 페이지의 무조건 자기 탭 제거는 마지막 탭에서 브라우저 종료 경쟁 가능. 격리 1.9.88 후보에서 마지막/경합/불확실 탭 유지, fallback 등록 사전 관찰 및 기존 fail-closed 유지. 실제 재수집이나 브라우저 강제 조작 없이 테스트.
+
 ## 2026-12-21 — Chrome 장기 동일 자격증명 차단
 
 - 12/18 18:52:20~50 실제 제출 후 공식 로그인 폼 잔류, 19:07:20 보호 차단, 12/21 08:00:30 동일 보호로 제출 미실행. 08:05:12~16 Edge 자연 인증 성공; 자격증명 값 오류 또는 외부 서버 원인 미확정.

@@ -2,6 +2,10 @@
 
 기준: 2026-12-16, 문서 정비 직전 main [c8cc4a5](https://github.com/kvicious23-eng/market-pulse-dashboard/commit/c8cc4a579d74c289de7e371646742e80a24242a0). 이 문서는 과거 변경 이력이다. 현재 정책은 [PROJECT_RULES.md](PROJECT_RULES.md), 운영 증거는 [CURRENT_STATE.md](CURRENT_STATE.md), 장애는 [INCIDENT_HISTORY.md](INCIDENT_HISTORY.md). 원본 [PROJECT_RULES_ARCHIVE_20261216.md](PROJECT_RULES_ARCHIVE_20261216.md)는 그대로 보존한다.
 
+## 2026-12-22 — 가격 1.9.88 후보
+
+- 공통 시작/probe 페이지 마지막 탭 종료 경합 보호, Edge 가격 확장 등록 사전 경고(별도 Supplier 설치 오인 금지), 기존 인계 및 시간 예산/정지 근거/수집 로직 유지. 운영 적용 및 자연 회차 증거 별도 기록.
+
 ## 2026-12-21 — Supplier 0.1.38 운영 적용
 
 - 오전 인증 정책에 MV3 cold-wake daily_tick/state_load 경합 수정 및 일반 Edge Default 고정/검증 추가. 자동 프로필 생성/전환/재설치 없이 어긋난 등록이나 root는 fail closed. 실제 미종료 작업 Busy 보호 유지.

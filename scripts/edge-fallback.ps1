@@ -1,4 +1,4 @@
-﻿param(
+param(
   [string]$RepoPath = 'C:\MarketPulse',
   [int]$TimeoutMinutes = 40,
   $StartWitness=$null,
@@ -181,7 +181,7 @@ if (-not $edge) { throw 'Edge fallback unavailable: Microsoft Edge is not instal
 $userData = Join-Path $env:LOCALAPPDATA 'Microsoft\Edge\User Data'
 $installedExtensions = @(Get-EdgeScannerInstallations -UserDataPath $userData -ExtensionPath $extensionPath)
 if ($installedExtensions.Count -ne 1) {
-  throw "Edge fallback requires exactly one eligible C:\MarketPulse\chrome-extension installation in Edge (found $($installedExtensions.Count))."
+  throw "Edge fallback requires exactly one eligible C:\MarketPulse\chrome-extension installation in Edge (found $($installedExtensions.Count)). Check the approved Edge profile and load/enable only the price scanner, not the separate Supplier Hub extension; no automatic install or profile switch."
 }
 $selected = $installedExtensions[0]
 $recovery=[pscustomobject]@{runId=$receipt.runId;reason=$receipt.reason;chromeRunId=$receipt.chromeRunId;

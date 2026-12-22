@@ -49,10 +49,28 @@ for(const mode of ['verify','start','probe']){
  const c={URLSearchParams,navigator:{userAgent:'Chrome/150'},location:{search:'?slot='+encodeURIComponent(slot)+'&requestId='+requestId+'&nonce='+nonce+'&mode='+mode},setTimeout,clearTimeout,Date,
   fetch:async()=>({ok:true,json:async()=>q}),chrome:{runtime:{getURL:p=>'extension://'+p,getManifest:()=>({version:'1.9.63'}),sendMessage:async m=>{calls.push(m);return {ok:true,version:'1.9.63'};}},
   downloads:{download:async o=>{files.push(o);return files.length;},search:async()=>[{state:'complete',filename:'C:/Downloads/'+files.at(-1).filename}]},
-  tabs:{getCurrent:async()=>({id:1}),remove:async id=>closed.push(id)}}};
+  tabs:{getCurrent:async()=>({id:1}),query:async()=>[{id:1,url:"extension://common-primary.html"},{id:2,url:"about:blank"}],remove:async id=>closed.push(id)}}};
  await vm.runInNewContext(policy+';'+page,c);
  assert.equal(calls.length,1,'One-shot page cannot create a periodic receipt loop');assert.equal(files.length,1);assert.deepEqual(closed,[1]);
  const receipt=JSON.parse(decodeURIComponent(files[0].url.split(',')[1]));assert.equal(receipt.version,1);assert.equal(receipt.workerVersion,'1.9.63');assert.equal(receipt.verifyOnly,mode==='verify');
  assert.equal(calls[0].type,{verify:'CHECK_PRIMARY_TRANSPORT',start:'RUN_PRIMARY_SCAN',probe:'GET_PRIMARY_STATE'}[mode]);
 }
 console.log('Common Chrome/Whale admission, ownership, immutable catalog, retry/freeze policy, cadence and one-shot sparse receipt page passed.');
+
+ // Reproduce the cold launch race: removing the last tab would terminate
+ // the browser before scanAll opens a product. A second control page
+ // is not a stable anchor because it can independently clean itself up.
+for(const topology of ['sole','control-only','ordinary','unknown','query-fails']){
+ const slot='2026-12-22T12:00+09:00',requestId='a'.repeat(32),nonce='e'.repeat(32),calls=[],closed=[],files=[];
+ const q={version:1,browser:'whale',primaryProtocolId:'windows-primary-v2',policyId:'chrome-07-15-whale-12-20-v1',scanSlot:slot,requestId,requestedAt:slot,targets:[product]};
+ const self={id:1,url:'extension://common-primary.html?mode=start'};
+ const tabs={sole:[self], 'control-only':[self,{id:2,url:'extension://common-primary.html?mode=probe'}],ordinary:[self,{id:2,url:'about:blank'}],unknown:[self,{id:2}]}[topology];
+ const c={URLSearchParams,navigator:{userAgent:'Whale/5'},location:{search:'?slot='+encodeURIComponent(slot)+'&requestId='+requestId+'&nonce='+nonce+'&mode=start'},setTimeout,clearTimeout,Date,
+ fetch:async()=>({json:async()=>q}),chrome:{runtime:{getURL:p=>'extension://'+p,getManifest:()=>({version:'1.9.88'}),sendMessage:async m=>{calls.push(m);return {ok:true,reason:'started'};}},
+ downloads:{download:async o=>{files.push(o);return 1;},search:async()=>[{state:'complete',filename:'C:/Downloads/'+files[0].filename}]},
+ tabs:{getCurrent:async()=>self,query:async()=>{if(topology==='query-fails')throw Error('unavailable');return tabs;},remove:async id=>closed.push(id)}}};
+ await vm.runInNewContext(policy+';'+page,c);
+ assert.equal(calls.length,1,topology);assert.equal(files.length,1,topology);
+ assert.deepEqual(closed,topology==='ordinary'?[1]:[],topology);
+}
+console.log('Cold Whale sole/control-only/unknown tab topology retains the launch page; ordinary topology removes only its own page.');

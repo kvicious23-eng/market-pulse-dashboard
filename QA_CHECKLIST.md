@@ -2,6 +2,12 @@
 
 [PROJECT_RULES.md](PROJECT_RULES.md) 현행 규칙의 완료 조건. 본 파일은 실행 방법과 확인해야 할 증거를 정한다. 체크가 있다고 테스트나 배포가 실행됐다는 뜻이 아니다. 작업별 결과·날짜·커밋을 실제로 기록하고 실패/미실행을 명시한다.
 
+## 2026-12-22 — 가격 1.9.88 후보 검증
+
+- cold Whale sole tab/control-only/unknown/query failure 보존, 일반 탭 존재 시 자기 탭만 제거; one-shot API/receipt timeout 보호, 기존 무재시도 및 freeze/Edge 전체 인계 검증.
+- Edge 등록 ready/missing/ambiguous 및 잘못된 Supplier 경로 회귀, primary는 사전 경고만. 실제 세 브라우저 worker, CI, 자연 회차 별도 증거. 12시 강제 복구 금지.
+- Supplier 0.1.38 오전 실제 Chrome 제출/연결/CSV/게시 성공(08:00~02) 실증; 적격 자연 배치 재수집은 미검증.
+
 ## 2026-12-21 — Supplier 0.1.38 최종 운영 증거
 
 - [x] Native 및 profile-root 회귀 포함 PowerShell 5.1 8/8, JS LF/CRLF 각 55/55, exit 0. Cold-wake maintenance-only tick 재현 및 수정, 실제 tick Busy 보존.
@@ -130,3 +136,7 @@
 - [x] 사용자 승인 Default 경로, 정확한 설치 ID 및 active 프로필, 실제 읽기 전용 계획 ShouldLaunch=false. 기존 전용 루트 Profile 2 미등록.
 - [x] 일반 no-root/명시 quoted root 구별, 다른 root 배제, 모호한 명령행 거부, 복수 active·중복 등록·누락·비활성·중복 기동 fixture.
 - [ ] Chrome/Edge 실제 0.1.38 유지보수 nonce, CI 및 실사이트, 자연 회차 별도 입증.
+
+### 2026-12-22 13:01 KST candidate verification (not deployed)
+- Price 1.9.88 candidate: LF 55/55, CRLF 55/55; common-primary JS and Edge profile fixture passed. Windows common-primary 24 cases (6 slots x 4 modes) exited 0, with morning Supplier-resume fixture warnings; the diagnostic-only preflight catch was added during this run. Worker probe, access-stop and Supplier Edge launch fixtures passed. Four market-data files validated. Separate unchanged Supplier Native synthetic vault self-test exited 1; cause unconfirmed; no credential changes/retries. Do not label full regression green.
+- Operator restored the normal Edge Default price extension; read-only exact-path check at 13:01 returned ready/count=1. Noon upload budget still failed, exhausted=false, deadline 14:30 KST; no forced collection/recovery or production changes. Deployment and CI require a terminal recovery budget, actual browser idle and final regression. Existing morning Supplier 0.1.38 is untouched.

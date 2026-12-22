@@ -23,5 +23,19 @@ async function bounded(action,ms=10000,cleanup=false){if(!cleanup&&Date.now()-co
    await new Promise(r=>setTimeout(r,500));
   }
  }catch{}
- finally{try{const tab=await bounded(()=>chrome.tabs.getCurrent(),2000,true);if(tab?.id)await bounded(()=>chrome.tabs.remove(tab.id),2000,true);}catch{}}
+ finally{
+  // A cold browser may contain only this launch tab. Closing it can terminate
+  // the profile before the worker finishes its durable start witness or opens
+  // the first product. Never close the last tab (or mutually closing control
+  // tabs). Unknown topology retains the page; no product or retry is issued.
+  try{
+   const tab=await bounded(()=>chrome.tabs.getCurrent(),2000,true);
+   if(Number.isInteger(tab?.id)){
+    const tabs=await bounded(()=>chrome.tabs.query({}),2000,true);
+    const own=chrome.runtime.getURL('common-primary.html');
+    const other=Array.isArray(tabs)&&tabs.some(t=>Number.isInteger(t?.id)&&t.id!==tab.id&&typeof t.url==='string'&&t.url.length>0&&t.url.split('?')[0]!==own);
+    if(other)await bounded(()=>chrome.tabs.remove(tab.id),2000,true);
+   }
+  }catch{}
+ }
 })();

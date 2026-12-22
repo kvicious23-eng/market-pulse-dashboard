@@ -2,6 +2,12 @@
 
 **정비 기준일: 2026-12-21 KST.** 이 문서는 Market Pulse/레드울프의 현재 유효 규칙을 정의한다. 날짜별 관측·버전·테스트는 별도 문서에서 관리한다.
 
+## 가격 공통 시작 페이지 종료 및 Edge 복구 사전검사 (2026-12-22, 1.9.88 후보)
+
+- Chrome/Whale 공통 one-shot 페이지는 다른 실제 탭 존재가 확인될 때만 자신의 탭을 닫는다. 마지막 탭, 공통 제어 페이지만 존재 또는 조회 실패는 보존해 cold-start 초기 worker/첫 상품 진입 전 브라우저 종료 위험을 줄인다. 새 상품 요청·주기 타이머·재시도 추가 없음. 실제 사용자 종료/브라우저 자체 재시작은 기존 worker identity/정지 증거와 Edge 전체 인계 정책 그대로.
+- 공통 회차 시작 전 일반 Edge root의 가격 확장 C:\MarketPulse\chrome-extension 정확 경로 및 활성 등록 개수를 읽기 전용 로그에 기록한다. Supplier Hub 설치와 가격 확장은 별개. 0개/복수면 Edge 인계 기존 fail-closed 유지, 정상 primary는 계속 허용. 자동 설치/프로필 선택/Preferences 편집 금지. 실제 1.9.88 worker 확인 전 운영 버전과 구분.
+- 12/22 Supplier 0.1.38 실제 오전 Chrome 로그인 성공, 12/21 CSV 게시 및 11시 중복 생략. 기존 인증/재고/가격 산식/이력/예약 불변; 조건 적격 자연 재수집은 별도 증거 필요.
+
 ## Supplier 0.1.38 운영 확정 (2026-12-21)
 
 - Source 81514607000b5a6ebb052e65e29fd048d8167b2b: Chrome 16:37:03, 일반 Edge Default 16:37:26 KST actual worker verified, Busy 없음 및 두 알람 정상. Native/PowerShell 8/8, JS LF/CRLF 각 55/55.
@@ -180,3 +186,7 @@
 - 태구님의 명시적 일반 업무용 Edge 선택에 따라 위 Profile 1 전용 루트 정책을 대체한다. 승인 루트 `%LOCALAPPDATA%\Microsoft\Edge\User Data`, 프로필 **Default**, Supplier 확장 ID `djmlkkflbncanonpjhkdhghjmcompjnp`, 소스 `C:\MarketPulse\supplier-hub-extension` 고정. Profile 1 삭제 후 기존 전용 루트에 Profile 2만 남고 확장 등록 없음 확인; Microsoft 계정 동기화의 정확한 원인은 미확정. 계정 정보/세션 복제, 자동 다운로드, 강제 로그인 없음.
 - 08:05 standby와 조건부 11/14/18 Edge 실행은 승인 프로필의 last_used/active/cache 및 유일한 활성 등록, 기존 프로세스의 데이터 루트를 검증한다. 기본 실행(명시 root 없음)도 일반 Edge로 인식하여 중복 개방하지 않는다. 다른 root/프로필·복수 active·확장 누락 또는 이전 전용 루트에 확장이 다시 등록되면 fail closed. 기존 일반 Edge가 정상 실행 중이면 창을 생성하거나 전환하지 않는다. 가격 Edge 경로·예약·버전 및 Chrome 별도 보호 불변.
 - 브라우저/계정 자체의 프로필 삭제·변경은 코드가 금지할 수 없다. 의도적 변경 시 정상 UI 확인 및 새 승인 전 자동 대체하지 않는다. 업무용 Edge와 같은 프로필 사용은 사용자 선택이며 운영 유지보수 시 업무 창과의 충돌을 예방한다. 운영 설치는 16:37 Chrome/Edge 실제 worker 0.1.38 영수증으로 확정했다. CI와 자연 회차는 별도 검증한다.
+
+### 2026-12-22 13:01 KST candidate verification (not deployed)
+- Price 1.9.88 candidate: LF 55/55, CRLF 55/55; common-primary JS and Edge profile fixture passed. Windows common-primary 24 cases (6 slots x 4 modes) exited 0, with morning Supplier-resume fixture warnings; the diagnostic-only preflight catch was added during this run. Worker probe, access-stop and Supplier Edge launch fixtures passed. Four market-data files validated. Separate unchanged Supplier Native synthetic vault self-test exited 1; cause unconfirmed; no credential changes/retries. Do not label full regression green.
+- Operator restored the normal Edge Default price extension; read-only exact-path check at 13:01 returned ready/count=1. Noon upload budget still failed, exhausted=false, deadline 14:30 KST; no forced collection/recovery or production changes. Deployment and CI require a terminal recovery budget, actual browser idle and final regression. Existing morning Supplier 0.1.38 is untouched.

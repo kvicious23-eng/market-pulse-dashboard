@@ -1,4 +1,4 @@
-﻿# Only extension path/enable metadata is read; no credentials or browser session data.
+# Only extension path/enable metadata is read; no credentials or browser session data.
 function Get-BrowserExtensionInstallations {
   param([string]$UserDataPath,[string]$ExtensionPath)
   $expectedPath=[IO.Path]::GetFullPath($ExtensionPath).TrimEnd('\')
@@ -32,3 +32,11 @@ function Get-BrowserExtensionInstallations {
   }
 }
 
+
+# Read-only visibility for the scheduled primary; never launches Edge.
+function Get-PriceEdgeRecoveryReadiness {
+  param([string]$UserDataPath,[string]$ExtensionPath)
+  $eligible=@(Get-BrowserExtensionInstallations $UserDataPath $ExtensionPath)
+  $status=if($eligible.Count -eq 1){'ready'}elseif($eligible.Count -eq 0){'missing-price-extension'}else{'ambiguous-price-extension'}
+  [pscustomobject]@{status=$status;count=$eligible.Count}
+}

@@ -25,7 +25,7 @@ const page={URLSearchParams,Date:{now:()=>clock},setTimeout:()=>1,clearTimeout:(
  navigator:{userAgent:'Chrome'},windowsPrimaryProtocol:()=> 'windows-primary-v2',scanPolicyForSlot:()=>({browser:'chrome'}),scanSlotKey:()=> '202611031600',
  fetch:async()=>({json:async()=>({version:1,requestId,scanSlot:slot,browser:'chrome',primaryProtocolId:'windows-primary-v2',policyId:'p',targets:[]})}),
  chrome:{runtime:{getURL:x=>x,getManifest:()=>({version:'1.9.64'}),sendMessage:async()=>{await Promise.resolve();clock=31000;return {ok:true};}},
- downloads:{download:async()=>{downloads++;return 1;}},tabs:{getCurrent:async()=>({id:7}),remove:async()=>{closed++;}}}};
+ downloads:{download:async()=>{downloads++;return 1;}},tabs:{getCurrent:async()=>({id:7}),query:async()=>[{id:7,url:"common-primary.html"},{id:8,url:"about:blank"}],remove:async()=>{closed++;}}}};
 page.Date=class extends Date {static now(){return clock;}};
 await vm.runInNewContext(source,page);
 assert.equal(downloads,0,'Slow worker reply cannot start an out-of-budget receipt download');
