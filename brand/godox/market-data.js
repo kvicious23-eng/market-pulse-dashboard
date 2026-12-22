@@ -1,6 +1,6 @@
 window.MARKET_DATA = {
   "meta": {
-    "snapshotAt": "2026-12-22T15:12:08+09:00",
+    "snapshotAt": "2026-12-22T20:11:56+09:00",
     "sourceFile": "product-catalog.json",
     "comparisonBasis": "사용자가 지정한 쿠팡 경쟁모델의 가격 구성과 실제 확인시각 비교",
     "exclusions": "품절·수집 오류·이전 회차 가격은 현재 순위와 차액에서 제외. 카드사별 조건은 개별 확인.",
@@ -9,19 +9,19 @@ window.MARKET_DATA = {
       "quickWatch": "매일 07:00 · 12:00 · 15:00 · 20:00 KST",
       "fullResearch": "Basic and precision scan",
       "dashboardSync": "GitHub Pages automatic deployment",
-      "lastAttemptAt": "2026-12-22T15:12:08+09:00",
+      "lastAttemptAt": "2026-12-22T20:11:56+09:00",
       "lastAttemptStatus": "success",
       "lastAttemptText": "Godox 수집 결과: 검증 3, 품절 0, 일부 0 / 전체 3",
-      "collectionRoute": "Windows PC · 일반 Chrome 확장프로그램",
+      "collectionRoute": "Windows PC · 일반 Whale 확장프로그램",
       "competitionValidationStatus": "coupang-models",
       "alertEvaluation": ""
     },
     "competitorPhase": {
-      "scanSlot": "2026-12-22T15:00+09:00",
-      "state": "complete",
+      "scanSlot": "2026-12-22T20:00+09:00",
+      "state": "scheduled-skip",
       "count": 0,
-      "sourceRunId": "feac3eae3cea48d2a4f551c3f508f2c7",
-      "completedAt": "2026-12-22T06:24:23.735Z"
+      "sourceRunId": null,
+      "completedAt": null
     },
     "priceCalculationPolicy": "product-page-v1",
     "pricePolicyAppliedAt": "2026-11-16T05:25:29.449Z",
@@ -29,19 +29,19 @@ window.MARKET_DATA = {
     "wowCouponPolicyAppliedAt": "2026-11-16T06:41:54.177Z",
     "brand": "Godox",
     "collectionEvidence": {
-      "browser": "chrome",
-      "extensionVersion": "1.9.87",
-      "scanSlot": "2026-12-22T15:00+09:00",
+      "browser": "whale",
+      "extensionVersion": "1.9.88",
+      "scanSlot": "2026-12-22T20:00+09:00",
       "policyId": "chrome-07-15-whale-12-20-v1",
-      "runId": "feac3eae3cea48d2a4f551c3f508f2c7",
-      "sourceRunId": "feac3eae3cea48d2a4f551c3f508f2c7",
-      "startedAt": "2026-12-22T06:00:04.187Z",
-      "completedAt": "2026-12-22T06:12:08.904Z",
+      "runId": "56b49a77207f44ce904726df14cb7d5c",
+      "sourceRunId": "56b49a77207f44ce904726df14cb7d5c",
+      "startedAt": "2026-12-22T11:00:05.061Z",
+      "completedAt": "2026-12-22T11:11:56.818Z",
       "targetCount": 16,
       "resultCount": 16
     },
     "recoveryEvidence": null,
-    "publishedAt": "2026-12-22T15:12:08+09:00",
+    "publishedAt": "2026-12-22T20:11:56+09:00",
     "historyBrands": [
       "Godox"
     ],
@@ -63,7 +63,7 @@ window.MARKET_DATA = {
           "sourceType": "관리화면 등록 URL",
           "url": "https://www.coupang.com/vp/products/9738958594?itemId=29147698397&vendorItemId=96070924334",
           "checkoutInferredZeroFields": [],
-          "checkedAt": "2026-12-22 15:08",
+          "checkedAt": "2026-12-22 20:08",
           "condition": "정확한 Item ID와 상품페이지·주문서 할인을 직접 확인.",
           "instantDiscount": 1000,
           "finalPrice": 41000,
@@ -71,14 +71,14 @@ window.MARKET_DATA = {
           "confidence": "A",
           "cardDiscount": 0,
           "status": "현재가 직접 확인",
-          "confidenceText": "동일 Item ID의 일반 Chrome 화면에서 가격 확인",
+          "confidenceText": "동일 Item ID의 일반 Whale 화면에서 가격 확인",
           "collectionEvidence": {
-            "browser": "chrome",
-            "extensionVersion": "1.9.87",
-            "runId": "feac3eae3cea48d2a4f551c3f508f2c7",
-            "checkedAt": "2026-12-22T06:08:45.832Z"
+            "browser": "whale",
+            "extensionVersion": "1.9.88",
+            "runId": "56b49a77207f44ce904726df14cb7d5c",
+            "checkedAt": "2026-12-22T11:08:39.155Z"
           },
-          "availabilityCheckedAt": "2026-12-22 15:09",
+          "availabilityCheckedAt": "2026-12-22 20:08",
           "srp": 42000,
           "observedListPrice": 41000,
           "productPagePrice": 41000,
@@ -103,17 +103,17 @@ window.MARKET_DATA = {
           "wowCouponTreatment": "none",
           "excludedWowCouponDiscount": null,
           "wowCouponDiscount": 0,
-          "checkoutDiscountCheckedAt": "2026-12-22T06:09:00.513Z",
+          "checkoutDiscountCheckedAt": "2026-12-22T11:08:54.240Z",
           "checkoutUnparsedFields": [],
           "checkoutDiscountFieldStatus": null,
           "checkoutDiscountEvidence": [],
           "alertEligible": true,
           "priceChange": 0,
           "priceTrend": "same",
-          "priceComparisonAt": "2026-12-22 07:08",
+          "priceComparisonAt": "2026-12-22 15:08",
           "lastVerifiedFinalPrice": 41000,
-          "lastVerifiedPriceCheckedAt": "2026-12-22 15:08",
-          "priceCheckedAt": "2026-12-22 15:08"
+          "lastVerifiedPriceCheckedAt": "2026-12-22 20:08",
+          "priceCheckedAt": "2026-12-22 20:08"
         }
       ],
       "competitorModels": [],
@@ -152,7 +152,7 @@ window.MARKET_DATA = {
           "shipping": 0,
           "sourceType": "관리화면 등록 URL",
           "url": "https://www.coupang.com/vp/products/9792771317?itemId=29320396361&vendorItemId=96234989566",
-          "checkedAt": "2026-12-22 15:05",
+          "checkedAt": "2026-12-22 20:05",
           "condition": "정확한 Item ID와 상품페이지·주문서 할인을 직접 확인.",
           "instantDiscount": 10210,
           "finalPrice": 147050,
@@ -160,14 +160,14 @@ window.MARKET_DATA = {
           "confidence": "A",
           "cardDiscount": 7740,
           "status": "현재가 직접 확인",
-          "confidenceText": "동일 Item ID의 일반 Chrome 화면에서 가격 확인",
+          "confidenceText": "동일 Item ID의 일반 Whale 화면에서 가격 확인",
           "collectionEvidence": {
-            "browser": "chrome",
-            "extensionVersion": "1.9.87",
-            "runId": "feac3eae3cea48d2a4f551c3f508f2c7",
-            "checkedAt": "2026-12-22T06:05:12.368Z"
+            "browser": "whale",
+            "extensionVersion": "1.9.88",
+            "runId": "56b49a77207f44ce904726df14cb7d5c",
+            "checkedAt": "2026-12-22T11:05:05.332Z"
           },
-          "availabilityCheckedAt": "2026-12-22 15:05",
+          "availabilityCheckedAt": "2026-12-22 20:05",
           "srp": 165000,
           "observedListPrice": 154790,
           "productPagePrice": 154790,
@@ -179,24 +179,9 @@ window.MARKET_DATA = {
           "cardRate": 6,
           "cardMaxDiscount": 7740,
           "cardProviders": [
-            "하나"
+            "NH농협"
           ],
           "cardTerms": [
-            {
-              "rate": 6,
-              "maxDiscount": 7740,
-              "providers": [
-                "와우카드(KB)"
-              ]
-            },
-            {
-              "rate": 6,
-              "maxDiscount": 7740,
-              "providers": [
-                "KB국민",
-                "KB"
-              ]
-            },
             {
               "rate": 6,
               "maxDiscount": 7740,
@@ -219,7 +204,7 @@ window.MARKET_DATA = {
               ]
             }
           ],
-          "cardBenefitText": "최대 6% 카드 즉시할인 (와우카드(KB)",
+          "cardBenefitText": "최대 6% 카드 즉시할인 (신한, NH농협, 하나)",
           "checkoutDiscountStatus": "captured",
           "checkoutDiscountReason": "checkout-confirmed-absent-discount-fields-zero",
           "checkoutCouponDiscount": 0,
@@ -231,17 +216,17 @@ window.MARKET_DATA = {
           "wowCouponTreatment": "none",
           "excludedWowCouponDiscount": null,
           "wowCouponDiscount": 0,
-          "checkoutDiscountCheckedAt": "2026-12-22T06:05:27.325Z",
+          "checkoutDiscountCheckedAt": "2026-12-22T11:05:19.756Z",
           "checkoutUnparsedFields": [],
           "checkoutDiscountFieldStatus": null,
           "checkoutDiscountEvidence": [],
           "alertEligible": true,
           "priceChange": 0,
           "priceTrend": "same",
-          "priceComparisonAt": "2026-12-22 07:05",
+          "priceComparisonAt": "2026-12-22 15:05",
           "lastVerifiedFinalPrice": 147050,
-          "lastVerifiedPriceCheckedAt": "2026-12-22 15:05",
-          "priceCheckedAt": "2026-12-22 15:05"
+          "lastVerifiedPriceCheckedAt": "2026-12-22 20:05",
+          "priceCheckedAt": "2026-12-22 20:05"
         }
       ],
       "competitorModels": [],
@@ -280,7 +265,7 @@ window.MARKET_DATA = {
           "shipping": 0,
           "sourceType": "관리화면 등록 URL",
           "url": "https://www.coupang.com/vp/products/9792744152?itemId=29320288864&vendorItemId=96234888229",
-          "checkedAt": "2026-12-22 15:05",
+          "checkedAt": "2026-12-22 20:05",
           "condition": "정확한 Item ID와 상품페이지·주문서 할인을 직접 확인.",
           "instantDiscount": 0,
           "finalPrice": 17000,
@@ -288,14 +273,14 @@ window.MARKET_DATA = {
           "confidence": "A",
           "cardDiscount": 0,
           "status": "현재가 직접 확인",
-          "confidenceText": "동일 Item ID의 일반 Chrome 화면에서 가격 확인",
+          "confidenceText": "동일 Item ID의 일반 Whale 화면에서 가격 확인",
           "collectionEvidence": {
-            "browser": "chrome",
-            "extensionVersion": "1.9.87",
-            "runId": "feac3eae3cea48d2a4f551c3f508f2c7",
-            "checkedAt": "2026-12-22T06:05:56.502Z"
+            "browser": "whale",
+            "extensionVersion": "1.9.88",
+            "runId": "56b49a77207f44ce904726df14cb7d5c",
+            "checkedAt": "2026-12-22T11:05:49.994Z"
           },
-          "availabilityCheckedAt": "2026-12-22 15:06",
+          "availabilityCheckedAt": "2026-12-22 20:06",
           "srp": 17000,
           "observedListPrice": 17000,
           "productPagePrice": 17000,
@@ -320,17 +305,17 @@ window.MARKET_DATA = {
           "wowCouponTreatment": "none",
           "excludedWowCouponDiscount": null,
           "wowCouponDiscount": 0,
-          "checkoutDiscountCheckedAt": "2026-12-22T06:06:11.157Z",
+          "checkoutDiscountCheckedAt": "2026-12-22T11:06:04.662Z",
           "checkoutUnparsedFields": [],
           "checkoutDiscountFieldStatus": null,
           "checkoutDiscountEvidence": [],
           "alertEligible": true,
           "priceChange": 0,
           "priceTrend": "same",
-          "priceComparisonAt": "2026-12-22 07:05",
+          "priceComparisonAt": "2026-12-22 15:05",
           "lastVerifiedFinalPrice": 17000,
-          "lastVerifiedPriceCheckedAt": "2026-12-22 15:05",
-          "priceCheckedAt": "2026-12-22 15:05"
+          "lastVerifiedPriceCheckedAt": "2026-12-22 20:05",
+          "priceCheckedAt": "2026-12-22 20:05"
         }
       ],
       "competitorModels": [],
