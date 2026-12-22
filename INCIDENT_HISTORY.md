@@ -1,5 +1,9 @@
 # Market Pulse — 장애·복구 기록 (INCIDENT_HISTORY)
 
+## 2026-12-23 — 최초 Pages 실패 뒤 지정 경쟁모델 정체
+
+- 08:16 대시보드 게시 복구 완료(950e479), 08:20 경쟁 큐는 최초 0fb7886 실패만 확인하며 waiting-deployment 유지. 초기 CI 51183536076 failure와 후속 CI 51194453757 success 및 실제 8 사이트 최신성 대조. 최초 커밋 성공만 검사하는 gate가 정체 직접 원인. 복구 후보는 동일 현재 회차/실제 Pages/CI/ancestry/동일 데이터 검증 및 기존 시간 보호 유지. 강제 수집 또는 큐 수동 변경 없음.
+
 ## 2026-12-23 — 1.9.88 자연 수집 성공 후 배포 게이트 실패
 
 - 12/22 운영 반영 후 20시/12-23 07시/08시 데이터 Git 업로드는 완료이나 Windows history 감사 CSV repair 단계 실패로 Pages/CF/Redwolf skip. workflow의 Edge fallback UTF-8 BOM 규칙 불일치 직접 재현, 3개 파일 BOM만 복원. 실제 CI 로그 근본 원인 및 로컬 Git 진단 fixture의 무출력 exit 1은 별도 미확정.

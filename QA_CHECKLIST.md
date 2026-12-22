@@ -1,5 +1,11 @@
 # Market Pulse — 변경 전후 검증 체크리스트 (QA_CHECKLIST)
 
+## 2026-12-23 — 경쟁모델 후속 게시 검증
+
+- [x] 기존 경쟁 phase 회귀 및 복구 후보: exact success, ancestry, branch data, CI 성공, clean repo, live payload·run/slot/catalog 불일치 차단 (test-competitor-phase.ps1 exit0).
+- [x] 950e479 실제 CI 51194453757/51195232884/51195233114 success, 8 사이트 16모델 전체 필드 불일치0, Blue resolved12 retired8.
+- [ ] 신규 복구 gate 후보 실제 07시 큐 자연 재개·게시·실사이트 반영 검증. Whale/Edge 영구 카탈로그 동기화 별도 미완료.
+
 ## 2026-12-23 — 가격 1.9.88 BOM 복구
 
 - [x] 최신 b75068c 기준 BOM 3개, 본문 byte-identical, diff-check, JS LF/CRLF 각 56/56, PS 파서, 관련 3/3 통과.

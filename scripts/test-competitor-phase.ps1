@@ -8,6 +8,7 @@ New-Item -ItemType Directory $root -Force|Out-Null
 $slot='2026-11-04T08:00+09:00';$script:deployed=$false;$script:starts=@();$script:published=0
 function Get-ScanRecoverySlot {return $slot}
 function Start-CompetitorPage($Queue,[string]$RepoPath,[string]$Action){$script:starts+=@($Action+'|'+$Queue.browser+'|'+$Queue.requestId)}
+function Get-CompetitorSuccessfulCandidates { @() }
 function Get-BlueDeploymentSuccess([string]$Commit){if($script:deployed){return [pscustomobject]@{at=[DateTimeOffset]::UtcNow.AddMinutes(-5).ToString('o')}};return $null}
 function Invoke-CompetitorData([string]$RepoPath,[string]$Mode,[string]$CatalogPath,[string]$QueuePath='',[string]$ResultPath=''){if($Mode -eq 'plan'){return [pscustomobject]@{targets=@([pscustomobject]@{competitorKey='1-2-3'})}}}
 function Publish-CompetitorResult($Queue,[string]$QueuePath,[string]$ResultPath,[string]$RepoPath,[string]$Folder){if($script:publishFails){throw 'synthetic-publish-failure'};$script:published++;$Queue.finalCommit=('d'*40)}
@@ -87,4 +88,51 @@ try{
  Remove-Item $queueFile -Force;Write-ScanRecoveryJson (Join-Path $addRoot 'reports\scheduled-upload-budget.json') ([pscustomobject]@{scanSlot='2026-11-04T08:00:01+09:00';deadlineAt='2026-11-04T10:30:00+09:00'})
  $rejected=$false;try{Add-CompetitorPhase $payload $addRoot $folder}catch{$rejected=$true};Check $rejected 'Different original slot accepted'
  Write-Host 'Competitor normalized-slot queue creation, own recovery priority, Pages gate, no start replay, bound idle Edge, durable result re-export, short-budget publication and final deployment passed.'
+
+ # Exercise recovery gate using synthetic source/commit/Pages data.
+ $gateRoot=Join-Path $root 'gate';New-Item -ItemType Directory (Join-Path $gateRoot 'brand\test'),(Join-Path $gateRoot 'reports') -Force|Out-Null
+ . (Join-Path $PSScriptRoot 'blue-recovery-queue.ps1')
+ . (Join-Path $PSScriptRoot 'supplier-daily.ps1')
+ $gateQueue=[pscustomobject]@{initialCommit=('a'*40);sourceRunId=('b'*32);scanSlot=$slot;sourceStartedAt=$slot}
+ $catalog=[pscustomobject]@{products=@([pscustomobject]@{brand='Test';mtm='OWN';productId='1';itemId='2';vendorItemId='3';enabled=$true})}
+ Write-ScanRecoveryJson (Join-Path $folder 'product-catalog.json') $catalog
+ $data=[pscustomobject]@{meta=[pscustomobject]@{brand='Test';collectionEvidence=[pscustomobject]@{scanSlot=$slot;runId=$gateQueue.sourceRunId}};products=@([pscustomobject]@{mtm='OWN';productId='1';itemId='2';vendorItemId='3';offers=@([pscustomobject]@{role='mine';finalPrice=100})})}
+ $script:liveRaw='window.MARKET_DATA = '+($data|ConvertTo-Json -Depth 20 -Compress)+';'
+ $localPath=Join-Path $gateRoot 'brand\test\market-data.js'
+ [IO.File]::WriteAllText($localPath,$script:liveRaw,[Text.UTF8Encoding]::new($false))
+ $script:candidate='c'*40;$script:head='d'*40;$script:ancestry=$true;$script:same=$true;$script:proof=$true;$script:initialProof=$false;$script:requests=0;$script:dirty=$false
+ function Get-CompetitorSuccessfulCandidates { @($script:candidate) }
+ function Get-BlueDeploymentSuccess([string]$Commit){
+  if($Commit -ceq $gateQueue.initialCommit -and $script:initialProof -or $Commit -ceq $script:candidate -and $script:proof){return [pscustomobject]@{at=[DateTimeOffset]::UtcNow.ToString('o');runId='123'}}
+ }
+ function Invoke-MarketPulseGit([string]$RepoPath,[string[]]$Arguments){
+  $code=0;$output=@()
+  switch($Arguments[0]){
+   'rev-parse' {$output=@($script:head)}
+   'status' {if($script:dirty){$output=@(' M brand/test/market-data.js')}}
+   'merge-base' {if(-not $script:ancestry){$code=1}}
+   'diff' {if(-not $script:same){$code=1}}
+   default {throw 'Unexpected Git command'}
+  }
+  [pscustomobject]@{Code=$code;Output=$output}
+ }
+ function Invoke-WebRequest {
+  param($Uri,[switch]$UseBasicParsing,$TimeoutSec,$MaximumRedirection)
+  $script:requests++
+  $stream=[IO.MemoryStream]::new([Text.Encoding]::UTF8.GetBytes($script:liveRaw))
+  [pscustomobject]@{StatusCode=200;RawContentStream=$stream}
+ }
+ function RecoverGate {Get-CompetitorDeploymentSuccess $gateQueue $gateRoot $folder}
+ $got=RecoverGate;Check ($got.recovered -and $got.commit -ceq $script:candidate -and $script:requests -eq 1) 'Identical live descendant of failed original did not pass'
+ $script:initialProof=$true;$got=RecoverGate;Check (-not $got.recovered -and $script:requests -eq 1) 'Exact success path changed';$script:initialProof=$false
+ $script:ancestry=$false;Check (-not (RecoverGate)) 'Unrelated successful commit admitted';$script:ancestry=$true
+ $script:same=$false;Check (-not (RecoverGate)) 'Different branch data admitted';$script:same=$true
+ $script:proof=$false;Check (-not (RecoverGate)) 'Candidate missing successful Pages jobs admitted';$script:proof=$true
+ $script:dirty=$true;Check (-not (RecoverGate)) 'Dirty repository admitted';$script:dirty=$false
+ $savedLive=$script:liveRaw;$script:liveRaw=$savedLive.Replace('"finalPrice":100','"finalPrice":101');Check (-not (RecoverGate)) 'Live price mismatch admitted';$script:liveRaw=$savedLive
+ $gateQueue.sourceRunId='e'*32;Check (-not (RecoverGate)) 'Different source run admitted';$gateQueue.sourceRunId='b'*32
+ $gateQueue.scanSlot='2026-11-04T16:00+09:00';Check (-not (RecoverGate)) 'Different slot admitted';$gateQueue.scanSlot=$slot
+ $catalog.products[0].itemId='999';Write-ScanRecoveryJson (Join-Path $folder 'product-catalog.json') $catalog
+ $rejected=$false;try{RecoverGate|Out-Null}catch{$rejected=$true};Check $rejected 'Different catalog admitted'
+ Write-Host 'Competitor recovered descendant gate: exact success, ancestry, current branch data, successful Pages jobs, clean repo, actual live payload, run/slot/catalog all passed.'
 }finally{Remove-Item $root -Recurse -Force -ErrorAction SilentlyContinue}

@@ -1,5 +1,9 @@
 # Market Pulse — 현행 프로젝트 운영 규칙 (PROJECT_RULES)
 
+## 2026-12-23 경쟁모델 게시 복구 게이트 보완
+
+- 최초 내 상품 커밋의 Pages 성공 경로 유지. 실패한 최초 커밋의 후속 성공은 main의 실제 성공 CI(update/windows_history/deploy), 최초 커밋→성공 커밋→현재 HEAD ancestry, 현재 브랜드·가격/경쟁이력 파일 동등성, 깨끗한 repo 및 잠금, 동일 sourceRunId/scanSlot 및 활성 카탈로그 전체, 실제 내부 Pages payload 동등성을 모두 검증해야만 경쟁모델 단계 시작 가능. 복구 성공 commit/runId를 큐에 기록; 원래 예산/nonce/후속복구/중복방지 그대로 유지. 미확인/다른 회차/불일치/잠금 충돌은 시작 금지.
+
 ## 2026-12-23 — 가격 1.9.88 Windows CI 인코딩 복구
 
 - Windows PowerShell 5.1의 기존 UTF-8 BOM 게이트를 유지한다. browser-profile.ps1, edge-fallback.ps1, test-edge-profile.ps1의 BOM만 복원(본문 동일). 가격/재고/이력/수집 로직과 Supplier 0.1.38, 예약 유지. 기존 전체 CI 성공 및 실제 사이트 비교 후 게시 성공 판정.

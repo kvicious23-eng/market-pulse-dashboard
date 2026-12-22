@@ -36,6 +36,71 @@ function Add-CompetitorPhase($Payload,[string]$RepoPath,[string]$Folder){
  if($prior){Copy-Item -LiteralPath $path -Destination (Join-Path $RepoPath ('reports\competitor-superseded-'+$prior.requestId+'.json')) -ErrorAction Stop}
  Write-ScanRecoveryJson $path $q
 }
+# A failed initial workflow may be recovered by a later main descendant. Never
+# accept a SHA merely because it succeeded: require identical current branch
+# data, same scan lineage, and actual Pages payload equality.
+function Get-CompetitorSuccessfulCandidates {
+ $uri='https://api.github.com/repos/kvicious23-eng/market-pulse-dashboard/actions/runs?branch=main&status=success&per_page=30'
+ $runs=Invoke-RestMethod -Uri $uri -Headers @{'User-Agent'='MarketPulse-CompetitorGate';Accept='application/vnd.github+json'} -TimeoutSec 15
+ @($runs.workflow_runs|Where-Object {$_.name -ceq 'Market Pulse Update' -and $_.head_branch -ceq 'main' -and $_.conclusion -ceq 'success' -and $_.head_sha -cmatch '^[a-f0-9]{40}$'}|Select-Object -ExpandProperty head_sha -Unique -First 5)
+}
+function Test-CompetitorLivePublication($Queue,[string]$RepoPath,[string]$CatalogPath){
+ $catalog=Read-ScanRecoveryJson $CatalogPath
+ if(-not $catalog -or -not @($catalog.products|Where-Object {$_.enabled -ne $false}).Count){return $false}
+ $all=@()
+ foreach($brand in @($catalog.products|Where-Object {$_.enabled -ne $false}|ForEach-Object {$_.brand}|Sort-Object -Unique)){
+  $slug=([string]$brand).ToLowerInvariant() -replace '[^\p{L}\p{N}]+','-';$slug=$slug.Trim('-')
+  $local=Read-BlueMarketData (Get-Content (Join-Path $RepoPath ('brand\'+$slug+'\market-data.js')) -Raw -Encoding UTF8)
+  $ev=$local.meta.collectionEvidence
+  $source=if($ev.sourceRunId){$ev.sourceRunId}else{$ev.runId}
+  if($source -cne $Queue.sourceRunId -or $ev.scanSlot -cne $Queue.scanSlot -or $local.meta.brand -cne $brand){return $false}
+  $url='https://kvicious23-eng.github.io/market-pulse-dashboard/brand/'+$slug+'/market-data.js?competitor-proof='+[guid]::NewGuid().ToString('N')
+  $response=Invoke-WebRequest -Uri $url -UseBasicParsing -TimeoutSec 12 -MaximumRedirection 0
+  if($response.StatusCode -ne 200){return $false}
+  $live=Read-BlueMarketData ([Text.Encoding]::UTF8.GetString($response.RawContentStream.ToArray()))
+  if((ConvertTo-Json -InputObject $local -Depth 100 -Compress) -cne (ConvertTo-Json -InputObject $live -Depth 100 -Compress)){return $false}
+  foreach($p in @($live.products)){
+   if(@($p.offers|Where-Object {$_.role -eq 'mine'}).Count -ne 1){return $false}
+   $all+=[pscustomobject]@{brand=$brand;mtm=$p.mtm;productId=$p.productId;itemId=$p.itemId;vendorItemId=$p.vendorItemId}
+  }
+ }
+ Assert-ScanCatalog $catalog $all
+ return $true
+}
+function Get-CompetitorDeploymentSuccess($Queue,[string]$RepoPath,[string]$Folder){
+ $exact=Get-BlueDeploymentSuccess $Queue.initialCommit
+ if($exact){return $exact}
+ $candidates=@(Get-CompetitorSuccessfulCandidates)
+ if(-not $candidates.Count){return}
+ if(-not (Get-Command Enter-MarketPulseRepositoryLock -ErrorAction SilentlyContinue)){. (Join-Path $PSScriptRoot 'supplier-daily.ps1')}
+ $lock=Enter-MarketPulseRepositoryLock $RepoPath 0
+ try{
+  $headResult=Invoke-MarketPulseGit -RepoPath $RepoPath -Arguments @('rev-parse','HEAD')
+  $head=[string]@($headResult.Output)[0]
+  if($headResult.Code -ne 0 -or $head -cnotmatch '^[a-f0-9]{40}$'){return}
+  $clean=Invoke-MarketPulseGit -RepoPath $RepoPath -Arguments @('status','--porcelain')
+  if($clean.Code -ne 0 -or @($clean.Output).Count){return}
+  $catalogPath=Join-Path $Folder 'product-catalog.json'
+  foreach($sha in $candidates){
+   if($sha -cnotmatch '^[a-f0-9]{40}$' -or $sha -ceq $Queue.initialCommit){continue}
+   $ancestor=Invoke-MarketPulseGit -RepoPath $RepoPath -Arguments @('merge-base','--is-ancestor',$Queue.initialCommit,$sha)
+   if($ancestor.Code -ne 0){continue}
+   $ancestor=Invoke-MarketPulseGit -RepoPath $RepoPath -Arguments @('merge-base','--is-ancestor',$sha,$head)
+   if($ancestor.Code -ne 0){continue}
+   $same=Invoke-MarketPulseGit -RepoPath $RepoPath -Arguments @('diff','--quiet',$sha,$head,'--','brand','dist/price-history.js','dist/competitor-price-history.js')
+   if($same.Code -ne 0){continue}
+   $proof=Get-BlueDeploymentSuccess $sha
+   if(-not $proof -or [DateTimeOffset]::Parse($proof.at) -lt [DateTimeOffset]::Parse($Queue.sourceStartedAt)){continue}
+   Invoke-CompetitorData $RepoPath 'verify-source' $catalogPath (Get-CompetitorQueuePath $RepoPath $Queue.scanSlot)
+   if(-not (Test-CompetitorLivePublication $Queue $RepoPath $catalogPath)){continue}
+   $after=Invoke-MarketPulseGit -RepoPath $RepoPath -Arguments @('rev-parse','HEAD')
+   $clean=Invoke-MarketPulseGit -RepoPath $RepoPath -Arguments @('status','--porcelain')
+   if($after.Code -ne 0 -or [string]@($after.Output)[0] -cne $head -or $clean.Code -ne 0 -or @($clean.Output).Count){return}
+   return [pscustomobject]@{at=$proof.at;runId=$proof.runId;commit=$sha;recovered=$true}
+  }
+ }finally{$lock.ReleaseMutex();$lock.Dispose()}
+}
+
 function Start-CompetitorPage($Queue,[string]$RepoPath,[string]$Action){
  . (Join-Path $PSScriptRoot 'browser-profile.ps1')
  $config=switch($Queue.browser){
@@ -103,7 +168,7 @@ function Invoke-CompetitorPhase([string]$RepoPath,[string]$Folder){
   }
   if($now -ge [DateTimeOffset]::Parse($q.publicationDeadline)){$q.state='expired';return}
   if($q.state -eq 'waiting-deployment'){
-   $published=Get-BlueDeploymentSuccess $q.initialCommit;if(-not $published){return}
+   $published=Get-CompetitorDeploymentSuccess $q $RepoPath $Folder;if(-not $published){return};if($published.recovered){$q|Add-Member publicationRecoveryCommit $published.commit -Force;$q|Add-Member publicationRecoveryRunId $published.runId -Force}
    $q.firstPublishedAt=$published.at;$q.state='ready'
   }
   $resultPath=Join-Path $Folder ('competitor-'+$q.requestId+'-result.json')

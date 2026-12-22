@@ -1,5 +1,10 @@
 # Market Pulse — 현재 상태 (CURRENT_STATE)
 
+## 2026-12-23 08:20 KST — 가격·재고 게시 복구 성공, 경쟁모델 후속 보완
+
+- 08:10 950e479 main/remote FF. 실제 CI 51194453757 Windows/Ubuntu/Pages success, CF 51195232884 및 Redwolf 51195233114 success. 08:16 실제 내부4/외부4 16개 모델 07:11:48 가격, 최신 Supplier 필드 및 전체 payload(외부 공개 projection 제외) 일치, Blue resolved12 retired8. 확장 1.9.88/Supplier0.1.38 유지. Whale/Edge 카탈로그 영수증 미완료.
+- 08:20 07시 경쟁 큐 waiting-deployment: 최초 0fb7886 CI 51183536076 failure, 후속 정상 게시에도 최초 SHA만 조회하던 조건 확인. 격리 후보 동일 source lineage/후속 성공 증명/현재 파일 및 실제 Pages 일치로 복구 허용; 실운영 시작·게시 증거 별도 확인. 09:00:03 수집 및 09:12:09 게시 기존 제한 유지.
+
 ## 2026-12-23 08시 — 1.9.88 게시 복구 진행
 
 - 12/22 18:48~49 Chrome/Whale/Edge 1.9.88 실제 워커 확인. 20시 Whale 및 12/23 07시 Chrome 16/16 자연 수집, 07:13:17 가격 push 0fb7886. 08:01:14 전일 유효 Supplier CSV push b75068c. 실사이트는 12/22 15:12:08에 머물러 있으며 Windows CI 실패(51183536076, 51192772824). 카탈로그 동기화는 미확인 상태.
