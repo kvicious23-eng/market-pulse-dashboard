@@ -551,3 +551,8 @@ Git --follow 기준. 각 제목은 커밋의 실제 제목이며 제목만으로
 - 0.1.38 추가 후보: 워커 cold wake에서 수집 tick 자동 시작을 제거, 유지보수 health가 알람 복원 결과를 확인하도록 수정. 실제 startup/정규 알람 및 기존 다운로드·복구 경로 보존; 저장된 작업은 다음 daily 알람에서 복구. 실제 Busy 보호는 불변.
 
 - 0.1.38 추가 후보: 사용자 재승인으로 SupplierEdgeDaily/Profile 1 대신 일반 Edge `Microsoft\Edge\User Data\Default` 고정. No-root 일반 프로세스 인식과 root 판독 경계 검증, 이전 전용 설치가 재등장할 경우 중단. 기존 브라우저 자동 전환·재설치 없음.
+
+### 2026-12-22 13:04 KST Native fixture investigation
+- Previous combined-run output stopped at synthetic_vault_self_test and the outer wrapper exited 1; no child exit value or stage exception was preserved. Application crash/hang/CLR event query for the relevant period returned no matching SupplierHubHost or PowerShell event. Exact historical cause remains unconfirmed.
+- Independent unchanged fixture run (PID 20388) passed all stages, exit 0. Hardened test-supplier-native.ps1 to require an actual Process handle, explicit child exit code and bounded 30-second synthetic self-test; no retry or skip and no production native, credential, authentication or Supplier 0.1.38 source edits. Patched fixture (PID 15500) recorded synthetic exit=0 and passed origin, framing, bridge, installer and Edge-launch checks. No real credential or browser operation.
+- Noon upload budget remains failed/exhausted=false, deadline 14:30 KST; do not deploy, force recovery or change scheduled tasks until independently terminal and safe. The previous Native failure is not evidence of a production login failure.

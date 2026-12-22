@@ -130,3 +130,8 @@
 ## 2026-12-21 16:24 이후 — 사용자 계정 프로필 삭제와 승인 대상 변경
 - User 삭제 후 전용 Profile 1 사라지고 Profile 2만 남은 실제 Local State 및 Supplier 설치 소실 확인. 다른 업무용 Edge Default가 사용 중임을 확인했고 사용자 명시 선택으로 Supplier 소속을 일반 Edge Default로 변경. 새 정상 UI 수동 로드 및 자동 연결 확인 사용자 보고, HOST 확장 등록 확인. Microsoft 계정 정책/동기화 자체 원인까지는 단정하지 않음.
 - 0.1.38 후보에서 자동 대체/재설치 없이 일반 root 및 Default 고정, 이미 열린 no-root 프로세스 구별, 이전 전용 루트 등록 재등장 차단. 실제 유휴 확인 없이는 운영 반영하지 않는다.
+
+### 2026-12-22 13:04 KST Native fixture investigation
+- Previous combined-run output stopped at synthetic_vault_self_test and the outer wrapper exited 1; no child exit value or stage exception was preserved. Application crash/hang/CLR event query for the relevant period returned no matching SupplierHubHost or PowerShell event. Exact historical cause remains unconfirmed.
+- Independent unchanged fixture run (PID 20388) passed all stages, exit 0. Hardened test-supplier-native.ps1 to require an actual Process handle, explicit child exit code and bounded 30-second synthetic self-test; no retry or skip and no production native, credential, authentication or Supplier 0.1.38 source edits. Patched fixture (PID 15500) recorded synthetic exit=0 and passed origin, framing, bridge, installer and Edge-launch checks. No real credential or browser operation.
+- Noon upload budget remains failed/exhausted=false, deadline 14:30 KST; do not deploy, force recovery or change scheduled tasks until independently terminal and safe. The previous Native failure is not evidence of a production login failure.

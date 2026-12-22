@@ -19,8 +19,22 @@ try {
   Add-Type -TypeDefinition $source -Language CSharp -ReferencedAssemblies @('System.dll','System.Core.dll','System.Web.Extensions.dll','System.Windows.Forms.dll','System.Drawing.dll') -OutputAssembly $exe -OutputType ConsoleApplication
   $stage = 'synthetic_vault_self_test'
   Write-Host ("Supplier native test: " + $stage)
-  & $exe --self-test
-  if ($LASTEXITCODE -ne 0) { throw ('Supplier credential vault and protocol self-test failed: ' + $LASTEXITCODE) }
+  # Use an explicit process handle so a missing/aborted child cannot be mistaken for success.
+  # The fixture executable uses a unique synthetic target, never the production vault target.
+  $selfTestStart=New-Object Diagnostics.ProcessStartInfo
+  $selfTestStart.FileName=$exe; $selfTestStart.Arguments='--self-test'; $selfTestStart.UseShellExecute=$false
+  $selfTestProcess=New-Object Diagnostics.Process; $selfTestProcess.StartInfo=$selfTestStart
+  try {
+    if(-not $selfTestProcess.Start()){throw 'Synthetic vault self-test process did not start.'}
+    if(-not $selfTestProcess.WaitForExit(30000)){
+      $selfTestProcess.Kill()
+      [void]$selfTestProcess.WaitForExit(5000)
+      throw 'Synthetic vault self-test process timed out.'
+    }
+    $selfTestExit=$selfTestProcess.ExitCode
+    Write-Host ("Synthetic vault self-test exit=" + $selfTestExit)
+    if($selfTestExit -ne 0){throw ('Supplier credential vault and protocol self-test failed: ' + $selfTestExit)}
+  } finally { $selfTestProcess.Dispose() }
   $stage = 'origin_rejection'
   Write-Host ("Supplier native test: " + $stage)
   & $exe 'chrome-extension://wrong-origin/'
