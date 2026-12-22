@@ -1,5 +1,10 @@
 # Market Pulse — 버전 및 문서 변경 이력 (CHANGELOG)
 
+## 2026-12-23 — 가격 1.9.88 게시 CI 복구
+
+- 가격 파일 3개의 UTF-8 BOM 복원, 본문 바이트 동일. 최신 07시 가격 및 08시 Supplier 재고 커밋을 그대로 보존. 확장 재로드/강제 수집 없음.
+
+
 기준: 2026-12-16, 문서 정비 직전 main [c8cc4a5](https://github.com/kvicious23-eng/market-pulse-dashboard/commit/c8cc4a579d74c289de7e371646742e80a24242a0). 이 문서는 과거 변경 이력이다. 현재 정책은 [PROJECT_RULES.md](PROJECT_RULES.md), 운영 증거는 [CURRENT_STATE.md](CURRENT_STATE.md), 장애는 [INCIDENT_HISTORY.md](INCIDENT_HISTORY.md). 원본 [PROJECT_RULES_ARCHIVE_20261216.md](PROJECT_RULES_ARCHIVE_20261216.md)는 그대로 보존한다.
 
 ## 2026-12-22 — 가격 1.9.88 후보

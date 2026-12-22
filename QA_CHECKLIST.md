@@ -1,5 +1,12 @@
 # Market Pulse — 변경 전후 검증 체크리스트 (QA_CHECKLIST)
 
+## 2026-12-23 — 가격 1.9.88 BOM 복구
+
+- [x] 최신 b75068c 기준 BOM 3개, 본문 byte-identical, diff-check, JS LF/CRLF 각 56/56, PS 파서, 관련 3/3 통과.
+- [ ] 최신 전체 Windows 로컬 재검증은 test-git-diagnostics.ps1 exit 1(스트림 없음), 전체 CI 및 실제 사이트 8곳/Redwolf 확인 필요.
+- [ ] Whale/Edge 카탈로그 동기화 영수증 및 저장 상태 검증 별도 미완료.
+
+
 [PROJECT_RULES.md](PROJECT_RULES.md) 현행 규칙의 완료 조건. 본 파일은 실행 방법과 확인해야 할 증거를 정한다. 체크가 있다고 테스트나 배포가 실행됐다는 뜻이 아니다. 작업별 결과·날짜·커밋을 실제로 기록하고 실패/미실행을 명시한다.
 
 ## 2026-12-22 — 가격 1.9.88 후보 검증

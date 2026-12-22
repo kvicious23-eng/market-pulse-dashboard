@@ -1,5 +1,10 @@
 # Market Pulse — 장애·복구 기록 (INCIDENT_HISTORY)
 
+## 2026-12-23 — 1.9.88 자연 수집 성공 후 배포 게이트 실패
+
+- 12/22 운영 반영 후 20시/12-23 07시/08시 데이터 Git 업로드는 완료이나 Windows history 감사 CSV repair 단계 실패로 Pages/CF/Redwolf skip. workflow의 Edge fallback UTF-8 BOM 규칙 불일치 직접 재현, 3개 파일 BOM만 복원. 실제 CI 로그 근본 원인 및 로컬 Git 진단 fixture의 무출력 exit 1은 별도 미확정.
+
+
 현행 규칙은 [PROJECT_RULES.md](PROJECT_RULES.md), 현재 운영 상태는 [CURRENT_STATE.md](CURRENT_STATE.md). 날짜별 장애는 그 시점의 사실·검증 범위만 기록하며 과거 사건을 현재 상태로 읽지 않는다. 이전 전체 원문 및 상세 기록은 [PROJECT_RULES_ARCHIVE_20261216.md](PROJECT_RULES_ARCHIVE_20261216.md), 변경 커밋은 [CHANGELOG.md](CHANGELOG.md)에 보존했다.
 
 ## 2026-12-22 — Whale 시작 직후 중단 및 Edge 가격 확장 누락

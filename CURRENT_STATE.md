@@ -1,5 +1,11 @@
 # Market Pulse — 현재 상태 (CURRENT_STATE)
 
+## 2026-12-23 08시 — 1.9.88 게시 복구 진행
+
+- 12/22 18:48~49 Chrome/Whale/Edge 1.9.88 실제 워커 확인. 20시 Whale 및 12/23 07시 Chrome 16/16 자연 수집, 07:13:17 가격 push 0fb7886. 08:01:14 전일 유효 Supplier CSV push b75068c. 실사이트는 12/22 15:12:08에 머물러 있으며 Windows CI 실패(51183536076, 51192772824). 카탈로그 동기화는 미확인 상태.
+- b75068c 기준 격리 BOM 수정 45c401a, LF/CRLF 각각 56/56, PS 구문, 세 파일 본문 byte-identical, Edge profile/common primary/model Edge 3/3 통과. 전체 로컬 fixture는 test-git-diagnostics.ps1 자식 exit 1 stdout/stderr 없음(별도 재현), 근본 원인 미확정. 이전 BOM 후보 전체 30/30 통과와 현재 실패를 구분. 태구님 직접 게시 정상화 요청에 따라 최소 BOM 복구 및 기존 GitHub 전체 CI 게이트를 통한 게시 검증 예정.
+
+
 **최신 관측 기준: 2026-12-21 16:37 KST Supplier 0.1.38 운영 설치 완료.** 11:36 재고 실제 배포 복구 및 Pages 분석은 아래 과거 관측으로 보존한다. 12/16 관측 기록은 아래 역사적 근거로 보존한다. 이 문서는 정책이 아니라 특정 시점의 증거를 기록한다. 최신 정책은 [PROJECT_RULES.md](PROJECT_RULES.md), 변경 이력은 [CHANGELOG.md](CHANGELOG.md), 장애는 [INCIDENT_HISTORY.md](INCIDENT_HISTORY.md), 완료 조건은 [QA_CHECKLIST.md](QA_CHECKLIST.md). 이후 작업 때 실제 관측 시각과 증거로 갱신한다.
 
 ## 2026-12-22 12:50 KST — 정규 회차 및 가격 결함 조사

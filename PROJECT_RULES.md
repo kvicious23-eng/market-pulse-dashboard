@@ -1,5 +1,10 @@
 # Market Pulse — 현행 프로젝트 운영 규칙 (PROJECT_RULES)
 
+## 2026-12-23 — 가격 1.9.88 Windows CI 인코딩 복구
+
+- Windows PowerShell 5.1의 기존 UTF-8 BOM 게이트를 유지한다. browser-profile.ps1, edge-fallback.ps1, test-edge-profile.ps1의 BOM만 복원(본문 동일). 가격/재고/이력/수집 로직과 Supplier 0.1.38, 예약 유지. 기존 전체 CI 성공 및 실제 사이트 비교 후 게시 성공 판정.
+
+
 **정비 기준일: 2026-12-21 KST.** 이 문서는 Market Pulse/레드울프의 현재 유효 규칙을 정의한다. 날짜별 관측·버전·테스트는 별도 문서에서 관리한다.
 
 ## 가격 공통 시작 페이지 종료 및 Edge 복구 사전검사 (2026-12-22, 1.9.88 후보)
