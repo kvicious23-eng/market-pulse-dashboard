@@ -1,4 +1,4 @@
-importScripts('scan-policy.js','checkout-diagnostics.js','competitor-models.js','competitor-worker.js','catalog-commit.js');
+importScripts('scan-policy.js','checkout-diagnostics.js','competitor-models.js','competitor-worker.js','catalog-commit.js','catalog-sync.js');
 const WORKER_INSTANCE_ID=(globalThis.crypto?.randomUUID?.()||String(Date.now())+'-'+Math.random()).replaceAll('-','');
 const TARGETS = [
   {brand:'Lenovo',category:'Notebook',mtm:'83N30037KR',productId:'9235110727',itemId:'27303279355',vendorItemId:'95415897534',srp:1109000,enabled:true,url:'https://www.coupang.com/vp/products/9235110727?itemId=27303279355&vendorItemId=95415897534'},
@@ -2053,6 +2053,34 @@ chrome.runtime.onMessage.addListener((message,_sender,sendResponse)=>{
   if (message?.type==='GET_PRODUCTS') {
     getTargets().then(products=>sendResponse({ok:true,products}));
     return true;
+  }
+  if(message?.type==='SYNC_CANONICAL_CATALOG'){
+    const browser=/Whale\//.test(navigator.userAgent)?'whale':/Edg\//.test(navigator.userAgent)?'edge':'chrome';
+    if(!CatalogSync.authorized(message,_sender?.url,chrome.runtime.getURL('maintenance.html'),browser,chrome.runtime.getManifest().version)){
+      sendResponse({ok:false,error:'invalid-sync-sender'});return;
+    }
+    if(activeScanPromise||fallbackCatalogPending||primaryPendingOperations.size||catalogWriter?.isBusy()){
+      sendResponse({ok:false,error:'catalog-sync-busy'});return;
+    }
+    const operation={stage:'catalog-sync'};primaryPendingOperations.add(operation);
+    (async()=>{
+      const state=await chrome.storage.local.get(['running','catalogCommit','catalogSyncAttempt']);
+      if(state.running||state.catalogCommit||catalogWriter?.isBusy())throw Error('catalog-sync-busy');
+      if(state.catalogSyncAttempt?.nonce===message.nonce)throw Error('catalog-sync-replayed');
+      const products=await CatalogSync.parse(message.raw,message.sha256);
+      if(validateProductCatalog(products).length)throw Error('catalog-validation-failed');
+      const current=await getTargets();
+      if(!catalogWriter)catalogWriter=CatalogCommit.create({getProducts:getTargets,validate:validateProductCatalog,clean:CompetitorModels.clean,
+        storage:chrome.storage.local,downloads:chrome.downloads,agent:navigator.userAgent,now:()=>Date.now(),wait:setTimeout,clearTimeout});
+      await chrome.storage.local.set({catalogSyncAttempt:{nonce:message.nonce,sourceSha256:message.sha256,at:new Date().toISOString()},catalogSyncBackup:{at:new Date().toISOString(),products:current}});
+      const result=await catalogWriter.save({products,baseSignature:CatalogCommit.signature(current)});
+      if(!result.ok||!result.persisted)return result;
+      if(CatalogCommit.signature(await getTargets())!==CatalogCommit.signature(products.map(CompetitorModels.clean)))throw Error('catalog-sync-readback-mismatch');
+      return {ok:true,persisted:true,sourceSha256:message.sha256};
+    })().then(sendResponse).catch(e=>sendResponse({ok:false,error:String(e?.message||e)})).finally(()=>{
+      primaryPendingOperations.delete(operation);
+      if(!activeScanPromise&&!primaryPendingOperations.size)resumePendingScans();
+    });return true;
   }
   if (message?.type==='SAVE_PRODUCTS') {
     if(_sender?.url?.split('?')[0]!==chrome.runtime.getURL('options.html')){sendResponse({ok:false,error:'invalid-catalog-sender'});return;}

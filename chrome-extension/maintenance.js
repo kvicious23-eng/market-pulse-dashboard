@@ -1,19 +1,19 @@
 // Local extension page only: no external messaging, product requests or browser restart.
-async function maintenanceTimeout(promise) {
+async function maintenanceTimeout(promise,ms=10000) {
   let timer;
-  try {return await Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('maintenance-timeout')),10000);})]);}
+  try {return await Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('maintenance-timeout')),ms);})]);}
   finally {clearTimeout(timer);}
 }
 async function maintainExtension() {
   const params=new URLSearchParams(location.search),mode=params.get('mode'),nonce=params.get('nonce'),expected=params.get('version');
-  if(!['reload','verify'].includes(mode)||!/^[a-f0-9]{32}$/.test(nonce||'')||!/^\d+\.\d+\.\d+$/.test(expected||''))throw Error('invalid-maintenance-request');
+  if(!['reload','verify','sync'].includes(mode)||!/^[a-f0-9]{32}$/.test(nonce||'')||!/^\d+\.\d+\.\d+$/.test(expected||''))throw Error('invalid-maintenance-request');
   const state=await maintenanceTimeout(chrome.runtime.sendMessage({type:'GET_SCAN_STATUS'}));
   if(!state||typeof state.running!=='boolean')throw Error('scan-state-unavailable');
   const browser=/Whale\//.test(navigator.userAgent)?'whale':/Edg\//.test(navigator.userAgent)?'edge':'chrome';
   const version=chrome.runtime.getManifest().version;
   const busy=state.running||state.catalogSaving===true||state.catalogRecoveryPending===true;
   const receipt={nonce,browser,mode,expected,version,at:new Date().toISOString(),status:busy?'busy':mode==='reload'?'reload-requested':'verification-failed'};
-  if(mode==='verify'&&!busy) {
+  if(['verify','sync'].includes(mode)&&!busy) {
     const health=await maintenanceTimeout(chrome.runtime.sendMessage({type:'GET_EXTENSION_HEALTH'}));
     const permission=await maintenanceTimeout(chrome.permissions.contains({permissions:['webRequest']}));
     receipt.workerVersion=health?.version||null;
@@ -31,11 +31,18 @@ async function maintainExtension() {
     receipt.observerStatus=health?.observerStatus||null;
     receipt.checkoutObserverStatus=health?.checkoutObserverStatus||null;
     receipt.webRequestGranted=permission;
+    if(mode==='sync'){
+      if(browser==='chrome'||version!==expected||health?.version!==expected||health?.observerStatus!=='registered'||!permission)throw Error('sync-preflight-failed');
+      const sha256=params.get('sha256'),raw=decodeURIComponent(location.hash.slice(1));
+      const result=await maintenanceTimeout(chrome.runtime.sendMessage({type:'SYNC_CANONICAL_CATALOG',nonce,expected,sha256,raw,issuedAt:params.get('issuedAt')}),35000);
+      if(!result?.ok||!result.persisted||result.sourceSha256!==sha256)throw Error(result?.error||'catalog-sync-failed');
+      receipt.sourceSha256=sha256;
+    }
     const catalog=await maintenanceTimeout(chrome.runtime.sendMessage({type:'GET_PRODUCTS'}));
     if(!catalog?.ok||!Array.isArray(catalog.products))throw Error('maintenance-catalog-unavailable');
     receipt.targetIdentities=catalog.products.filter(row=>row.enabled!==false).map(row=>Object.fromEntries(['brand','mtm','productId','itemId','vendorItemId'].map(key=>[key,String(row[key]||'')])));
     receipt.scheduledAlarms=(await maintenanceTimeout(chrome.alarms.getAll())).map(alarm=>alarm.name).filter(name=>/^daily-scan-\d{4}$/.test(name)).sort();
-    if(version===expected&&health?.version===expected&&health?.observerStatus==='registered'&&permission)receipt.status='verified';
+    if(version===expected&&health?.version===expected&&health?.observerStatus==='registered'&&permission)receipt.status=mode==='sync'?'catalog-synced':'verified';
   }
   const filename=`MarketPulse/extension-maintenance-${browser}.json`;
   const id=await maintenanceTimeout(chrome.downloads.download({url:'data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(receipt)),filename,conflictAction:'overwrite',saveAs:false}));
@@ -52,7 +59,7 @@ async function maintainExtension() {
   if(!saved)throw Error('maintenance-receipt-timeout');
   document.querySelector('#status').textContent=receipt.status;
   if(receipt.status==='reload-requested')chrome.runtime.reload();
-  if(receipt.status==='verified') {
+  if(['verified','catalog-synced'].includes(receipt.status)) {
     const tab=await chrome.tabs.getCurrent();
     if(tab?.id)await chrome.tabs.remove(tab.id);
   }
