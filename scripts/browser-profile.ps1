@@ -1,4 +1,4 @@
-# Only extension path/enable metadata is read; no credentials or browser session data.
+﻿# Only extension path/enable metadata is read; no credentials or browser session data.
 function Get-BrowserExtensionInstallations {
   param([string]$UserDataPath,[string]$ExtensionPath)
   $expectedPath=[IO.Path]::GetFullPath($ExtensionPath).TrimEnd('\')
