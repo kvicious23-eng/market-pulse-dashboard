@@ -2071,7 +2071,7 @@ chrome.runtime.onMessage.addListener((message,_sender,sendResponse)=>{
       if(validateProductCatalog(products).length)throw Error('catalog-validation-failed');
       const current=await getTargets();
       if(!catalogWriter)catalogWriter=CatalogCommit.create({getProducts:getTargets,validate:validateProductCatalog,clean:CompetitorModels.clean,
-        storage:chrome.storage.local,downloads:chrome.downloads,agent:navigator.userAgent,now:()=>Date.now(),wait:setTimeout,clearTimeout});
+        storage:chrome.storage.local,downloads:chrome.downloads,agent:navigator.userAgent,now:()=>Date.now(),setTimeout,wait:ms=>new Promise(resolve=>setTimeout(resolve,ms)),clearTimeout});
       await chrome.storage.local.set({catalogSyncAttempt:{nonce:message.nonce,sourceSha256:message.sha256,at:new Date().toISOString()},catalogSyncBackup:{at:new Date().toISOString(),products:current}});
       const result=await catalogWriter.save({products,baseSignature:CatalogCommit.signature(current)});
       if(!result.ok||!result.persisted)return result;
@@ -2085,7 +2085,7 @@ chrome.runtime.onMessage.addListener((message,_sender,sendResponse)=>{
   if (message?.type==='SAVE_PRODUCTS') {
     if(_sender?.url?.split('?')[0]!==chrome.runtime.getURL('options.html')){sendResponse({ok:false,error:'invalid-catalog-sender'});return;}
     if(!catalogWriter)catalogWriter=CatalogCommit.create({getProducts:getTargets,validate:validateProductCatalog,clean:CompetitorModels.clean,
-      storage:chrome.storage.local,downloads:chrome.downloads,agent:navigator.userAgent,now:()=>Date.now(),wait,setTimeout,clearTimeout});
+      storage:chrome.storage.local,downloads:chrome.downloads,agent:navigator.userAgent,now:()=>Date.now(),setTimeout,wait:ms=>new Promise(resolve=>setTimeout(resolve,ms)),clearTimeout});
     catalogWriter.save(message).then(sendResponse).catch(error=>sendResponse({ok:false,error:String(error)}));return true;
   }
   if(['GET_PRIMARY_STATE','STOP_PRIMARY_SCAN','PREPARE_PRIMARY_HANDOFF'].includes(message?.type)) {

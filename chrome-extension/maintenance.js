@@ -33,16 +33,22 @@ async function maintainExtension() {
     receipt.webRequestGranted=permission;
     if(mode==='sync'){
       if(browser==='chrome'||version!==expected||health?.version!==expected||health?.observerStatus!=='registered'||!permission)throw Error('sync-preflight-failed');
-      const sha256=params.get('sha256'),raw=decodeURIComponent(location.hash.slice(1));
-      const result=await maintenanceTimeout(chrome.runtime.sendMessage({type:'SYNC_CANONICAL_CATALOG',nonce,expected,sha256,raw,issuedAt:params.get('issuedAt')}),35000);
-      if(!result?.ok||!result.persisted||result.sourceSha256!==sha256)throw Error(result?.error||'catalog-sync-failed');
-      receipt.sourceSha256=sha256;
+      try{
+        const sha256=params.get('sha256'),raw=await CatalogSync.decodeFragment(location.hash.slice(1));
+        const result=await maintenanceTimeout(chrome.runtime.sendMessage({type:'SYNC_CANONICAL_CATALOG',nonce,expected,sha256,raw,issuedAt:params.get('issuedAt')}),35000);
+        if(!result?.ok||!result.persisted||result.sourceSha256!==sha256)throw Error(result?.error||'catalog-sync-failed');
+        receipt.sourceSha256=sha256;
+      }catch(error){
+        receipt.status='sync-failed';
+        const reason=String(error?.message||'');
+        receipt.syncError=/^[a-z0-9-]{1,80}$/.test(reason)?reason:'catalog-sync-failed';
+      }
     }
     const catalog=await maintenanceTimeout(chrome.runtime.sendMessage({type:'GET_PRODUCTS'}));
     if(!catalog?.ok||!Array.isArray(catalog.products))throw Error('maintenance-catalog-unavailable');
     receipt.targetIdentities=catalog.products.filter(row=>row.enabled!==false).map(row=>Object.fromEntries(['brand','mtm','productId','itemId','vendorItemId'].map(key=>[key,String(row[key]||'')])));
     receipt.scheduledAlarms=(await maintenanceTimeout(chrome.alarms.getAll())).map(alarm=>alarm.name).filter(name=>/^daily-scan-\d{4}$/.test(name)).sort();
-    if(version===expected&&health?.version===expected&&health?.observerStatus==='registered'&&permission)receipt.status=mode==='sync'?'catalog-synced':'verified';
+    if(receipt.status!=='sync-failed'&&version===expected&&health?.version===expected&&health?.observerStatus==='registered'&&permission)receipt.status=mode==='sync'?'catalog-synced':'verified';
   }
   const filename=`MarketPulse/extension-maintenance-${browser}.json`;
   const id=await maintenanceTimeout(chrome.downloads.download({url:'data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(receipt)),filename,conflictAction:'overwrite',saveAs:false}));

@@ -41,3 +41,29 @@ assert.equal((await new Promise(r=>run(request,{url},r))).persisted,true);
 await new Promise(r=>setImmediate(r));assert.equal(saves,1);assert.deepEqual(state.products,products);assert.deepEqual(state.catalogSyncBackup.products,old);assert.equal(ops.size,0);
 assert.equal((await new Promise(r=>run(request,{url},r))).error,'catalog-sync-replayed');assert.equal(saves,1);
 console.log('Worker sync guard, corrupted source rejection, backup, transactional commit and replay rejection passed.');
+
+import {gzipSync} from 'node:zlib';
+const pack=s=>'gz.'+gzipSync(Buffer.from(s,'utf8')).toString('base64url');
+const unicodeRaw=JSON.stringify({version:1,savedAt:'2026-12-23T00:00:00Z',products:[{brand:'한글',mtm:'A # % &'}]});
+assert.equal(await sync.decodeFragment(pack(unicodeRaw)),unicodeRaw);
+assert.equal(await sync.decodeFragment(encodeURIComponent(unicodeRaw)),unicodeRaw);
+await assert.rejects(sync.decodeFragment('gz.invalid!'),/sync-invalid-fragment/);
+await assert.rejects(sync.decodeFragment(pack('a'.repeat(200001))),/sync-payload-too-large/);
+await assert.rejects(sync.decodeFragment('gz.YWJj'));
+await assert.rejects(sync.parse(await sync.decodeFragment(pack(unicodeRaw)),hash(raw)),/sync-source-hash-mismatch/);
+
+// Exercise actual production writer through both background message handlers.
+// Prior mock substituted create() and could not detect missing timer dependency.
+const oldActual=[{brand:'Old',mtm:'old'}],actual={products:oldActual};
+const actualOps=new Set();let downloadCalls=0,searchCalls=0,waitStarted=0;
+const actualStorage={get:async keys=>Object.fromEntries((Array.isArray(keys)?keys:[keys]).map(k=>[k,actual[k]])),set:async o=>Object.assign(actual,o),remove:async k=>delete actual[k]};
+const actualCtx={...context,CatalogCommit:commit,primaryPendingOperations:actualOps,catalogWriter:null,getTargets:async()=>actual.products,chrome:{...context.chrome,storage:{local:actualStorage},downloads:{download:async()=>{downloadCalls++;return 1;},search:async()=>{searchCalls++;if(searchCalls===1){waitStarted=Date.now();return [{state:'in_progress'}]}return [{state:'complete',filename:'C:/Downloads/MarketPulse/edge-product-catalog.json'}]}}}};
+const actualRun=vm.runInNewContext('(function(message,_sender,sendResponse){'+code.slice(start,end)+'})',actualCtx);
+const actualResult=await new Promise(r=>actualRun(request,{url},r));
+assert.equal(actualResult.persisted,true,JSON.stringify(actualResult));assert.equal(downloadCalls,1);assert.ok(Date.now()-waitStarted>=450,'real poll must await timer');assert.deepEqual(actual.products,products);assert.equal(actual.catalogCommit,undefined);
+const saveEnd=code.indexOf("  if(['GET_PRIMARY_STATE'",end);assert.ok(saveEnd>end);
+const actualSave=vm.runInNewContext('(function(message,_sender,sendResponse){'+code.slice(end,saveEnd)+'})',{...actualCtx,catalogWriter:null,chrome:{...actualCtx.chrome,runtime:{...actualCtx.chrome.runtime,getURL:()=> 'chrome-extension://abc/options.html'}}});
+const nextActual=[{brand:'Test',mtm:'saved'}];
+const saveResult=await new Promise(r=>actualSave({type:'SAVE_PRODUCTS',products:nextActual,baseSignature:commit.signature(products)},{url:'chrome-extension://abc/options.html'},r));
+assert.equal(saveResult.persisted,true,JSON.stringify(saveResult));assert.deepEqual(actual.products,nextActual);assert.equal(downloadCalls,2);
+console.log('Compressed exact UTF-8 transport and actual background writer integration passed.');

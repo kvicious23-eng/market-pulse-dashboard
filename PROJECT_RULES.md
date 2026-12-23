@@ -1,5 +1,9 @@
 # Market Pulse — 현행 프로젝트 운영 규칙 (PROJECT_RULES)
 
+## 2026-12-23 — 가격 카탈로그 저장/동기화 복구 (1.9.89 후보)
+
+- Chrome 정본을 변경하지 않고 Whale/일반 Edge Default에만 SHA-256 검증된 원본 UTF-8을 전달한다. 짧은 gzip/base64url fragment를 지원하며 압축 해제 크기 상한, 기존 sender/version/nonce/120초·유휴·제품 검증·backup/serial commit·readback 보호를 유지. 저장 타이머 의존 및 실제 대기 Promise를 두 경로에서 동일하게 연결하며 실패 영수증은 제한된 사유만 남긴다. 재수집/재로그인/프로필·예약 변경 없음. 실제 파일/worker 영수증/CI 확인 전 후보로 구분한다.
+
 ## 2026-12-23 경쟁모델 게시 복구 게이트 보완
 
 - 최초 내 상품 커밋의 Pages 성공 경로 유지. 실패한 최초 커밋의 후속 성공은 main의 실제 성공 CI(update/windows_history/deploy), 최초 커밋→성공 커밋→현재 HEAD ancestry, 현재 브랜드·가격/경쟁이력 파일 동등성, 깨끗한 repo 및 잠금, 동일 sourceRunId/scanSlot 및 활성 카탈로그 전체, 실제 내부 Pages payload 동등성을 모두 검증해야만 경쟁모델 단계 시작 가능. 복구 성공 commit/runId를 큐에 기록; 원래 예산/nonce/후속복구/중복방지 그대로 유지. 미확인/다른 회차/불일치/잠금 충돌은 시작 금지.

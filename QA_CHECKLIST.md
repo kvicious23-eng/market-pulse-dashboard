@@ -1,5 +1,11 @@
 # Market Pulse — 변경 전후 검증 체크리스트 (QA_CHECKLIST)
 
+## 2026-12-23 — 가격 1.9.89 카탈로그 후보
+
+- [x] 실제 07시 경쟁 자연 복구·게시 ccacc30, CI 51202077260/51202720932/51202721027 success 및 8/8 실사이트 전체 필드 일치.
+- [x] 실제 writer timer 누락 재현, 정상저장/동기화 통합 fixture의 in_progress 대기·파일 완료·storage readback 성공; gzip 원본 해시/Unicode/손상/크기/nonce/sender 보호 회귀.
+- [ ] 후보 전체 CI와 실제 3 worker, Whale/Edge sync 및 별도 fresh verify, 정본 원본 해시/두 파일 전체 payload 일치 확인.
+
 ## 2026-12-23 — 경쟁모델 후속 게시 검증
 
 - [x] 기존 경쟁 phase 회귀 및 복구 후보: exact success, ancestry, branch data, CI 성공, clean repo, live payload·run/slot/catalog 불일치 차단 (test-competitor-phase.ps1 exit0).

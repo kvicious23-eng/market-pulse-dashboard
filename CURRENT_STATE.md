@@ -1,5 +1,10 @@
 # Market Pulse — 현재 상태 (CURRENT_STATE)
 
+## 2026-12-23 09시 — 가격·경쟁모델 게시 정상화, 카탈로그 보완 후보
+
+- 경쟁모델 자연 재개 08:47:11~08:50:34 Chrome 1.9.88 4/4, 원래 07시 run/nonce 보존, 08:52 push ccacc30. CI 51202077260 Windows/Ubuntu/Pages, 51202720932 Cloudflare, 51202721027 Redwolf 모두 success. 실제 내부4/외부4 16모델 가격·재고·경쟁 필드 및 전체 payload 불일치0, HP 경쟁 count4/complete, Blue resolved12 retired8. Supplier0.1.38 및 정규 예약 유지.
+- 09:11 fresh worker 1.9.88 idle 확인 Chrome16 정본 일치, Whale17 identity diff13, Edge15 diff19. 기존 sync 영수증 timeout 근본 원인 미확정이나 실제 writer 의존 누락은 독립 재현: 원래 sync 구성 setTimeout 누락으로 settingsSaved=false, 수정 구성 persisted=true. 정상 저장/동기화 타이머 및 정확한 정본 gzip 운반 보완 1.9.89 후보; 운영 적용/두 파일·실제 worker readback/CI는 별도 증거.
+
 ## 2026-12-23 08:20 KST — 가격·재고 게시 복구 성공, 경쟁모델 후속 보완
 
 - 08:10 950e479 main/remote FF. 실제 CI 51194453757 Windows/Ubuntu/Pages success, CF 51195232884 및 Redwolf 51195233114 success. 08:16 실제 내부4/외부4 16개 모델 07:11:48 가격, 최신 Supplier 필드 및 전체 payload(외부 공개 projection 제외) 일치, Blue resolved12 retired8. 확장 1.9.88/Supplier0.1.38 유지. Whale/Edge 카탈로그 영수증 미완료.

@@ -1,5 +1,9 @@
 # Market Pulse — 장애·복구 기록 (INCIDENT_HISTORY)
 
+## 2026-12-23 — 카탈로그 transaction 의존 누락
+
+- 12/22 Whale sync receipt timeout 원인은 직접 관측되지 않음. 12/23 09:11 fresh worker 1.9.88에서 Whale17/Edge15, 정본16 확인. 실제 CatalogCommit.create sync 생성자에 setTimeout 누락 및 wait 구현 불일치 독립 확인: 원래 실제 writer Cannot read properties of undefined (reading call) settingsSaved=false, 교정 구성 persisted=true. 일반 저장/동기화 구성 통일과 진단 영수증, 짧은 압축 정본 전달을 격리 보완. 과거 timeout 원인 단정 금지.
+
 ## 2026-12-23 — 최초 Pages 실패 뒤 지정 경쟁모델 정체
 
 - 08:16 대시보드 게시 복구 완료(950e479), 08:20 경쟁 큐는 최초 0fb7886 실패만 확인하며 waiting-deployment 유지. 초기 CI 51183536076 failure와 후속 CI 51194453757 success 및 실제 8 사이트 최신성 대조. 최초 커밋 성공만 검사하는 gate가 정체 직접 원인. 복구 후보는 동일 현재 회차/실제 Pages/CI/ancestry/동일 데이터 검증 및 기존 시간 보호 유지. 강제 수집 또는 큐 수동 변경 없음.

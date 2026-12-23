@@ -15,5 +15,20 @@
       return url.href.split('?')[0]===maintenanceUrl&&p.get('mode')==='sync'&&p.get('nonce')===message.nonce&&p.get('version')===version&&p.get('sha256')===message.sha256&&p.get('issuedAt')===message.issuedAt&&Number.isFinite(Date.parse(message.issuedAt))&&Math.abs(now-Date.parse(message.issuedAt))<=120000;
     }catch{return false;}
   }
-  const api={parse,authorized};root.CatalogSync=api;if(typeof module!=='undefined')module.exports=api;
+  // Gzip + base64url retains exact UTF-8 source bytes without a long launch URL.
+  async function decodeFragment(fragment){
+    if(typeof fragment!=='string'||fragment.length>300000)throw Error('sync-invalid-fragment');
+    if(!fragment.startsWith('gz.'))return decodeURIComponent(fragment);
+    const encoded=fragment.slice(3);
+    if(!/^[A-Za-z0-9_-]+$/.test(encoded)||encoded.length%4===1)throw Error('sync-invalid-fragment');
+    const bytes=Uint8Array.from(atob(encoded.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+    const reader=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')).getReader();
+    let size=0;const chunks=[];
+    try{
+      while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;
+        if(size>200000)throw Error('sync-payload-too-large');chunks.push(value);}
+    }finally{await reader.cancel().catch(()=>{});}
+    return new TextDecoder('utf-8',{fatal:true}).decode(await new Blob(chunks).arrayBuffer());
+  }
+  const api={parse,authorized,decodeFragment};root.CatalogSync=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);
