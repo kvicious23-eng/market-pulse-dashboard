@@ -1,5 +1,9 @@
 # Market Pulse — 현행 프로젝트 운영 규칙 (PROJECT_RULES)
 
+## 2026-12-23 — 가격 1.9.89 최초 정규 자연 회차 최종 검증 완료
+
+- 12:00 Whale 정규 회차 실제 1.9.89 12:00:04.848~12:11:58.913 KST, 정본 16/16 정확 신원, 초기·최종 접근차단/누락/미시도/기타 미해결 0, Edge exact fallback ready eligible=1, 인계 없음. 12:13:21 정상 Git 게시 b2f24eb58c00402f580b4c46e2c0f4b3c98bd9c6, 12:30 중복 생략. Windows/Ubuntu/Pages 51235521587, Cloudflare4 51236088547, Redwolf 51236088440 실제 success 및 12:46 내부4/외부4 16모델 전체 필드 일치(정상 공개 projection 차이 제외). 1.9.88 이후 1.9.89 최종 자연 검증 완료. Supplier0.1.38 및 기존 정규 예약 유지. 동일 수집/게시·reload·sync 반복 금지.
+
 ## 2026-12-23 — 가격 1.9.89 운영 적용 및 카탈로그 실증
 
 - Source 3657f05 정상 FF. Chrome/Whale/업무 Edge 실제 1.9.89 worker 검증, 09:17 Whale·Edge 각각 sync 및 별도 verify 16/16 전체 신원, 두 저장 파일 정본 전체 제품 payload 일치, Chrome 정본 SHA256 불변. Windows/Ubuntu/Pages/Cloudflare4/Redwolf CI success 및 내부4/외부4 전체 데이터 일치. 동일 작업 재수집·재로드·동기화 반복 금지. 1.9.88의 12/22 20시·12/23 07시 자연 증거와 1.9.89 최초 12시 자연 증거를 구분한다. Supplier0.1.38 및 예약 유지.

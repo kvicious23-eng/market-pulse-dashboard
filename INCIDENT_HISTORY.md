@@ -1,5 +1,9 @@
 # Market Pulse — 장애·복구 기록 (INCIDENT_HISTORY)
 
+## 2026-12-23 — 1.9.89 최종 자연 운용 회복 실증
+
+- 전일 Whale workerRestarted 및 Edge eligible0, 과거 sync timeout/로컬 Git fixture silent exit의 근본 원인은 단정하지 않는다. 보완 후 12시 Whale 실제 1.9.89 자연 회차 16/16 정본 일치, access blocked/missing/unattempted0, Edge eligible1 ready, 12:13:21 b2f24eb 정상 Git 게시 및 Windows/Ubuntu/Pages/CF4/Redwolf 모두 success. 실제 8 사이트 12:11:58 최신 16모델 가격·재고·경쟁/전체 payload 일치(설계 projection 제외), Blue 복구 대기0. 기존 운영 보호·예약 유지, 최초 자연 회차까지 검증 완료.
+
 ## 2026-12-23 — 카탈로그 복구 운영 성공
 
 - 3657f05 배포 후 09:17 Whale·Edge 각각 통제된 sync 및 readback 16/16, 파일 전체 payload 일치/정본 불변. 타이머 의존 결함 보완과 짧은 정본 전달이 실제 성공했으나 전일 timeout에 대한 단일 원인은 확정하지 않는다. 기존 가격/재고·경쟁모델 데이터, 예약 유지. CI 및 09:21 실사이트 모두 정상.

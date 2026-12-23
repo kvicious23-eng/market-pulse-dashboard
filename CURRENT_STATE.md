@@ -1,5 +1,10 @@
 # Market Pulse — 현재 상태 (CURRENT_STATE)
 
+## 2026-12-23 12:47 KST — 1.9.89 최초 자연 수집·게시 최종 실증
+
+- 12시 Whale 1.9.89 run 57fc98d12251418788eb2ef37dab552a, 12:00:04.848~12:11:58.913 KST complete 16/16; 정본 전체 brand/mtm/productId/itemId/vendorItemId diff0, unique16, 16개 초기 HTTP200, 접근차단/누락/미시도/기타 미해결0, Edge fallback ready eligible=1, 인계 없음. Result SHA256 DCAAD1F441599CC39698A8FAA6638F1F551498FB91F00BE0C3591422A8725FF4 영수증 일치, catalog SHA256 4D6C1259E4E64ADD19E2589D0169FE0C2F5D4CD64A729629FB46A188A140F3E1 불변. Raw all ok=true, checkout captured14, missing2(buy-now-button-not-found: Acer PHN16-73-9581, Lenovo 83N30046KR); 게시 상태 현재가 직접 확인14·품절2, raw soldOut null이므로 재고 수량 추론 금지.
+- 12:13:21 정상 push b2f24eb58c00402f580b4c46e2c0f4b3c98bd9c6 (brand4/dist price-history 5 data-only), budget completed, 12:30:05 이미 게시 중복 생략. 실제 CI 51235521587 update/windows_history/deploy success, 51236088547 Cloudflare publish success, 51236088440 Redwolf catalog success(실사이트 assets verify 포함). 실제 내부4/외부4 HTTP200 snapshot 12:11:58, 16/16 identity 및 own-offer/supplierMetrics/competitorModels/full product mismatch0(정상 외부 projection 제외), Redwolf HTTP200. 12시 경쟁 phase scheduled-skip, HP 이전 4개 유지. Blue resolved12 retired8, awaiting-publication0, transaction 없음. 11시 Supplier 중복 생략 Result0·queue published, Supplier0.1.38. 다음 14시 Supplier/15시 가격·경쟁 정상 예약 유지. 최종 실증 완료.
+
 ## 2026-12-23 09:22 KST — 1.9.89 운영 카탈로그 정상화
 
 - 09:15:59 source 3657f053114d1c7c99d8b4a652720882e405db29 main/remote FF, 세 worker 실제 1.9.89 Chrome 09:16:38, Whale 09:17:13, Edge 09:17:18. Whale sync 09:17:20 및 verify 09:17:22, Edge sync 09:17:23 및 verify 09:17:24, 각각 16/16 정확 신원 및 두 저장 파일 전체 제품 payload 동일, 정본 SHA256 4D6C1259E4E64ADD19E2589D0169FE0C2F5D4CD64A729629FB46A188A140F3E1 불변. HOST reports/price1989-maintenance-20261223.json.
