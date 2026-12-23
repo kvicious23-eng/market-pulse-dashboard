@@ -1,5 +1,9 @@
 # Market Pulse — 장애·복구 기록 (INCIDENT_HISTORY)
 
+## 2026-12-23 — 카탈로그 복구 운영 성공
+
+- 3657f05 배포 후 09:17 Whale·Edge 각각 통제된 sync 및 readback 16/16, 파일 전체 payload 일치/정본 불변. 타이머 의존 결함 보완과 짧은 정본 전달이 실제 성공했으나 전일 timeout에 대한 단일 원인은 확정하지 않는다. 기존 가격/재고·경쟁모델 데이터, 예약 유지. CI 및 09:21 실사이트 모두 정상.
+
 ## 2026-12-23 — 카탈로그 transaction 의존 누락
 
 - 12/22 Whale sync receipt timeout 원인은 직접 관측되지 않음. 12/23 09:11 fresh worker 1.9.88에서 Whale17/Edge15, 정본16 확인. 실제 CatalogCommit.create sync 생성자에 setTimeout 누락 및 wait 구현 불일치 독립 확인: 원래 실제 writer Cannot read properties of undefined (reading call) settingsSaved=false, 교정 구성 persisted=true. 일반 저장/동기화 구성 통일과 진단 영수증, 짧은 압축 정본 전달을 격리 보완. 과거 timeout 원인 단정 금지.

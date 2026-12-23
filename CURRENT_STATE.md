@@ -1,5 +1,10 @@
 # Market Pulse — 현재 상태 (CURRENT_STATE)
 
+## 2026-12-23 09:22 KST — 1.9.89 운영 카탈로그 정상화
+
+- 09:15:59 source 3657f053114d1c7c99d8b4a652720882e405db29 main/remote FF, 세 worker 실제 1.9.89 Chrome 09:16:38, Whale 09:17:13, Edge 09:17:18. Whale sync 09:17:20 및 verify 09:17:22, Edge sync 09:17:23 및 verify 09:17:24, 각각 16/16 정확 신원 및 두 저장 파일 전체 제품 payload 동일, 정본 SHA256 4D6C1259E4E64ADD19E2589D0169FE0C2F5D4CD64A729629FB46A188A140F3E1 불변. HOST reports/price1989-maintenance-20261223.json.
+- LF/CRLF 각56/56, PS 파서·3 BOM 검사 및 실제 writer 회귀 통과. CI 51206286924 Windows/Ubuntu/Pages, 51206844400 Cloudflare, 51206844435 Redwolf success. 09:21:51 내부4/외부4 HTTP200, 07:11:48 스냅샷 16개 모델 전체 필드 불일치0(공개 projection 제외), HP 경쟁 4개 complete, Redwolf HTTP200. Supplier0.1.38 및 예약 유지. 신규 patch 최초 자연 12시 검증만 별도 예정.
+
 ## 2026-12-23 09시 — 가격·경쟁모델 게시 정상화, 카탈로그 보완 후보
 
 - 경쟁모델 자연 재개 08:47:11~08:50:34 Chrome 1.9.88 4/4, 원래 07시 run/nonce 보존, 08:52 push ccacc30. CI 51202077260 Windows/Ubuntu/Pages, 51202720932 Cloudflare, 51202721027 Redwolf 모두 success. 실제 내부4/외부4 16모델 가격·재고·경쟁 필드 및 전체 payload 불일치0, HP 경쟁 count4/complete, Blue resolved12 retired8. Supplier0.1.38 및 정규 예약 유지.

@@ -1,5 +1,9 @@
 # Market Pulse — 현행 프로젝트 운영 규칙 (PROJECT_RULES)
 
+## 2026-12-23 — 가격 1.9.89 운영 적용 및 카탈로그 실증
+
+- Source 3657f05 정상 FF. Chrome/Whale/업무 Edge 실제 1.9.89 worker 검증, 09:17 Whale·Edge 각각 sync 및 별도 verify 16/16 전체 신원, 두 저장 파일 정본 전체 제품 payload 일치, Chrome 정본 SHA256 불변. Windows/Ubuntu/Pages/Cloudflare4/Redwolf CI success 및 내부4/외부4 전체 데이터 일치. 동일 작업 재수집·재로드·동기화 반복 금지. 1.9.88의 12/22 20시·12/23 07시 자연 증거와 1.9.89 최초 12시 자연 증거를 구분한다. Supplier0.1.38 및 예약 유지.
+
 ## 2026-12-23 — 가격 카탈로그 저장/동기화 복구 (1.9.89 후보)
 
 - Chrome 정본을 변경하지 않고 Whale/일반 Edge Default에만 SHA-256 검증된 원본 UTF-8을 전달한다. 짧은 gzip/base64url fragment를 지원하며 압축 해제 크기 상한, 기존 sender/version/nonce/120초·유휴·제품 검증·backup/serial commit·readback 보호를 유지. 저장 타이머 의존 및 실제 대기 Promise를 두 경로에서 동일하게 연결하며 실패 영수증은 제한된 사유만 남긴다. 재수집/재로그인/프로필·예약 변경 없음. 실제 파일/worker 영수증/CI 확인 전 후보로 구분한다.

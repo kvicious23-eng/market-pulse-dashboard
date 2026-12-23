@@ -1,5 +1,12 @@
 # Market Pulse — 변경 전후 검증 체크리스트 (QA_CHECKLIST)
 
+## 2026-12-23 — 가격 1.9.89 운영 검증
+
+- [x] 3657f05 JS LF/CRLF 각56/56, PS parser/BOM, actual writer integration. 운영 3 worker version/idle/observer/permission/alarms 확인.
+- [x] 09:17 Whale/Edge sync·별도 verify 각각 16/16, 다운로드 파일 전체 정본 payload 동일, Chrome 정본 SHA256 불변.
+- [x] CI 51206286924 Windows/Ubuntu/Pages, 51206844400 Cloudflare, 51206844435 Redwolf success. 09:21:51 8/8 실제 HTTP200과 16 모델 가격/재고/경쟁 필드 및 전체 product 일치, Redwolf HTTP200.
+- [ ] 1.9.89 최초 정규 자연 12시 수집/게시 실증. 강제 수집 금지. 이전 로컬 Git fixture 무출력 exit 원인 미확정은 역사 기록으로 유지, 실제 Windows CI success와 구별.
+
 ## 2026-12-23 — 가격 1.9.89 카탈로그 후보
 
 - [x] 실제 07시 경쟁 자연 복구·게시 ccacc30, CI 51202077260/51202720932/51202721027 success 및 8/8 실사이트 전체 필드 일치.
