@@ -1,5 +1,14 @@
 # Market Pulse — 변경 전후 검증 체크리스트 (QA_CHECKLIST)
 
+## 2026-12-25 — 장애 분석·경쟁모델 실패 증거 QA
+
+- [x] 12/24 15시 Chrome→Edge 실제 인계, 재시도 0/16 회복 및 경쟁 4/4 접근 실패의 증거와 20시 자연 Whale 16/16 복구 분리 확인; HTTP403 근본 원인 불명.
+- [x] 12/25 자연 07시 Chrome 16/16, 결과/영수증 해시 일치, 07 경쟁 3/4(식별정보 불일치 1), Supplier 08:01 정상 게시 및 Blue resolved16/retired8; c817d43 CI/실제 8개 사이트 가격/재고/경쟁 필드 일치.
+- [x] 격리 회귀 수정 전 실제 exit1(기대 access-check, 실제 product-unavailable). 수정 후 대상 fixture exit0, access-check/product-identifiers-mismatch/unknown fallback, 최종가 null·알림 false·이전 검증가·원본 상세 비게시. diff --check clean.
+- [x] PID14628 JS LF/CRLF 각56/56, PowerShell parser 및 BOM pass; 독립 child 방식 12/30 뒤 test-git-diagnostics child21456 exit1, stdout/stderr 없음. 잔여 temp fake-git.exe 및 Add-Type event800 확인, crash/hang/관련 차단 이벤트 없음; 원인 불명. 실제 CI와 동일한 한 PowerShell 5.1 실행에서 PID9612 30/30 (Git diagnostics 및 Native 포함) 실제 exit0, runtime437.45s. 기존 검증·Git/native 소스 변경/생략 없음.
+- [x] 데이터 검증 및 diff --check pass. 동일한 소스 결함 외 재수집·프로필/인증 변경 없음.
+- [ ] 안전 FF 및 실제 CI/8 사이트 확인 별도 기록.
+
 ## 2026-12-23 — 가격 1.9.89 최초 정규 자연 회차 최종 QA
 
 - [x] 12시 Whale 실제 1.9.89, run 57fc98d12251418788eb2ef37dab552a, 16/16 정본 전체 identity exact, HTTP200 16, initial/final blocked0, missing/unattempted/other-unresolved0, Edge exact eligible1 ready, 인계 없음.

@@ -1,5 +1,10 @@
 # Market Pulse — 버전 및 문서 변경 이력 (CHANGELOG)
 
+## 2026-12-25 — 경쟁모델 실패 진단 보존
+
+- `scripts/competitor-data.mjs`의 실패 변환이 실제 access-check/product-identifiers-mismatch를 product-unavailable로 덮는 현상을 재현하여 고정 allowlist로 보존하도록 보완. 기존 실패의 현재가격·차액/알림 차단, 날짜 있는 이전 검증가 및 미확인 사유 fallback 유지.
+- `scripts/test-competitor-history.mjs` 회귀: 두 사유 및 알 수 없는 사유, 실패 시 가격·알림 차단 및 원본 상세 ID 비게시, syncData에서 이전 검증가 보존 검증. 가격 확장 1.9.89, Supplier 0.1.38, 카탈로그, 가격/재고/경쟁 기존 데이터 및 정규 예약 불변. 추가 자연 경쟁모델 실행 때 새 분류 확인.
+
 ## 2026-12-23 — 가격 1.9.89 최초 자연 회차 실증 완료
 
 - 12시 정규 Whale 실제 1.9.89 16/16, 접근차단/누락/미시도0, 정본 일치; data-only b2f24eb 정상 게시, CI 51235521587/51236088547/51236088440 success, 내부4/외부4 12:11:58 최신 전체 필드 일치. 운영 변경·재수집·예약 변경 없이 완료 확인. 본 갱신은 문서-only.

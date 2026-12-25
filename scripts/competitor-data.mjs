@@ -14,7 +14,10 @@ const safeEvidence=values=>[...new Set((Array.isArray(values)?values:[]).filter(
 export function offerFor(row,target){
   const o={role:'competitor',kind:'coupang-model',competitorKey:target.competitorKey,model:target.model,seller:target.model,channel:'쿠팡 경쟁모델',url:target.url,sourceType:'쿠팡 상품페이지·주문서',confidence:'C',srp:null,
     observedListPrice:null,preCardPrice:null,finalPrice:null,alertEligible:false,cardBenefitStatus:'unverified',checkoutDiscountStatus:'missing',status:'수집 미확인',collectionStatus:'review-needed',collectionIssue:'product-unavailable',priceCheckedAt:kst(row?.checkedAt),checkedAt:kst(row?.checkedAt)};
-  if(!row?.ok)return o;
+  if(!row?.ok){
+    if(['access-check','product-identifiers-mismatch'].includes(row?.reason))o.collectionIssue=row.reason;
+    return o;
+  }
   const basis=row.basisPrice;
   if(!Number.isSafeInteger(row.price)||row.price<10000||row.price>7000000||!row.basisEvidence||row.strikePrice!==basis||!Number.isSafeInteger(basis)||basis<10000||basis>7000000||row.strikeReliable!==true||row.strikeAnchorVerified!==true||!['top-visible','crossed-out'].includes(row.priceBasisType)||row.priceBasisSource!=='visible-product-price')return o;
   o.observedListPrice=basis;o.priceBasisType=row.priceBasisType;

@@ -39,6 +39,7 @@ try{
  const changed={products:[{...own,competitors:[]},{...catalog.products[1]}]};syncData(root,changed,{queue:q,result});assert.equal(read().products[0].competitorModels.length,0,'Removed link cannot be restored by old results');assert.equal(read().products[1].competitorModels.length,1);
  assert.deepEqual(offerFor({...row,checkoutShipping:3000},target),offerFor(row,target),'Legacy field must not change Rocket prices');
  assert.deepEqual(offerFor({...row,checkoutShipping:null},target),offerFor(row,target));assert.equal(Object.hasOwn(c,'shipping'),false);assert.equal(readHistory(root).schema,3);assert.equal(readHistory(root).headers.length,16);
+ for(const reason of ['access-check','product-identifiers-mismatch','unknown-private-detail']){const failure=offerFor({...row,ok:false,reason,actualItemId:'sensitive-fixture'},target);assert.equal(failure.collectionIssue,reason==='unknown-private-detail'?'product-unavailable':reason);assert.equal(failure.finalPrice,null);assert.equal(failure.alertEligible,false);assert.equal(failure.collectionStatus,'review-needed');assert.equal(Object.hasOwn(failure,'actualItemId'),false);}
  assert.equal(offerFor({...row,checkoutDiscountStatus:'missing'},target).alertEligible,false);
  assert.equal(offerFor({...row,checkoutCouponSource:'page'},target).alertEligible,false);
  assert.equal(offerFor({...row,checkoutDiscountTotal:1},target).alertEligible,false);
@@ -48,7 +49,7 @@ try{
  const sold=offerFor({...row,checkoutDiscountReason:'buy-now-button-sold-out'},target);assert.equal(sold.status,'품절');assert.equal(sold.finalPrice,null);
  const partial=offerFor({...row,cardBenefitStatus:'partial'},target);assert.equal(partial.publishedPriceBasis,'pre-card');assert.equal(partial.finalPrice,1259000);assert.equal(partial.alertEligible,false);
  const pending=read();const last=pending.products[1].competitorModels[0];last.lastVerifiedFinalPrice=last.finalPrice;last.lastVerifiedPriceCheckedAt=last.priceCheckedAt;last.finalPrice=null;last.alertEligible=false;last.phaseState='pending';fs.writeFileSync(file,'window.MARKET_DATA = '+JSON.stringify(pending)+';');
- syncData(root,changed,{queue:{...q,requestId:'e'.repeat(32)},result:{...result,requestId:'e'.repeat(32),results:[{...row,ok:false}]}});assert.equal(read().products[1].competitorModels[0].lastVerifiedFinalPrice,1239000,'Failure after a pending update must retain the dated prior reference');
+ syncData(root,changed,{queue:{...q,requestId:'e'.repeat(32)},result:{...result,requestId:'e'.repeat(32),results:[{...row,ok:false,reason:'product-identifiers-mismatch'}]}});const failed=read().products[1].competitorModels[0];assert.equal(failed.collectionIssue,'product-identifiers-mismatch');assert.equal(failed.finalPrice,null);assert.equal(failed.alertEligible,false);assert.equal(read().products[1].competitorModels[0].lastVerifiedFinalPrice,1239000,'Failure after a pending update must retain the dated prior reference');
  syncData(root,changed,{queue:q,result:{...result,results:[],stoppedReason:'budget'}});assert.equal(read().products[1].competitorModels[0].phaseState,'not-collected');assert.equal(read().products[1].competitorModels[0].alertEligible,false);
  assert.throws(()=>syncData(root,{}, {queue:q,result}),/catalog/);
  // Invalid/missing timestamps must fail closed before any public/history write.

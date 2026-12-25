@@ -1,5 +1,14 @@
 # Market Pulse — 현재 상태 (CURRENT_STATE)
 
+## 2026-12-25 오전 — 12/24 장애 후 자연 복구 및 경쟁모델 진단 보완
+
+- 12/24 15시 Chrome 1.9.89 첫 PHN16S-I51-7496 HTTP403 이후 1/16 시도, Edge 인계 15:00:18~15:21:56 초기403 14·최종403 12·기타 미해결1; 게시 16 review-needed (접근 관련13, 상품 이용불가2, 주문서 미확인1). 9266034 정상 게시. 모델 단위 회복 두 회차 각각 0/16, 16:21:07~16:23:00 경쟁 Edge 결과 4/4 모두 access-check 실패(phase complete는 가격 성공 아님), 최종 1d7328b.
+- 이후 12/24 20:00:18~20:11:33 Whale 1.9.89 자연 16/16 정본 정확·접근차단0·누락0, checkout11 captured/5 missing, e9e7386 게시 CI 51573039386/51573625199/51573625228 모두 success. 서버측 403 근본 원인은 불명.
+- 12/25 07:00:06~07:11:19 Chrome 1.9.89 run6469b582f5054c208bc92bb7d8c372de, 정확 16/16, HTTP200 16, 초기/최종 차단·누락·미시도0, 인계 없음, Edge exact eligible1 ready. SHA256 D1439667900E1AFA92BE0EA5B8ADD8A3E31F468AB7B370E433E0C4F259BD87ED 영수증 일치. 주문서 12 captured, 4 buy button 미확인으로 품절 표시(SFG14-75-749N, 83N30046KR, AG14-I71M-972S, AG14-I71M-96C5); raw soldOut null, 실제 재고수량 추론 금지. 07:13:19 21a2e30 정상 push, 07:30 duplicate skip; Blue resolved16 retired8.
+- 07 경쟁 Chrome 07:20:06~07:23:06, 3/4 정상, BB1422SS-N은 product-identifiers-mismatch (실제 itemId 29616452905 / 정본 26858848404). 가격 비교 제외 정상, 125f445 정상 게시. 변환기가 실패 종류를 product-unavailable로 일괄 기록한 결함 별도 보완; 과거 데이터 강제 수정/재수집 및 카탈로그 자동 변경 없음.
+- Supplier 12/24 08시 파일 내부 집계 실제 12/22까지, csv_previous_day_missing; 08:05 validated_csv_missing, 11:00:43 grant→11:01:45 검증→11:02:05 017b180 게시, 14시 중복 생략. 12/25 Chrome 0.1.38 08:00:57 fresh CSV→08:01:14 c817d43 정상 게시, 집계일 12/24, 15개 총 재고768·일출고26·월출고503, Lenovo sku-not-found(미확인). 기존 검증/예약 동작 유지.
+- c817d43 CI 51682760426 Windows/Ubuntu/Pages, 51683267362 Cloudflare, 51683267209 Redwolf success; 내부4/외부4 HTTP200, snapshot07:11:19, 16모델 identity 및 own price/Supplier/competitor 필드 mismatch0, Redwolf HTTP200. 가격과 Supplier 기존 런타임/데이터·예약 변경 없음.
+
 ## 2026-12-23 12:47 KST — 1.9.89 최초 자연 수집·게시 최종 실증
 
 - 12시 Whale 1.9.89 run 57fc98d12251418788eb2ef37dab552a, 12:00:04.848~12:11:58.913 KST complete 16/16; 정본 전체 brand/mtm/productId/itemId/vendorItemId diff0, unique16, 16개 초기 HTTP200, 접근차단/누락/미시도/기타 미해결0, Edge fallback ready eligible=1, 인계 없음. Result SHA256 DCAAD1F441599CC39698A8FAA6638F1F551498FB91F00BE0C3591422A8725FF4 영수증 일치, catalog SHA256 4D6C1259E4E64ADD19E2589D0169FE0C2F5D4CD64A729629FB46A188A140F3E1 불변. Raw all ok=true, checkout captured14, missing2(buy-now-button-not-found: Acer PHN16-73-9581, Lenovo 83N30046KR); 게시 상태 현재가 직접 확인14·품절2, raw soldOut null이므로 재고 수량 추론 금지.

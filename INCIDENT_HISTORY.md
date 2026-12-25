@@ -1,5 +1,11 @@
 # Market Pulse — 장애·복구 기록 (INCIDENT_HISTORY)
 
+## 2026-12-24~25 — 접근 차단과 Supplier CSV 집계 지연
+
+- 12/24 15시 Chrome 첫 상품 403으로 중단, Edge 16모델 초기403 14·최종403 12 및 기타 미해결. 게시 16 review-needed로 운영 안전 유지. Blue 2회 각각 0/16, 이후 경쟁 4건 모두 access-check(가격 성공 아님). 20시 자연 Whale 16/16 차단0, 12/25 07시 Chrome 16/16 차단0, Blue resolved16 retired8. HTTP403 서버측 근본 원인 단정 금지; 추가 우회·강제수집 없음.
+- Supplier 12/24 08시 CSV 파일명과 실제 집계 다름(12/22까지만 수록), 유효 직전일 미존재로 정상 보류, 11시 유효 CSV 자연 재시도 성공. 12/25 08:01 정상 게시(집계 12/24). 수집 권한/인계/CSV 검증 안전 경계 유지.
+- 별도 12/25 07 경쟁모델 BB1422SS-N option itemId 불일치(정본과 다른 실제 ID), 가격·알림 제외 정상. 코드에서 사유를 product-unavailable로 뭉개는 진단 결함 재현; 두 고정 사유 보존 보완, unknown fallback 및 가격 차단 유지. 정확한 상품 옵션 승인 없이 카탈로그 자동 변경 금지.
+
 ## 2026-12-23 — 1.9.89 최종 자연 운용 회복 실증
 
 - 전일 Whale workerRestarted 및 Edge eligible0, 과거 sync timeout/로컬 Git fixture silent exit의 근본 원인은 단정하지 않는다. 보완 후 12시 Whale 실제 1.9.89 자연 회차 16/16 정본 일치, access blocked/missing/unattempted0, Edge eligible1 ready, 12:13:21 b2f24eb 정상 Git 게시 및 Windows/Ubuntu/Pages/CF4/Redwolf 모두 success. 실제 8 사이트 12:11:58 최신 16모델 가격·재고·경쟁/전체 payload 일치(설계 projection 제외), Blue 복구 대기0. 기존 운영 보호·예약 유지, 최초 자연 회차까지 검증 완료.
