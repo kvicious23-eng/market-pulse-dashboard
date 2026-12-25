@@ -7,7 +7,7 @@
 - [x] 격리 회귀 수정 전 실제 exit1(기대 access-check, 실제 product-unavailable). 수정 후 대상 fixture exit0, access-check/product-identifiers-mismatch/unknown fallback, 최종가 null·알림 false·이전 검증가·원본 상세 비게시. diff --check clean.
 - [x] PID14628 JS LF/CRLF 각56/56, PowerShell parser 및 BOM pass; 독립 child 방식 12/30 뒤 test-git-diagnostics child21456 exit1, stdout/stderr 없음. 잔여 temp fake-git.exe 및 Add-Type event800 확인, crash/hang/관련 차단 이벤트 없음; 원인 불명. 실제 CI와 동일한 한 PowerShell 5.1 실행에서 PID9612 30/30 (Git diagnostics 및 Native 포함) 실제 exit0, runtime437.45s. 기존 검증·Git/native 소스 변경/생략 없음.
 - [x] 데이터 검증 및 diff --check pass. 동일한 소스 결함 외 재수집·프로필/인증 변경 없음.
-- [ ] 안전 FF 및 실제 CI/8 사이트 확인 별도 기록.
+- [x] 09:50:18 세 잠금·실제 remote base c817d43·clean HEAD 확인, 64acb71 normal FF remote 및 HOST exit0; transaction 없음, Blue resolved16 retired8, 공급/경쟁/가격 예산 종결, 다음 11시 batch/12시 가격 보호. CI 51696945205 Windows/Ubuntu/Pages, CF51697390594 및 Redwolf51697390570 실제 success. PID13348 09:58:30 exit0, 8/8 HTTP200 07:11:19 snapshot 및 모든 16개 제품 필드 mismatch0(공개 사이트 GitHub Pages 문구 치환/redwolfPublic 제외, HTTP raw UTF8 명시), Redwolf HTTP200. 새 분류의 자연 경쟁 결과는 아직 미관측(정규 15시, 강제 수집 금지).
 
 ## 2026-12-23 — 가격 1.9.89 최초 정규 자연 회차 최종 QA
 

@@ -8,6 +8,8 @@
 - 07 경쟁 Chrome 07:20:06~07:23:06, 3/4 정상, BB1422SS-N은 product-identifiers-mismatch (실제 itemId 29616452905 / 정본 26858848404). 가격 비교 제외 정상, 125f445 정상 게시. 변환기가 실패 종류를 product-unavailable로 일괄 기록한 결함 별도 보완; 과거 데이터 강제 수정/재수집 및 카탈로그 자동 변경 없음.
 - Supplier 12/24 08시 파일 내부 집계 실제 12/22까지, csv_previous_day_missing; 08:05 validated_csv_missing, 11:00:43 grant→11:01:45 검증→11:02:05 017b180 게시, 14시 중복 생략. 12/25 Chrome 0.1.38 08:00:57 fresh CSV→08:01:14 c817d43 정상 게시, 집계일 12/24, 15개 총 재고768·일출고26·월출고503, Lenovo sku-not-found(미확인). 기존 검증/예약 동작 유지.
 - c817d43 CI 51682760426 Windows/Ubuntu/Pages, 51683267362 Cloudflare, 51683267209 Redwolf success; 내부4/외부4 HTTP200, snapshot07:11:19, 16모델 identity 및 own price/Supplier/competitor 필드 mismatch0, Redwolf HTTP200. 가격과 Supplier 기존 런타임/데이터·예약 변경 없음.
+- 보완 64acb716a6fceb9bb1d796708b4b4c8c02083bfe 09:50:18 KST 세 잠금/실제 remote base c817d43 확인 후 remote+HOST normal FF exit0. Windows 전체 실제 CI 동일 실행 30/30 exit0, JS LF/CRLF 각56/56, parser/BOM/data 검증 pass. 실제 CI 51696945205 Windows/Ubuntu/Pages success, 51697390594 Cloudflare4 publish/verify success, 51697390570 Redwolf publish/verify success. PID13348 09:58:30 exit0: 8/8 HTTP200 07:11:19 최신 16개 identity/own/Supplier/competitor/full product mismatch0(정상 공개 projection 및 명시 UTF8), Redwolf HTTP200. 새 분류 자연 실증은 향후 정상 경쟁 회차에서만 확인. 이전 검증된 3 worker 1.9.89·catalog16/16·observer/permission 및 Supplier0.1.38 보존, 변경된 확장 없음.
+
 
 ## 2026-12-23 12:47 KST — 1.9.89 최초 자연 수집·게시 최종 실증
 

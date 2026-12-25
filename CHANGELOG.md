@@ -4,6 +4,8 @@
 
 - `scripts/competitor-data.mjs`의 실패 변환이 실제 access-check/product-identifiers-mismatch를 product-unavailable로 덮는 현상을 재현하여 고정 allowlist로 보존하도록 보완. 기존 실패의 현재가격·차액/알림 차단, 날짜 있는 이전 검증가 및 미확인 사유 fallback 유지.
 - `scripts/test-competitor-history.mjs` 회귀: 두 사유 및 알 수 없는 사유, 실패 시 가격·알림 차단 및 원본 상세 ID 비게시, syncData에서 이전 검증가 보존 검증. 가격 확장 1.9.89, Supplier 0.1.38, 카탈로그, 가격/재고/경쟁 기존 데이터 및 정규 예약 불변. 추가 자연 경쟁모델 실행 때 새 분류 확인.
+- 실제 09:50:18 normal FF 64acb71, Windows/Ubuntu/Pages 51696945205, CF 51697390594 및 Redwolf 51697390570 성공, 09:58:30 실제 사이트 8/8 최신 16모델 전체 필드 일치(정상 projection 제외). 본 최종 기록은 문서-only.
+
 
 ## 2026-12-23 — 가격 1.9.89 최초 자연 회차 실증 완료
 
