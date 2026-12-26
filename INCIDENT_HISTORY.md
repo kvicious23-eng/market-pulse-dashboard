@@ -1,5 +1,7 @@
 # Market Pulse — 장애·복구 기록 (INCIDENT_HISTORY)
 
+- 19:48 전체 Windows 회귀 PID21980 exit1, 12/32 PASS 후 13번 test-git-diagnostics success stage에서 조기 종료(376.65s). 19:55 동일 소스 직접 호출 PID21980 재사용 exit0(5.37s). Application/Defender/AppLocker/CodeIntegrity 조회 관련 이벤트 미발견; 직접 원인 불명. 운영 Git/native 변화나 gate 우회 없음.
+
 ## 2026-12-26 — 내부 Pages 과도한 게시 범위 (실제 확인)
 - 저장소 루트 artifact로 운영문서 및 스크립트/manifest가 익명 HEAD HTTP200. 로컬 로그는 404. 비밀정보 노출 여부는 확인 안 됨. 후보에서 명시 허용 자산으로 축소 및 실제 제외 gate 추가; 운영 배포 전까지 완화되었다고 판단하지 않음.
 

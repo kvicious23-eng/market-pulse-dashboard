@@ -1,5 +1,8 @@
 # Market Pulse — 변경 전후 검증 체크리스트 (QA_CHECKLIST)
 
+- [x] 합본 PID15588 LF57/57 CRLF57/57, 4 market-data files exit0. PS32 명령 및 PS 파일 동일.
+- [ ] Windows 전체 12/32 다음 Git 진단 success 단계 exit1, 직접 실행만 exit0. 실제 전체 회귀 미통과, 원인 미확정. 20시 보호; 운영 변경과 CI/site proof 미수행.
+
 ## 2026-12-26 — Pages 범위 후보 검증
 - [x] 실제 기존 운영 파일 200, 로컬 로그 404 관찰; 후보 실제 artifact 30개 파일.
 - [x] 합성 fixture 허용 파일 exact bytes, 신규 brand, 비허용 파일 제외, 출력 덮어쓰기 거부, 누락 입력 거부, 제외 검증 404 통과/200 실패.

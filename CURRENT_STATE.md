@@ -1,5 +1,7 @@
 # Market Pulse — 현재 상태 (CURRENT_STATE)
 
+- 19:56 합본 후보 f2c6449 기준 LF/CRLF 57/57·4개 데이터 검증 exit0, PS parser/BOM PASS; 전체 Windows는 12/32 후 Git 진단 exit1(직접 독립 실행은 exit0). 운영 main c6b774d(19:54 확인), 20시 정규 보호, 미배포.
+
 ## 2026-12-26 19:53 KST — Pages 범위 추가 감사
 - 익명 HEAD 실제 HTTP200: PROJECT_RULES.md, CURRENT_STATE.md, scripts/run-scheduled-upload.ps1, chrome-extension/manifest.json, 기존 설치 ZIP. reports/scheduled-upload.log 404. 비밀 유출 확인 아님. 신규 allowlist staging 실제 30개 파일, 회귀에서 제외/바이트/신규 브랜드 확인. 운영 미반영.
 
