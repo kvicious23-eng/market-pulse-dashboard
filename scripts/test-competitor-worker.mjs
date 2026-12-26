@@ -3,10 +3,11 @@ import {readTestFile} from './test-source.mjs';
 const source=readTestFile('chrome-extension/competitor-worker.js','utf8'),policy=readTestFile('chrome-extension/scan-policy.js','utf8'),models=readTestFile('chrome-extension/competitor-models.js','utf8');
 const start=Date.parse('2026-11-04T08:35:00+09:00'),slot='2026-11-04T08:00+09:00';
 const targets=[1,2].map(i=>({brand:'Competitor',mtm:'CP-'+i,productId:String(i),itemId:String(i+10),vendorItemId:String(i+20),url:`https://www.coupang.com/vp/products/${i}?itemId=${i+10}&vendorItemId=${i+20}`,competitorKey:`${i}-${i+10}-${i+20}`}));
-async function run(browser,{blocked=false,budget=false,failed=false,saveFails=false,latePrice=false,mismatch=false}={}){
+async function run(browser,{blocked=false,budget=false,failed=false,saveFails=false,latePrice=false,mismatch=false,manual=false}={}){
  let clock=start,opens=0,clicks=0,resultWrites=0;const timers=new Map();let nextTimer=0,livenessCalls=0;const removed=[],files=[],writes=[],state={products:['untouched'],lastResult:{primary:true},lastRunSlot:slot};
  class Clock extends Date{constructor(...args){super(...(args.length?args:[clock]));}static now(){return clock;}}
  const q={version:1,firstPublishedAt:'2026-11-04T08:34:00+09:00',publicationDeadline:'2026-11-04T10:30:00+09:00',scope:'competitors',attempt:browser==='edge'?'edge':'primary',requestId:'b'.repeat(32),sourceRunId:'a'.repeat(32),initialCommit:'c'.repeat(40),sourceStartedAt:'2026-11-04T08:00:01+09:00',deadlineAt:new Date(budget?start+70000:Date.parse('2026-11-04T10:00:00+09:00')).toISOString(),scanSlot:slot,browser,targets:structuredClone(targets)};
+ if(manual){clock=Date.parse('2026-11-04T10:21:00+09:00');Object.assign(q,{mode:'manual',manualRequestedAt:new Date(clock).toISOString(),priorRequestId:'e'.repeat(32),deadlineAt:new Date(clock+15*60000).toISOString(),publicationDeadline:new Date(clock+25*60000).toISOString()});}
  const c={URL,Date:Clock,WORKER_INSTANCE_ID:'d'.repeat(32),navigator:{userAgent:browser==='edge'?'Edg/150':browser==='whale'?'Whale/5':'Chrome/150'},
   activeScanPromise:null,primaryPendingOperations:new Set(),fallbackCatalogPending:false,currentScheduledScanSlot:()=>slot,
   setInterval:(fn,ms)=>{assert.equal(ms,20000);timers.set(++nextTimer,fn);return nextTimer;},clearInterval:id=>timers.delete(id),
@@ -43,5 +44,11 @@ for(const browser of ['chrome','whale','edge']){
  r=await run(browser,{saveFails:true});assert.equal(r.result.saveStatus,'failed');assert.equal(r.result.results.length,2);const reply=await new Promise(resolve=>r.c.handleCompetitorPhase({action:'save-result',requestId:r.q.requestId},{url:'extension://competitor.html'},resolve));assert.equal(reply.ok,true);await r.c.activeScanPromise;assert.equal(r.state.competitorPhaseState.saveStatus,'saved');assert.equal(r.opens,2);assert.equal(r.clicks,2);assert.equal(r.files.filter(f=>f.filename.endsWith('-result.json')).length,1);
  r=await run(browser,{latePrice:true,blocked:true});assert.equal(r.result.stoppedReason,'budget');assert.equal(r.result.results.length,0);assert.equal(r.clicks,0);
  r=await run(browser);r.q.targets[0].vendorItemId='wrong';await assert.rejects(r.c.load(r.q.requestId),/identity/);
+}
+{
+ const r=await run('edge',{manual:true});assert.equal(r.result.mode,'manual');assert.equal(r.result.priorRequestId,r.q.priorRequestId);assert.equal(r.result.manualRequestedAt,r.q.manualRequestedAt);assert.equal(r.opens,2);assert.equal(r.clicks,2);
+ const manualQ=structuredClone(r.q);delete r.q.mode;await assert.rejects(r.c.load(r.q.requestId),/mode/);
+ Object.assign(r.q,manualQ,{priorRequestId:r.q.requestId});await assert.rejects(r.c.load(r.q.requestId),/window/);
+ Object.assign(r.q,manualQ,{deadlineAt:new Date(Date.parse(manualQ.manualRequestedAt)+16*60000).toISOString()});await assert.rejects(r.c.load(r.q.requestId),/window/);
 }
 console.log('Three-browser dedicated phase, primary file/catalogue/state isolation, one checkout per target, bounded budgets, direct access-stop and request identity passed.');

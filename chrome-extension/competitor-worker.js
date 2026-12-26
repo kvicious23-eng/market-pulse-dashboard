@@ -5,10 +5,14 @@ async function loadCompetitorRequest(nonce){
   const response=await withScanTimeout(fetch(chrome.runtime.getURL(`runtime/competitor-${nonce}.json`),{cache:'no-store'}),10000,'competitor-request-load');
   if(!response.ok)throw Error('competitor-request-missing');
   const q=await withScanTimeout(response.json(),5000,'competitor-request-json'),browser=/Edg\//.test(navigator.userAgent)?'edge':/Whale\//.test(navigator.userAgent)?'whale':'chrome';
+  const manual=q.mode==='manual';
+  const requested=Date.parse(q.manualRequestedAt),manualDeadline=Date.parse(q.deadlineAt),manualPublication=Date.parse(q.publicationDeadline);
+  if(manual&&(!/^[a-f0-9]{32}$/.test(q.priorRequestId||'')||q.priorRequestId===nonce||!Number.isFinite(requested)||requested<Date.parse(q.firstPublishedAt)||requested<=primaryScanDeadline(q.sourceStartedAt,q.scanSlot)||requested>Date.now()+120000||manualDeadline<=requested||manualDeadline>requested+15*60000||manualPublication>requested+25*60000||manualPublication>=nextScheduledScanTime(q.scanSlot)))throw Error('competitor-manual-window');
+  if(!manual&&(q.mode!==undefined||q.manualRequestedAt!==undefined||q.priorRequestId!==undefined))throw Error('competitor-request-mode');
   const times=[q.sourceStartedAt,q.deadlineAt,q.publicationDeadline,q.firstPublishedAt].map(Date.parse),cap=primaryScanDeadline(q.sourceStartedAt,q.scanSlot);
   if(q.version!==1||q.scope!=='competitors'||times.some(t=>!Number.isFinite(t))||!Number.isFinite(cap)||times[0]<Date.parse(q.scanSlot)||times[3]<times[0]||times[2]<times[1]||times[0]>Date.now()+120000||(q.browser==='edge')!==(q.attempt==='edge')||q.requestId!==nonce||q.browser!==browser||!['primary','edge'].includes(q.attempt)||q.scanSlot!==currentScheduledScanSlot()
     ||!/^[a-f0-9]{32}$/.test(q.sourceRunId||'')||!/^[a-f0-9]{40}$/.test(q.initialCommit||'')||!Array.isArray(q.targets)
-    ||Date.parse(q.deadlineAt)>cap||!Number.isFinite(Date.parse(q.deadlineAt)))throw Error('competitor-request-identity');
+    ||(!manual&&Date.parse(q.deadlineAt)>cap)||!Number.isFinite(Date.parse(q.deadlineAt)))throw Error('competitor-request-identity');
   const keys=new Set();
   for(const t of q.targets){const id=CompetitorModels.identity(t.url);if(t.competitorKey!==id.key||t.productId!==id.productId||t.itemId!==id.itemId||t.vendorItemId!==id.vendorItemId||keys.has(id.key))throw Error('competitor-target-identity');keys.add(id.key);}
   return q;
@@ -38,7 +42,7 @@ function startCompetitorLiveness(q){
 }
 async function runCompetitorCollection(q){
   const state={version:1,scope:'competitors',requestId:q.requestId,sourceRunId:q.sourceRunId,scanSlot:q.scanSlot,browser:q.browser,attempt:q.attempt,workerInstanceId:WORKER_INSTANCE_ID,
-    extensionVersion:chrome.runtime.getManifest().version,deadlineAt:q.deadlineAt,startedAt:new Date().toISOString(),running:true,completed:0,total:q.targets.length};
+    ...(q.mode==='manual'?{mode:q.mode,manualRequestedAt:q.manualRequestedAt,priorRequestId:q.priorRequestId}:{}),extensionVersion:chrome.runtime.getManifest().version,deadlineAt:q.deadlineAt,startedAt:new Date().toISOString(),running:true,completed:0,total:q.targets.length};
   const results=[],windowState={windowId:null,anchorTabIds:[]};let stoppedReason=null;
   const stopLiveness=startCompetitorLiveness(q);
   const expired=()=>Date.now()>=Date.parse(q.deadlineAt);

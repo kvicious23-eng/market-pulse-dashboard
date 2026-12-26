@@ -74,6 +74,10 @@ export function syncData(repo,catalog,{queue=null,result=null,migrate=false}={})
   const h=readHistory(repo,{allowRetired:migrate}),historyKeys=new Set(h.rows.map(historyKey)),writes=[];
   if(result){
     if(!queue||!/^[a-f0-9]{32}$/.test(queue.sourceRunId||'')||!/^[a-f0-9]{32}$/.test(queue.requestId||'')||result.version!==1||result.scope!=='competitors'||result.sourceRunId!==queue.sourceRunId||result.scanSlot!==queue.scanSlot||result.terminal!==true||result.requestId!==queue.requestId||result.browser!==queue.browser||result.deadlineAt!==queue.deadlineAt||!Array.isArray(result.results)||result.total!==queue.targets.length)throw Error('Competitor result identity mismatch');
+    if(queue.mode==='manual'){
+      const requested=Date.parse(queue.manualRequestedAt),deadline=Date.parse(queue.deadlineAt),publication=Date.parse(queue.publicationDeadline);
+      if(result.mode!=='manual'||result.manualRequestedAt!==queue.manualRequestedAt||result.priorRequestId!==queue.priorRequestId||!/^[a-f0-9]{32}$/.test(queue.priorRequestId||'')||queue.priorRequestId===queue.requestId||!Number.isFinite(requested)||requested<Date.parse(queue.firstPublishedAt)||Date.parse(result.startedAt)<requested||deadline<=requested||deadline>requested+15*60000||publication>requested+25*60000)throw Error('Competitor manual provenance mismatch');
+    }else if(queue.mode!==undefined||result.mode!==undefined||queue.manualRequestedAt!==undefined||result.manualRequestedAt!==undefined||queue.priorRequestId!==undefined||result.priorRequestId!==undefined)throw Error('Competitor result mode mismatch');
     if([result.startedAt,result.completedAt,queue.firstPublishedAt,queue.deadlineAt,queue.publicationDeadline].some(t=>!Number.isFinite(Date.parse(t))))throw Error('Competitor result time missing/invalid');
     if(!Array.isArray(queue.targets)||new Set(queue.targets.map(t=>t.competitorKey)).size!==queue.targets.length)throw Error('Competitor queue targets malformed');
     for(const t of queue.targets){const id=models.identity(t.url);if(t.competitorKey!==id.key||['productId','itemId','vendorItemId'].some(k=>t[k]!==id[k]))throw Error('Competitor queue identity mismatch');}
@@ -110,7 +114,7 @@ export function syncData(repo,catalog,{queue=null,result=null,migrate=false}={})
         // Drop a legacy field from retained/pending snapshots as well as new offers.
         if(o.shipping!=null&&o.shipping!==0)throw Error("Legacy competitor snapshot requires review");
         delete o.shipping;
-        if(row)o.collectionEvidence={browser:result.browser,extensionVersion:result.extensionVersion||null,requestId:queue.requestId,sourceRunId:queue.sourceRunId,checkedAt:row.checkedAt};
+        if(row)o.collectionEvidence={browser:result.browser,extensionVersion:result.extensionVersion||null,requestId:queue.requestId,sourceRunId:queue.sourceRunId,checkedAt:row.checkedAt,...(queue.mode==='manual'?{mode:queue.mode,manualRequestedAt:queue.manualRequestedAt,priorRequestId:queue.priorRequestId}:{})};
         o={...o,brand:c.brand,model:c.model,seller:c.model,note:c.note,comparisonSlot:skipped?(old?.comparisonSlot||null):(d.meta.collectionEvidence?.scanSlot||null),phaseState:skipped?'scheduled-reference':retain||row?'collected':queue?'not-collected':'pending'};
         if(old&&!o.alertEligible){const last=old.alertEligible?old.finalPrice:old.lastVerifiedFinalPrice;if(Number.isFinite(last)){o.lastVerifiedFinalPrice=last;o.lastVerifiedPriceCheckedAt=old.alertEligible?old.priceCheckedAt:old.lastVerifiedPriceCheckedAt;}}
         if(row||queue){
@@ -122,7 +126,7 @@ export function syncData(repo,catalog,{queue=null,result=null,migrate=false}={})
       // The retired comparison channels can never be restored by an old scan.
       p.offers=(p.offers||[]).filter(o=>o.role==='mine');p.references=[];touched=true;
     }
-    if(touched){if(migrate)d.meta.publishedAt=new Date().toISOString();delete d.meta.monitoring.competitionLastAttemptAt;delete d.meta.monitoring.competitionConfigurationStatus;d.meta.comparisonBasis='사용자가 지정한 쿠팡 경쟁모델의 가격 구성과 실제 확인시각 비교';d.meta.exclusions='품절·수집 오류·이전 회차 가격은 현재 순위와 차액에서 제외. 카드사별 조건은 개별 확인.';d.meta.monitoring.competitionValidationStatus='coupang-models';d.meta.competitorPhase={scanSlot:d.meta.collectionEvidence?.scanSlot||null,state:skipped?'scheduled-skip':queue?(result?.stoppedReason?'partial':'complete'):(d.products.some(p=>p.competitorModels.some(o=>o.phaseState==='pending'))?'waiting':'complete'),count:d.products.reduce((n,p)=>n+p.competitorModels.length,0),sourceRunId:queue?.sourceRunId||null,completedAt:result?.completedAt||null};writes.push([file,d]);}
+    if(touched){if(migrate)d.meta.publishedAt=new Date().toISOString();delete d.meta.monitoring.competitionLastAttemptAt;delete d.meta.monitoring.competitionConfigurationStatus;d.meta.comparisonBasis='사용자가 지정한 쿠팡 경쟁모델의 가격 구성과 실제 확인시각 비교';d.meta.exclusions='품절·수집 오류·이전 회차 가격은 현재 순위와 차액에서 제외. 카드사별 조건은 개별 확인.';d.meta.monitoring.competitionValidationStatus='coupang-models';d.meta.competitorPhase={scanSlot:d.meta.collectionEvidence?.scanSlot||null,state:skipped?'scheduled-skip':queue?(result?.stoppedReason?'partial':'complete'):(d.products.some(p=>p.competitorModels.some(o=>o.phaseState==='pending'))?'waiting':'complete'),count:d.products.reduce((n,p)=>n+p.competitorModels.length,0),sourceRunId:queue?.sourceRunId||null,completedAt:result?.completedAt||null,...(queue?.mode==='manual'?{mode:queue.mode,manualRequestedAt:queue.manualRequestedAt,priorRequestId:queue.priorRequestId,requestId:queue.requestId}:{})};writes.push([file,d]);}
   }
   // All identity, time, catalogue and history validation precedes writes.
   for(const [file,d] of writes)writeData(file,d);writeHistory(repo,h);

@@ -33,6 +33,11 @@ try{
  sameSlotNewOwn.meta.collectionEvidence.runId=q.sourceRunId;fs.writeFileSync(file,'window.MARKET_DATA = '+JSON.stringify(sameSlotNewOwn)+';');
  syncData(root,catalog,{queue:q,result});assert.equal(readHistory(root).rows.length,2,'Repeated publication is idempotent');
  const renamed={products:catalog.products.map(p=>({...p,competitors:p.competitors.map(c=>({...c,model:'Renamed'}))}))};syncData(root,renamed,{queue:q,result});assert.equal(readHistory(root).rows.length,2,'Renaming a link cannot duplicate a collected history event');
+ const manualQ={...q,mode:'manual',requestId:'1'.repeat(32),priorRequestId:q.requestId,manualRequestedAt:'2026-11-04T10:21:00+09:00',deadlineAt:'2026-11-04T10:36:00+09:00',publicationDeadline:'2026-11-04T10:46:00+09:00'};
+ const manualResult={...result,...manualQ,startedAt:'2026-11-04T10:22:00+09:00',completedAt:'2026-11-04T10:25:00+09:00',results:[{...row,checkedAt:'2026-11-04T10:24:00+09:00'}]};
+ assert.throws(()=>syncData(root,catalog,{queue:manualQ,result:{...manualResult,priorRequestId:'2'.repeat(32)}}),/manual provenance/);
+ syncData(root,catalog,{queue:manualQ,result:manualResult});assert.equal(read().meta.competitorPhase.mode,'manual');assert.equal(read().products[0].competitorModels[0].collectionEvidence.priorRequestId,q.requestId);assert.equal(read().products[0].competitorModels[0].collectionEvidence.requestId,manualQ.requestId);
+ assert.deepEqual(read().products[0].offers[0],mine);assert.deepEqual(read().products[0].supplierMetrics,{stock:17});
  const previous=fs.readFileSync(file,'utf8');assert.throws(()=>syncData(root,catalog,{queue:q,result:{...result,requestId:'wrong'}}));assert.equal(fs.readFileSync(file,'utf8'),previous);
  assert.throws(()=>syncData(root,catalog,{queue:q,result:{...result,results:[{...row,vendorItemId:'9'}]}}));
  assert.throws(()=>syncData(root,catalog,{queue:q,result:{...result,results:[{...row,checkedAt:'2026-11-04T10:01:00+09:00'}]}}));
