@@ -1,5 +1,10 @@
 # Market Pulse — 변경 전후 검증 체크리스트 (QA_CHECKLIST)
 
+## 2026-12-26 20:39 KST — 시스템 감사 최종 후보 전체 회귀 통과
+- 합본 6b60ca4의 실제 CI 방식 직접 Windows fixture 32/32, PID16528 exit0 (435.47s), 이전 Git 진단 간헐 실패 재현 안 됨; 원인 확정 아님. JS LF/CRLF 각57/57, parser/BOM 및 데이터4개 검증 PASS. 진단 결함·Pages 허용 목록 수정, 가격1.9.91/Supplier0.1.38 및 예약/식별자/가격 계산 변경 없음.
+- 20시 실제 Whale 1.9.91 16/16 complete, 20:11:12 종료, 원본681514237f004b3bac58e9c1cce00175 SHA256 A9F6CA0396236549A2903D61BD8D23B4FAD78628D18F75BB4E454E434A516BDD. 완료 dispatch 및 20:30 작업의 worker 조기 종료 관찰, 현재 원래 budget failed/nonexhausted deadline22:12:11; 원인 미확정. 기존 정상 재시도·원본 및 예산 유지, 강제 재수집 없음. 운영 FF/CI/실제 게시 확인 별도 기록 예정.
+
+
 - [x] 합본 PID15588 LF57/57 CRLF57/57, 4 market-data files exit0. PS32 명령 및 PS 파일 동일.
 - [ ] Windows 전체 12/32 다음 Git 진단 success 단계 exit1, 직접 실행만 exit0. 실제 전체 회귀 미통과, 원인 미확정. 20시 보호; 운영 변경과 CI/site proof 미수행.
 

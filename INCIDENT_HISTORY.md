@@ -1,5 +1,10 @@
 # Market Pulse — 장애·복구 기록 (INCIDENT_HISTORY)
 
+## 2026-12-26 20:39 KST — 시스템 감사 최종 후보 전체 회귀 통과
+- 합본 6b60ca4의 실제 CI 방식 직접 Windows fixture 32/32, PID16528 exit0 (435.47s), 이전 Git 진단 간헐 실패 재현 안 됨; 원인 확정 아님. JS LF/CRLF 각57/57, parser/BOM 및 데이터4개 검증 PASS. 진단 결함·Pages 허용 목록 수정, 가격1.9.91/Supplier0.1.38 및 예약/식별자/가격 계산 변경 없음.
+- 20시 실제 Whale 1.9.91 16/16 complete, 20:11:12 종료, 원본681514237f004b3bac58e9c1cce00175 SHA256 A9F6CA0396236549A2903D61BD8D23B4FAD78628D18F75BB4E454E434A516BDD. 완료 dispatch 및 20:30 작업의 worker 조기 종료 관찰, 현재 원래 budget failed/nonexhausted deadline22:12:11; 원인 미확정. 기존 정상 재시도·원본 및 예산 유지, 강제 재수집 없음. 운영 FF/CI/실제 게시 확인 별도 기록 예정.
+
+
 - 19:48 전체 Windows 회귀 PID21980 exit1, 12/32 PASS 후 13번 test-git-diagnostics success stage에서 조기 종료(376.65s). 19:55 동일 소스 직접 호출 PID21980 재사용 exit0(5.37s). Application/Defender/AppLocker/CodeIntegrity 조회 관련 이벤트 미발견; 직접 원인 불명. 운영 Git/native 변화나 gate 우회 없음.
 
 ## 2026-12-26 — 내부 Pages 과도한 게시 범위 (실제 확인)
