@@ -18,10 +18,14 @@ window.MARKET_DATA = {
     },
     "competitorPhase": {
       "scanSlot": "2026-12-26T15:00+09:00",
-      "state": "partial",
+      "state": "complete",
       "count": 0,
       "sourceRunId": "6cee3fc9da014623b8a7465e5a79bfcf",
-      "completedAt": "2026-12-26T08:00:05.7173577+00:00"
+      "completedAt": "2026-12-26T09:12:28.912Z",
+      "mode": "manual",
+      "manualRequestedAt": "2026-12-26T09:10:24.4195627+00:00",
+      "priorRequestId": "9a596aedaf64477cb30372d14e67e835",
+      "requestId": "8c2fa18163754dcbb044b450711ce971"
     },
     "priceCalculationPolicy": "product-page-v1",
     "pricePolicyAppliedAt": "2026-11-16T05:25:29.445Z",
