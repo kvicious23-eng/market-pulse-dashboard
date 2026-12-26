@@ -18,10 +18,10 @@ window.MARKET_DATA = {
     },
     "competitorPhase": {
       "scanSlot": "2026-12-26T15:00+09:00",
-      "state": "waiting",
+      "state": "partial",
       "count": 4,
-      "sourceRunId": null,
-      "completedAt": null
+      "sourceRunId": "6cee3fc9da014623b8a7465e5a79bfcf",
+      "completedAt": "2026-12-26T08:00:05.7173577+00:00"
     },
     "priceCalculationPolicy": "product-page-v1",
     "pricePolicyAppliedAt": "2026-11-16T05:25:29.451Z",
@@ -254,7 +254,7 @@ window.MARKET_DATA = {
           "alertEligible": false,
           "cardBenefitStatus": "unverified",
           "checkoutDiscountStatus": "missing",
-          "status": "경쟁모델 업데이트 중",
+          "status": "시간 내 미수집",
           "collectionStatus": "review-needed",
           "collectionIssue": "competitor-pending",
           "priceCheckedAt": "2026-12-26 07:18:48",
@@ -294,7 +294,7 @@ window.MARKET_DATA = {
           "brand": "HP",
           "note": "i5-13420H/RTX3050/8GB/512GB/FD",
           "comparisonSlot": "2026-12-26T15:00+09:00",
-          "phaseState": "pending",
+          "phaseState": "not-collected",
           "lastVerifiedFinalPrice": 1318000,
           "lastVerifiedPriceCheckedAt": "2026-12-26 07:18:48"
         },
@@ -315,7 +315,7 @@ window.MARKET_DATA = {
           "alertEligible": false,
           "cardBenefitStatus": "unverified",
           "checkoutDiscountStatus": "missing",
-          "status": "경쟁모델 업데이트 중",
+          "status": "시간 내 미수집",
           "collectionStatus": "review-needed",
           "collectionIssue": "competitor-pending",
           "priceCheckedAt": "2026-12-26 07:19:34",
@@ -355,7 +355,7 @@ window.MARKET_DATA = {
           "brand": "HP",
           "note": "i5-13420H/RTX3050/16GB/512GB/FD",
           "comparisonSlot": "2026-12-26T15:00+09:00",
-          "phaseState": "pending",
+          "phaseState": "not-collected",
           "lastVerifiedFinalPrice": 1348000,
           "lastVerifiedPriceCheckedAt": "2026-12-26 07:19:34"
         }
@@ -487,7 +487,7 @@ window.MARKET_DATA = {
           "alertEligible": false,
           "cardBenefitStatus": "unverified",
           "checkoutDiscountStatus": "missing",
-          "status": "경쟁모델 업데이트 중",
+          "status": "시간 내 미수집",
           "collectionStatus": "review-needed",
           "collectionIssue": "competitor-pending",
           "priceCheckedAt": "2026-12-26 07:17:16",
@@ -502,7 +502,7 @@ window.MARKET_DATA = {
           "brand": "Basics",
           "note": "N100/8GB/256GB/Win11",
           "comparisonSlot": "2026-12-26T15:00+09:00",
-          "phaseState": "pending",
+          "phaseState": "not-collected",
           "lastVerifiedFinalPrice": 544440,
           "lastVerifiedPriceCheckedAt": "2026-12-24 07:19:36",
           "couponDiscount": null,
@@ -528,7 +528,7 @@ window.MARKET_DATA = {
           "alertEligible": false,
           "cardBenefitStatus": "unverified",
           "checkoutDiscountStatus": "missing",
-          "status": "경쟁모델 업데이트 중",
+          "status": "시간 내 미수집",
           "collectionStatus": "review-needed",
           "collectionIssue": "competitor-pending",
           "priceCheckedAt": "2026-12-26 07:18:02",
@@ -570,7 +570,7 @@ window.MARKET_DATA = {
           "brand": "Lenovo",
           "note": "N150/8GB/256GB/Win11",
           "comparisonSlot": "2026-12-26T15:00+09:00",
-          "phaseState": "pending",
+          "phaseState": "not-collected",
           "lastVerifiedFinalPrice": 699000,
           "lastVerifiedPriceCheckedAt": "2026-12-26 07:18:02"
         }
