@@ -20,6 +20,9 @@ on:
       - "scripts/public-brand-hosts.mjs"
       - "scripts/brand-public-sites.mjs"
       - "scripts/build-public-dashboard.mjs"
+      - "scripts/build-internal-pages.mjs"
+      - "downloads/**"
+      - "redwolf/**"
       - "scripts/verify-public-dashboard.mjs"
       # All Windows entry points, shared helpers and PS regression tests are gates.
       - "scripts/*.ps1"
@@ -281,11 +284,13 @@ jobs:
       - uses: actions/configure-pages@v6
         with:
           enablement: true
+      - name: Build exact internal dashboard artifact
+        run: node scripts/build-internal-pages.mjs "${{ runner.temp }}/market-pulse-pages"
       - uses: actions/upload-pages-artifact@v5
         id: pages_artifact
         with:
           name: ${{ env.PAGES_ARTIFACT_NAME }}
-          path: .
+          path: ${{ runner.temp }}/market-pulse-pages
       - name: Wait for Pages artifact to become visible
         env:
           GH_TOKEN: ${{ github.token }}
@@ -353,3 +358,5 @@ jobs:
           exit 1
       - name: Verify actual published internal snapshot
         run: node scripts/pages-deploy-guard.mjs verify
+      - name: Verify operational files are excluded from actual Pages
+        run: node scripts/build-internal-pages.mjs verify-excluded

@@ -1,5 +1,8 @@
 # Market Pulse — 현재 상태 (CURRENT_STATE)
 
+## 2026-12-26 19:53 KST — Pages 범위 추가 감사
+- 익명 HEAD 실제 HTTP200: PROJECT_RULES.md, CURRENT_STATE.md, scripts/run-scheduled-upload.ps1, chrome-extension/manifest.json, 기존 설치 ZIP. reports/scheduled-upload.log 404. 비밀 유출 확인 아님. 신규 allowlist staging 실제 30개 파일, 회귀에서 제외/바이트/신규 브랜드 확인. 운영 미반영.
+
 ## 2026-12-26 19:48 KST — 시스템 감사 진행 (격리 후보)
 - HOST와 추적 브랜치 c6b774d clean(19:42), 실제 운영 가격 1.9.91, Supplier 0.1.38. 최근 실제 18:19:51 8개 사이트 16개 데이터 일치; 경쟁 4개 시도/검증 0개. 20시 정규 보호.
 - 공유 로그 잠금 결함 가격/Supplier 재현 및 격리 보완, Blue 독립 ledger 유지 테스트 통과. 전체 후보 회귀 PID21980 진행 중; 운영 미반영. [감사 근거](SYSTEM_AUDIT_2026-12-26.md).

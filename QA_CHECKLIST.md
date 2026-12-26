@@ -1,5 +1,10 @@
 # Market Pulse — 변경 전후 검증 체크리스트 (QA_CHECKLIST)
 
+## 2026-12-26 — Pages 범위 후보 검증
+- [x] 실제 기존 운영 파일 200, 로컬 로그 404 관찰; 후보 실제 artifact 30개 파일.
+- [x] 합성 fixture 허용 파일 exact bytes, 신규 brand, 비허용 파일 제외, 출력 덮어쓰기 거부, 누락 입력 거부, 제외 검증 404 통과/200 실패.
+- [ ] 최종 후보 LF/CRLF 및 실제 CI, 최신 8사이트 내용 및 제외 6경로 HTTP404/410 검증.
+
 ## 2026-12-26 — 시스템 감사 후보 검증
 - [x] 실제 공유 로그 배타 잠금: 가격 before exit1/importer0, after exit0/importer1; 실제 실패 exit1/importer1; transcript 불가 exit0/importer1 (PID23392).
 - [x] Supplier before exit1/failed/attempt1/publish0 PID13596; after exit0/published/attempt1/publish1, Blue completion 오류 후 ledger 1회 exit0 PID25248.
