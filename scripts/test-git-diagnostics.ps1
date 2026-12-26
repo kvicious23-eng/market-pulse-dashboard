@@ -10,7 +10,7 @@ try{
   $env:MARKET_PULSE_UPLOAD_DEADLINE=$null
   $fake=Join-Path $root 'fake-git.exe'
   Write-Host 'Git diagnostic fixture stage: compile-fixture'
-  Add-Type -TypeDefinition @'
+  $fixtureSource=@'
 using System;
 using System.Threading;
 public class FakeDiagnosticGit {
@@ -32,7 +32,27 @@ public class FakeDiagnosticGit {
     Thread.Sleep(30000);return 0;
   }
 }
-'@ -OutputAssembly $fake -OutputType ConsoleApplication
+'@
+  # Keep dynamic compilation in a distinct process. The test executable is
+  # admitted only after the compiler has exited successfully and the file is
+  # readable; all runtime assertions below still use the real Git wrapper.
+  $sourceFile=Join-Path $root 'fake-git.cs'
+  $compilerFile=Join-Path $root 'compile-fixture.ps1'
+  [IO.File]::WriteAllText($sourceFile,$fixtureSource,[Text.UTF8Encoding]::new($false))
+  [IO.File]::WriteAllText($compilerFile,('param([string]$Source,[string]$Output)' + [Environment]::NewLine + '$ErrorActionPreference=''Stop''; Add-Type -TypeDefinition ([IO.File]::ReadAllText($Source)) -OutputAssembly $Output -OutputType ConsoleApplication'),[Text.UTF8Encoding]::new($true))
+  $compiler=New-Object Diagnostics.Process
+  $compilerStarted=$false
+  try {
+    $compiler.StartInfo.FileName=Join-Path $PSHOME 'powershell.exe'
+    $compiler.StartInfo.Arguments=(@('-NoLogo','-NoProfile','-NonInteractive','-File',$compilerFile,$sourceFile,$fake)|ForEach-Object {ConvertTo-MarketPulseArgument ([string]$_)}) -join ' '
+    $compiler.StartInfo.UseShellExecute=$false
+    $compiler.StartInfo.CreateNoWindow=$true
+    [void]$compiler.Start();$compilerStarted=$true
+    if(-not $compiler.WaitForExit(30000)){throw 'Synthetic Git compiler timed out'}
+    Check ($compiler.ExitCode -eq 0) ('Synthetic Git compiler exit '+$compiler.ExitCode)
+  }finally{if($compilerStarted -and -not $compiler.HasExited){Stop-MarketPulseProcessTree $compiler};$compiler.Dispose()}
+  Check ((Test-Path -LiteralPath $fake -PathType Leaf) -and (Get-Item -LiteralPath $fake).Length -gt 0) 'Synthetic Git executable missing'
+  Write-Host ('Synthetic Git executable SHA256: '+(Get-FileHash -LiteralPath $fake -Algorithm SHA256).Hash)
   Write-Host 'Git diagnostic fixture stage: compiled'
   $ExpectedSlotStart='2026-12-18T07:00+09:00'
   Write-Host 'Git diagnostic fixture stage: success'
