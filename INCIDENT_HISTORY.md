@@ -1,5 +1,10 @@
 # Market Pulse — 장애·복구 기록 (INCIDENT_HISTORY)
 
+## 2026-12-26 20:47 KST — 감사 보완 운영 반영 및 실제 CI 장애
+- 정상 FF PID22184 exit0: GitHub main/HOST 68a3b20 동일 clean (20:40). 세 운영 잠금 및 실제 원격 base 확인. 브라우저 1.9.91/Supplier 0.1.38, 상품 ID, 예약, 기존 데이터·queue·budget 변경 없음.
+- 실제 CI 51942477871: Ubuntu update success, Windows JavaScript LF/CRLF step failure, 이후 Windows fixtures 및 Pages skipped. Anonymous job logs HTTP403; 원인 미확정. Node24 HOST 기존 LF/CRLF57/57, 별도 공식 checksum 확인 Node22.24.0 exact 68a3b20 PID26056 LF/CRLF57/57 exit0. CI 불일치 재현 안 됨. 정상 문서 커밋의 CI 재검증, 게이트 우회 없음.
+- 20:46 확인: 20시 Whale 16개 결과 원본 보존, 20:30 upload exit1 이후 실제 재시도 미관찰, budget failed/nonexhausted deadline22:12:11 유지. 운영 웹사이트 게시 및 제외 경로 6개, 최신 데이터 실제 일치 아직 미확인. 강제 재수집/재게시 및 예산 초기화 없음.
+
 ## 2026-12-26 20:39 KST — 시스템 감사 최종 후보 전체 회귀 통과
 - 합본 6b60ca4의 실제 CI 방식 직접 Windows fixture 32/32, PID16528 exit0 (435.47s), 이전 Git 진단 간헐 실패 재현 안 됨; 원인 확정 아님. JS LF/CRLF 각57/57, parser/BOM 및 데이터4개 검증 PASS. 진단 결함·Pages 허용 목록 수정, 가격1.9.91/Supplier0.1.38 및 예약/식별자/가격 계산 변경 없음.
 - 20시 실제 Whale 1.9.91 16/16 complete, 20:11:12 종료, 원본681514237f004b3bac58e9c1cce00175 SHA256 A9F6CA0396236549A2903D61BD8D23B4FAD78628D18F75BB4E454E434A516BDD. 완료 dispatch 및 20:30 작업의 worker 조기 종료 관찰, 현재 원래 budget failed/nonexhausted deadline22:12:11; 원인 미확정. 기존 정상 재시도·원본 및 예산 유지, 강제 재수집 없음. 운영 FF/CI/실제 게시 확인 별도 기록 예정.
