@@ -6,7 +6,7 @@ $folder=Join-Path ([Environment]::GetFolderPath('UserProfile')) 'Downloads\Marke
 if(-not(Get-CommonProtocolId $Slot) -or $Slot -cne (Get-ScanRecoverySlot)){throw 'Common primary slot is not current'}
 $lock=New-Object Threading.Mutex($false,('Local\MarketPulse.CommonStart.'+(Get-ScanSlotKey $Slot)));$held=$false
 $log=Join-Path $RepoPath 'reports\scan-watchdog.log'
-function Write-CommonLog([string]$Text){Add-Content $log -Encoding UTF8 -Value "[$([DateTimeOffset]::Now.ToString('o'))] Slot=$Slot; common primary: $Text"}
+function Write-CommonLog([string]$Text){Write-MarketPulseOperationLog $log "[$([DateTimeOffset]::Now.ToString('o'))] Slot=$Slot; common primary: $Text"}
 try{
  try{$held=$lock.WaitOne(0)}catch [Threading.AbandonedMutexException]{$held=$true};if(-not $held){return}
  $edge=Read-EdgeOwnership $RepoPath $Slot

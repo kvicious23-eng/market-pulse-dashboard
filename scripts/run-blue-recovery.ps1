@@ -14,8 +14,8 @@ try {
   try{$held=$mutex.WaitOne(0)}catch [Threading.AbandonedMutexException]{$held=$true};if(-not $held){return}
   # The same one-minute poll starts verified own publication before its :30 backup.
   try{if(Invoke-CompletionUpload $RepoPath $folder (Get-ScanRecoverySlot)){return}}
-  catch{Add-Content $log -Encoding UTF8 -Value "$([DateTimeOffset]::UtcNow.ToString('o')) Completion upload deferred: $($_.Exception.Message)"}
-  try {Confirm-BlueIssueLedger $RepoPath $folder}catch{Add-Content $log -Encoding UTF8 -Value "$([DateTimeOffset]::UtcNow.ToString('o')) Issue ledger awaiting a matching public snapshot: $($_.Exception.Message)"}
+  catch{Write-MarketPulseOperationLog $log "$([DateTimeOffset]::UtcNow.ToString('o')) Completion upload deferred: $($_.Exception.Message)"}
+  try {Confirm-BlueIssueLedger $RepoPath $folder}catch{Write-MarketPulseOperationLog $log "$([DateTimeOffset]::UtcNow.ToString('o')) Issue ledger awaiting a matching public snapshot: $($_.Exception.Message)"}
   $competitorSlot=Get-ScanRecoverySlot
   $cq=if($competitorSlot){Read-ScanRecoveryJson (Get-CompetitorQueuePath $RepoPath $competitorSlot)}else{$null}
   if($cq -and $cq.state -cin @('starting','collecting','publishing')){Invoke-CompetitorPhase $RepoPath $folder;return}
@@ -66,11 +66,11 @@ try {
       return
     } catch {
       # A malformed date/property in one queue must not stop later queues.
-      if(-not $q){Add-Content $log -Encoding UTF8 -Value "$([DateTimeOffset]::UtcNow.ToString('o')) Queue=$($file.Name); unreadable queue: $($_.Exception.Message)";continue}
+      if(-not $q){Write-MarketPulseOperationLog $log "$([DateTimeOffset]::UtcNow.ToString('o')) Queue=$($file.Name); unreadable queue: $($_.Exception.Message)";continue}
       $q|Add-Member lastError $_.Exception.Message -Force
       if($q.lastError -eq 'blue-publication-superseded'){$q.state='superseded'}
       $q|Add-Member nextCheckAt ([DateTimeOffset]::UtcNow.AddMinutes(1).ToString('o')) -Force;Write-ModelEdgeJson $file.FullName $q
-      Add-Content $log -Encoding UTF8 -Value "$($now.ToString('o')) Slot=$($q.scanSlot); deferred recovery: $($q.lastError)"
+      Write-MarketPulseOperationLog $log "$($now.ToString('o')) Slot=$($q.scanSlot); deferred recovery: $($q.lastError)"
     }
   }
   Invoke-CompetitorPhase $RepoPath $folder

@@ -227,6 +227,6 @@ function Invoke-CompetitorPhase([string]$RepoPath,[string]$Folder){
    }
    Start-CompetitorPage $q $RepoPath 'status';$q.state='collecting'
   }
- }catch{$q.lastError=$_.Exception.Message;if($q.lastError -match 'superseded'){$q.state='superseded'};Add-Content (Join-Path $RepoPath 'reports\competitor-phase.log') -Encoding UTF8 -Value ($now.ToString('o')+' '+$q.lastError)}
+ }catch{$q.lastError=$_.Exception.Message;if($q.lastError -match 'superseded'){$q.state='superseded'};Write-MarketPulseOperationLog (Join-Path $RepoPath 'reports\competitor-phase.log') ($now.ToString('o')+' '+$q.lastError)}
  finally{$q.nextCheckAt=$now.AddMinutes(1).ToString('o');Write-ScanRecoveryJson $path $q}
 }

@@ -1,5 +1,9 @@
 # Market Pulse — 버전 및 문서 변경 이력 (CHANGELOG)
 
+## 2026-12-26 — 시스템 감사 격리 후보 (버전 변경 없음)
+- 가격 업로드의 공유 로그와 transcript 분리, 프로세스별 fallback. 가격 시작/Blue/경쟁/재고 게시·재시도·resume 진단 실패 비치명 처리. 데이터 및 운영 예산·잠금·비즈니스 상태 검증 변경 없음. 신규 Windows 회귀 2개 및 CI 대상 추가. 운영 미반영, 전체 검증 진행 중.
+
+
 ## 2026-12-26 - 1.9.91 manual competitor operational evidence (18:20 KST)
 - Source d4af5dcbe58a2d09b6af3a0d25bca9bb879cbbfa deployed by normal main/remote and HOST fast-forward; maintenance receipt reports/price1991-maintenance-20261226.json confirms Chrome, Whale and ordinary Edge Default fresh actual worker 1.9.91 at 18:04:55 KST, 16 exact canonical identities and existing alarm/permission policy. Edge developer mode true, Supplier 0.1.38, registered identifiers, catalog and scheduled tasks preserved. 18:00 Supplier batch natural duplicate skip (already queued), no interference.
 - Exact-source regression PID9056: JS LF 56/56, CRLF 56/56, PowerShell parser and BOM PASS, direct Windows workflow 30/30 exit 0 (435.15 s; full process 480.89 s). Earlier nested Git-diagnostics fixture exited silently 1; direct unchanged assertions and complete workflow passed. Root cause unconfirmed. Only test stage diagnostics added; production Git/native code unchanged. Source CI 51925688983 windows_history/update/deploy success, Cloudflare 51925991447 and Redwolf 51925991420 success.

@@ -23,9 +23,9 @@ try {
   Start-Process -FilePath $chrome -ArgumentList @("--profile-directory=`"$($pairs[0].Profile)`"",'--new-window',$url)
   $receipt | Add-Member -NotePropertyName supplierResumeLaunchedAt -NotePropertyValue $now.ToString('o') -Force
   Write-ScanRecoveryJson $receiptPath $receipt
-  Add-Content -LiteralPath $log -Encoding UTF8 -Value "$($now.ToString('o')) Edge morning signal validated; Chrome Supplier resume launched. Authentication/CSV completion is not yet confirmed."
+  Write-MarketPulseOperationLog $log "$($now.ToString('o')) Edge morning signal validated; Chrome Supplier resume launched. Authentication/CSV completion is not yet confirmed."
 } catch {
   New-Item -ItemType Directory (Split-Path $log) -Force | Out-Null
-  Add-Content -LiteralPath $log -Encoding UTF8 -Value "$([DateTimeOffset]::UtcNow.ToString('o')) Supplier resume failed: $($_.Exception.Message)"
+  Write-MarketPulseOperationLog $log "$([DateTimeOffset]::UtcNow.ToString('o')) Supplier resume failed: $($_.Exception.Message)"
   throw
 }

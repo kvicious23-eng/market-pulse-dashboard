@@ -1,4 +1,14 @@
 ﻿# Shared local recovery validation; no credentials, cookies or partial prices.
+function Write-MarketPulseOperationLog([string]$Path,[string]$Message) {
+  try { Add-Content -LiteralPath $Path -Encoding UTF8 -Value $Message -ErrorAction Stop }
+  catch {
+    try {
+      if(-not (Get-Variable -Scope Script -Name mpOperationLogRunId -ErrorAction SilentlyContinue)){$script:mpOperationLogRunId=[guid]::NewGuid().ToString('N')}
+      $fallback=Join-Path (Split-Path -Parent $Path) ([IO.Path]::GetFileNameWithoutExtension($Path)+'-fallback-'+$PID+'-'+$script:mpOperationLogRunId+'.log')
+      Add-Content -LiteralPath $fallback -Encoding UTF8 -Value $Message -ErrorAction Stop
+    } catch {try{[Console]::Error.WriteLine($Message)}catch{}}
+  }
+}
 function Read-ScanRecoveryJson([string]$Path) {
   if (-not $Path -or -not (Test-Path -LiteralPath $Path)) { return $null }
   try { Get-Content -LiteralPath $Path -Raw -Encoding UTF8 | ConvertFrom-Json -ErrorAction Stop } catch { return $null }

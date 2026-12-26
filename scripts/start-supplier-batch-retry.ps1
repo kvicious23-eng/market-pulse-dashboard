@@ -6,7 +6,7 @@ $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot 'browser-profile.ps1')
 $now=[DateTimeOffset]::Now
 $log=Join-Path $RepoPath 'reports\supplier-batch-retry.log'
-function Write-BatchRetryLog([string]$Message){Add-Content -LiteralPath $log -Encoding UTF8 -Value ($now.ToString('o')+' '+$Message)}
+function Write-BatchRetryLog([string]$Message){Write-MarketPulseOperationLog $log ($now.ToString('o')+' '+$Message)}
 $mutex=Enter-MarketPulseRepositoryLock $RepoPath 3
 try{$plan=Get-SupplierBatchRetryPlan $RepoPath $now}finally{$mutex.ReleaseMutex();$mutex.Dispose()}
 if(!$plan.ready){Write-BatchRetryLog ($plan.scanSlot+' skipped: '+$plan.reason);return}

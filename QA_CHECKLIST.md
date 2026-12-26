@@ -1,5 +1,12 @@
 # Market Pulse — 변경 전후 검증 체크리스트 (QA_CHECKLIST)
 
+## 2026-12-26 — 시스템 감사 후보 검증
+- [x] 실제 공유 로그 배타 잠금: 가격 before exit1/importer0, after exit0/importer1; 실제 실패 exit1/importer1; transcript 불가 exit0/importer1 (PID23392).
+- [x] Supplier before exit1/failed/attempt1/publish0 PID13596; after exit0/published/attempt1/publish1, Blue completion 오류 후 ledger 1회 exit0 PID25248.
+- [ ] 전체 후보 JS LF/CRLF, PS parser/BOM, Windows workflow 최종 실제 exit0 (PID21980).
+- [ ] 적격 안전창·원격 base/잠금·정상 FF 및 실제 CI/8사이트/Redwolf 확인. 미배포.
+
+
 ## 2026-12-26 - 1.9.91 manual competitor operational evidence (18:20 KST)
 - Source d4af5dcbe58a2d09b6af3a0d25bca9bb879cbbfa deployed by normal main/remote and HOST fast-forward; maintenance receipt reports/price1991-maintenance-20261226.json confirms Chrome, Whale and ordinary Edge Default fresh actual worker 1.9.91 at 18:04:55 KST, 16 exact canonical identities and existing alarm/permission policy. Edge developer mode true, Supplier 0.1.38, registered identifiers, catalog and scheduled tasks preserved. 18:00 Supplier batch natural duplicate skip (already queued), no interference.
 - Exact-source regression PID9056: JS LF 56/56, CRLF 56/56, PowerShell parser and BOM PASS, direct Windows workflow 30/30 exit 0 (435.15 s; full process 480.89 s). Earlier nested Git-diagnostics fixture exited silently 1; direct unchanged assertions and complete workflow passed. Root cause unconfirmed. Only test stage diagnostics added; production Git/native code unchanged. Source CI 51925688983 windows_history/update/deploy success, Cloudflare 51925991447 and Redwolf 51925991420 success.

@@ -1,5 +1,10 @@
 # Market Pulse — 장애·복구 기록 (INCIDENT_HISTORY)
 
+## 2026-12-26 — 공유 진단 파일 잠금으로 업무 중단 가능성 (재현 확인)
+- 12/26 관찰된 IOException/0x80070020과 같은 실패 유형을 격리 재현: 가격 importer 실행 전 중단(PID11320), Supplier 시도 소비/게시 0(PID13596). 기존 12시 child 조기 종료의 직접 원인 여부는 미확정. Supplier 게시 후 성공 로그 실패도 catch로 상태를 실패로 바꿀 수 있는 소스 경로 확인.
+- 후보에서 독립 로그 fallback/별도 transcript 적용, 재현 테스트 통과 PID23392/25248. Blue completion 실패와 공유 로그 잠금에도 ledger 진행. 운영 배포 및 최신 자연 실증은 별도. HTTP403 및 로그인/옵션 근본원인 미확정 유지.
+
+
 ## 2026-12-26 - 1.9.91 manual competitor operational evidence (18:20 KST)
 - Source d4af5dcbe58a2d09b6af3a0d25bca9bb879cbbfa deployed by normal main/remote and HOST fast-forward; maintenance receipt reports/price1991-maintenance-20261226.json confirms Chrome, Whale and ordinary Edge Default fresh actual worker 1.9.91 at 18:04:55 KST, 16 exact canonical identities and existing alarm/permission policy. Edge developer mode true, Supplier 0.1.38, registered identifiers, catalog and scheduled tasks preserved. 18:00 Supplier batch natural duplicate skip (already queued), no interference.
 - Exact-source regression PID9056: JS LF 56/56, CRLF 56/56, PowerShell parser and BOM PASS, direct Windows workflow 30/30 exit 0 (435.15 s; full process 480.89 s). Earlier nested Git-diagnostics fixture exited silently 1; direct unchanged assertions and complete workflow passed. Root cause unconfirmed. Only test stage diagnostics added; production Git/native code unchanged. Source CI 51925688983 windows_history/update/deploy success, Cloudflare 51925991447 and Redwolf 51925991420 success.

@@ -1,5 +1,10 @@
 # Market Pulse — 현재 상태 (CURRENT_STATE)
 
+## 2026-12-26 19:48 KST — 시스템 감사 진행 (격리 후보)
+- HOST와 추적 브랜치 c6b774d clean(19:42), 실제 운영 가격 1.9.91, Supplier 0.1.38. 최근 실제 18:19:51 8개 사이트 16개 데이터 일치; 경쟁 4개 시도/검증 0개. 20시 정규 보호.
+- 공유 로그 잠금 결함 가격/Supplier 재현 및 격리 보완, Blue 독립 ledger 유지 테스트 통과. 전체 후보 회귀 PID21980 진행 중; 운영 미반영. [감사 근거](SYSTEM_AUDIT_2026-12-26.md).
+
+
 ## 2026-12-26 - 1.9.91 manual competitor operational evidence (18:20 KST)
 - Source d4af5dcbe58a2d09b6af3a0d25bca9bb879cbbfa deployed by normal main/remote and HOST fast-forward; maintenance receipt reports/price1991-maintenance-20261226.json confirms Chrome, Whale and ordinary Edge Default fresh actual worker 1.9.91 at 18:04:55 KST, 16 exact canonical identities and existing alarm/permission policy. Edge developer mode true, Supplier 0.1.38, registered identifiers, catalog and scheduled tasks preserved. 18:00 Supplier batch natural duplicate skip (already queued), no interference.
 - Exact-source regression PID9056: JS LF 56/56, CRLF 56/56, PowerShell parser and BOM PASS, direct Windows workflow 30/30 exit 0 (435.15 s; full process 480.89 s). Earlier nested Git-diagnostics fixture exited silently 1; direct unchanged assertions and complete workflow passed. Root cause unconfirmed. Only test stage diagnostics added; production Git/native code unchanged. Source CI 51925688983 windows_history/update/deploy success, Cloudflare 51925991447 and Redwolf 51925991420 success.
@@ -105,7 +110,7 @@
 - 08시 공식 CSV로 전일 배치 지연이 증명된 경우에만 11시/14시/18시 KST 회차를 허용하도록 Supplier 0.1.35 및 Windows 예약 작업을 추가한다. 새 요청/다운로드 ID, 일자·소유권·양호한 기간, 미완료 요청/게시 큐 중복 차단, 10분 시작 창을 확인한다. 오전 0.1.34의 완료된 실제 다운로드도 증거 전용 재검증 가능하며 기존 파일을 재게시하지 않는다.
 - 소스 및 규칙 변경과 실제 HOST 배포·확장 활성·예약 작업 상태·자연 회차 결과는 구분한다. 운영 반영은 별도 nonce/예약/CI 영수증, 자연 회차는 11/14/18 실제 요청·파일·큐·배포 결과로 검증한다. 이 문서 작성 시점에는 11시 자연 회차 전이다. 가격 확장 1.9.87과 기존 게시·집계 규칙은 유지한다.
 
-## 1. 저장소·버전·PC
+## 1. 저장소·버전·PC (12/18 역사적 스냅샷 — 최신 운영은 문서 상단 참조)
 
 | 구분 | 기준 또는 실제 확인 | 근거/검증 경계 |
 |---|---|---|

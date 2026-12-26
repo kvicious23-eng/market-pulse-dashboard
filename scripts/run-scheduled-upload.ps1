@@ -9,10 +9,19 @@ param(
 $ErrorActionPreference='Stop'
 $reportsPath=Join-Path $RepoPath 'reports'
 $logPath=Join-Path $reportsPath 'scheduled-upload.log'
-function Write-UploadFailureDiagnostic([string]$Message) {
-  try { Add-Content -LiteralPath $logPath -Encoding UTF8 -Value ("[$([DateTimeOffset]::Now.ToString('o'))] $Message") -ErrorAction Stop }
-  catch { [Console]::Error.WriteLine($Message) }
+# Logging is diagnostic only. A shared log held by a reader must not stop
+# an importer, change a successful return code, or suppress the original failure.
+$logRunId=[guid]::NewGuid().ToString('N')
+$fallbackLogPath=Join-Path $reportsPath ('scheduled-upload-fallback-'+$PID+'-'+$logRunId+'.log')
+function Write-UploadLog([string]$Message) {
+  $line="[$([DateTimeOffset]::Now.ToString('o'))] $Message"
+  try { Add-Content -LiteralPath $logPath -Encoding UTF8 -Value $line -ErrorAction Stop }
+  catch {
+    try { Add-Content -LiteralPath $fallbackLogPath -Encoding UTF8 -Value $line -ErrorAction Stop }
+    catch { try { [Console]::Error.WriteLine($line) } catch {} }
+  }
 }
+function Write-UploadFailureDiagnostic([string]$Message) { Write-UploadLog $Message }
 $bootstrapStage='reports-init'
 try {
   New-Item -ItemType Directory $reportsPath -Force | Out-Null
@@ -30,18 +39,29 @@ try {
   Write-UploadFailureDiagnostic ("Upload bootstrap failed; role=$role; stage=$bootstrapStage; exceptionType="+$_.Exception.GetType().Name)
   exit 1
 }
-function Write-UploadLog([string]$Message) {
-  Add-Content $logPath -Encoding UTF8 -Value ("[$([DateTimeOffset]::Now.ToString('o'))] $Message")
-}
 if ($Worker) {
   try {
     Write-UploadLog 'Scheduled upload worker started.'
-    Start-Transcript -Path $logPath -Append | Out-Null
+    $transcriptStarted=$false
+    try {
+      # A per-worker transcript avoids competing with the shared status log.
+      $transcriptDir=Join-Path $reportsPath 'upload-transcripts'
+      New-Item -ItemType Directory $transcriptDir -Force -ErrorAction Stop|Out-Null
+      $transcriptName='upload-'+$PID+'-'+$logRunId+'.log'
+      Start-Transcript -LiteralPath (Join-Path $transcriptDir $transcriptName) -ErrorAction Stop | Out-Null
+      $transcriptStarted=$true
+      Write-UploadLog ("Upload worker transcript="+$transcriptName)
+    } catch { Write-UploadLog ("Upload worker transcript unavailable; exceptionType="+$_.Exception.GetType().Name) }
     try {
       if($BlueRecoveryQueue){& (Join-Path $RepoPath 'scripts\blue-recovery-worker.ps1') -RepoPath $RepoPath -QueuePath $BlueRecoveryQueue}
       else{& (Join-Path $RepoPath 'scripts\import-extension-results.ps1') -RepoPath $RepoPath -WaitForToday -ExpectedSlotStart $ExpectedSlotStart}
     }
-    finally { Stop-Transcript | Out-Null }
+    finally {
+      if($transcriptStarted){
+        try { Stop-Transcript -ErrorAction Stop | Out-Null }
+        catch { Write-UploadLog ("Upload worker transcript close unavailable; exceptionType="+$_.Exception.GetType().Name) }
+      }
+    }
     Write-UploadLog 'Scheduled upload completed.'
     exit 0
   } catch {

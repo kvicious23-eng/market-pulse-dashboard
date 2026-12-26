@@ -70,6 +70,8 @@ on:
       - "scripts/run-scheduled-upload.ps1"
       - "scripts/git-timeout.ps1"
       - "scripts/test-upload-timeout.ps1"
+      - "scripts/test-upload-logging.ps1"
+      - "scripts/test-operation-logging.ps1"
       - "scripts/set-local-schedule.ps1"
       - "scripts/test-scheduled-scans.mjs"
       - "scripts/test-local-schedule.ps1"
@@ -236,6 +238,8 @@ jobs:
           ./scripts/test-whale-noon.ps1 -FlowSlot "2026-10-26T20:00+09:00"
           ./scripts/test-git-diagnostics.ps1
           ./scripts/test-upload-timeout.ps1
+          ./scripts/test-upload-logging.ps1
+          ./scripts/test-operation-logging.ps1
           ./scripts/test-model-edge.ps1
           ./scripts/test-model-edge.ps1 -FlowSlot "2026-10-28T20:00+09:00"
           ./scripts/test-edge-profile.ps1

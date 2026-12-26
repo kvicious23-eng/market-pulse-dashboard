@@ -9,7 +9,7 @@ if(Get-CommonProtocolId $slot){& (Join-Path $PSScriptRoot 'run-common-primary.ps
 $folder=Join-Path ([Environment]::GetFolderPath('UserProfile')) 'Downloads\MarketPulse'
 $log=Join-Path $RepoPath 'reports\scan-watchdog.log'
 New-Item -ItemType Directory -Path (Split-Path $log) -Force | Out-Null
-function Write-WatchLog([string]$Message) { Add-Content $log -Encoding UTF8 -Value "[$([DateTimeOffset]::Now.ToString('o'))] $Message" }
+function Write-WatchLog([string]$Message) { Write-MarketPulseOperationLog $log "[$([DateTimeOffset]::Now.ToString('o'))] $Message" }
 $mutex=New-Object Threading.Mutex($false,('Local\MarketPulseScanWatch-'+($slot -replace '[^0-9]','')))
 $locked=$false
 try {

@@ -1,5 +1,10 @@
 # Market Pulse — 현행 프로젝트 운영 규칙 (PROJECT_RULES)
 
+## 2026-12-26 — 시스템 감사: 운영 진단과 실제 업무 분리 (격리 후보)
+- 운영 진단 로그/트랜스크립트 기록 실패는 업무 취소·실패 판정·재시도 소비의 원인이 되어서는 안 된다. 공유 파일 실패 시 프로세스별 fallback, 최종 stderr; 실제 import/publish/ledger의 반환값·검증·잠금·예산은 그대로 유지한다. 상태·거래·검증 영수증 기록은 계속 fail-closed.
+- 전체 감사 근거 및 남은 위험: [SYSTEM_AUDIT_2026-12-26.md](SYSTEM_AUDIT_2026-12-26.md). 현재 운영 1.9.91/0.1.38. 이번 후보의 브라우저·계정·ID·가격·재고·예약 변경 없음. 격리 검증 중, 운영 미반영.
+
+
 ## 2026-12-26 - 1.9.91 manual competitor operational evidence (18:20 KST)
 - Source d4af5dcbe58a2d09b6af3a0d25bca9bb879cbbfa deployed by normal main/remote and HOST fast-forward; maintenance receipt reports/price1991-maintenance-20261226.json confirms Chrome, Whale and ordinary Edge Default fresh actual worker 1.9.91 at 18:04:55 KST, 16 exact canonical identities and existing alarm/permission policy. Edge developer mode true, Supplier 0.1.38, registered identifiers, catalog and scheduled tasks preserved. 18:00 Supplier batch natural duplicate skip (already queued), no interference.
 - Exact-source regression PID9056: JS LF 56/56, CRLF 56/56, PowerShell parser and BOM PASS, direct Windows workflow 30/30 exit 0 (435.15 s; full process 480.89 s). Earlier nested Git-diagnostics fixture exited silently 1; direct unchanged assertions and complete workflow passed. Root cause unconfirmed. Only test stage diagnostics added; production Git/native code unchanged. Source CI 51925688983 windows_history/update/deploy success, Cloudflare 51925991447 and Redwolf 51925991420 success.
@@ -84,7 +89,7 @@
 | Supplier Hub | 독립 08:00 Chrome 우선, 08:05 유효 CSV/큐 미확보 시 Edge 담당, 검증 통과 즉시 게시; 08:31 보조 예약 ; 11:00 / 14:00 / 18:00 KST (07:00/12:00/15:00/20:00 existing price schedule unchanged; batch-lag recovery only, see 7.1) |
 | 후속 감시 | 07~23시 1분 감시; 중복 실행은 기존 mutex·실행 ID·영수증으로 차단 |
 
-- 현재 가격 기준 버전: **1.9.90**, Supplier Connector: **0.1.38 운영** (2026-12-21 16:37 KST Chrome/일반 Edge 실제 worker 및 두 알람 실증, source 8151460). 차기 자연 오전 인증·조건부 재수집 실증은 별도다. 세 가격 브라우저와 두 Supplier 브라우저의 실제 설치/실행 상태 및 자연회차 증거를 [CURRENT_STATE.md](CURRENT_STATE.md)에서 각각 관리한다.
+- 현재 가격 기준 버전: **1.9.91**, Supplier Connector: **0.1.38 운영** (2026-12-21 16:37 KST Chrome/일반 Edge 실제 worker 및 두 알람 실증, source 8151460). 차기 자연 오전 인증·조건부 재수집 실증은 별도다. 세 가격 브라우저와 두 Supplier 브라우저의 실제 설치/실행 상태 및 자연회차 증거를 [CURRENT_STATE.md](CURRENT_STATE.md)에서 각각 관리한다.
 - Windows가 공통 요청과 진행 감시를 담당한다. 2026-11-06 15:00 이후의 회차 배정은 chrome-extension/scan-policy.js의 효력 시각별 정책을 사용한다. 과거 회차는 당시 정책으로 검증한다. 11/3~9 Chrome 40초 관찰은 종료되었으며 11/10부터 20초 간격으로 복귀했다.
 - 수집/전체 Edge는 최초 시도+2시간, 다음 슬롯, 슬롯+140분 중 가장 이른 기한을 공유한다. 게시/후속복구는 최초 게시 시도+2시간, 다음 슬롯, 슬롯+150분 중 가장 이른 기한을 공유한다. 현재 시간표의 절대 상한은 수집 09:20/14:20/17:20/22:20, 게시 09:30/14:30/17:30/22:30이다. 지연 시작·재시도·전환·새 작업으로 예산을 연장하지 않는다. 실제 원래 마감과 남은 예산을 확인한다.
 - Commander는 원격 지원·점검용이다. 로컬 예약 수집·검증·게시의 필수 실행 조건이 아니다. PC 켜짐·작업 예약 Ready 또는 브라우저 창 열림만으로 해당 회차 성공을 선언하지 않는다.
