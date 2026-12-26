@@ -1,5 +1,11 @@
 # Market Pulse — 버전 및 문서 변경 이력 (CHANGELOG)
 
+## 2026-12-26 - 1.9.90 operational deployment evidence
+- 2026-12-26 15:44:19 KST : source 73f77ce94eae9740964a406c7b0ab83d28c1ba16 normal main/remote and HOST fast-forward; preflight 3 idle 1.9.89 and actual nonce reload/verify Chrome, Whale, ordinary Edge 1.9.90, canonical 16/16 identities exact, observer/checkout/webRequest and Windows slot policy unchanged; catalog SHA256 unchanged; Supplier 0.1.38 and all existing reservations preserved.
+- Exact candidate regression PID16728: LF56/56 CRLF56/56, PS parser and BOM PASS, Windows actual 30/30 exit0 (including Git diagnostics, upload timeout, Native and all Supplier fixtures). No forced collection, publication, ID rewrite or queue/budget change. The 15:00 Chrome run stopped at HTTP403 (1/16), Edge fallback had eligible count0; the user restored the approved Edge Default installation, confirmed eligible1 and developer mode true at 15:42. Normal FF during idle failed budget as authorized; 18:00 and 20:00 protected. No claim that the server-side 403 cause or Edge developer mode toggle cause is known.
+- Noon premature child exit and BB1422SS-N redirect/alternate-option cause remain unconfirmed. The patch adds bounded passive diagnostic evidence only. Actual source CI, internal/external site comparison and first natural 1.9.90 price/competitor evidence remain pending. Receipt: reports/price1990-maintenance-20261226-restored-edge.json.
+
+
 ## 2026-12-25 — 경쟁모델 실패 진단 보존
 
 - `scripts/competitor-data.mjs`의 실패 변환이 실제 access-check/product-identifiers-mismatch를 product-unavailable로 덮는 현상을 재현하여 고정 allowlist로 보존하도록 보완. 기존 실패의 현재가격·차액/알림 차단, 날짜 있는 이전 검증가 및 미확인 사유 fallback 유지.
@@ -589,4 +595,4 @@ Git --follow 기준. 각 제목은 커밋의 실제 제목이며 제목만으로
 ## 2026-12-26 candidate 1.9.90
 - Price extension: passive registered-tab identity comparison, redirect target matches, URL change history, navigation redirect count; competitor result preserves failure reason in the diagnostic attempt.
 - Upload supervisor: catch initialization exceptions and preserve safe role/stage/type; record nonzero child exit after persisting budget status. No collection, retry, deadline or publication policy change.
-- Tests: synthetic bootstrap failure with actual child exit and privacy checks; identity redirect/URL mismatch and competitor no-checkout/unchanged-ID checks. Candidate only pending deployment gates.
+- Tests: synthetic bootstrap failure with actual child exit and privacy checks; identity redirect/URL mismatch and competitor no-checkout/unchanged-ID checks. Candidate pre-deployment evidence; see current deployment evidence above.

@@ -1,5 +1,11 @@
 # Market Pulse — 변경 전후 검증 체크리스트 (QA_CHECKLIST)
 
+## 2026-12-26 - 1.9.90 operational deployment evidence
+- 2026-12-26 15:44:19 KST : source 73f77ce94eae9740964a406c7b0ab83d28c1ba16 normal main/remote and HOST fast-forward; preflight 3 idle 1.9.89 and actual nonce reload/verify Chrome, Whale, ordinary Edge 1.9.90, canonical 16/16 identities exact, observer/checkout/webRequest and Windows slot policy unchanged; catalog SHA256 unchanged; Supplier 0.1.38 and all existing reservations preserved.
+- Exact candidate regression PID16728: LF56/56 CRLF56/56, PS parser and BOM PASS, Windows actual 30/30 exit0 (including Git diagnostics, upload timeout, Native and all Supplier fixtures). No forced collection, publication, ID rewrite or queue/budget change. The 15:00 Chrome run stopped at HTTP403 (1/16), Edge fallback had eligible count0; the user restored the approved Edge Default installation, confirmed eligible1 and developer mode true at 15:42. Normal FF during idle failed budget as authorized; 18:00 and 20:00 protected. No claim that the server-side 403 cause or Edge developer mode toggle cause is known.
+- Noon premature child exit and BB1422SS-N redirect/alternate-option cause remain unconfirmed. The patch adds bounded passive diagnostic evidence only. Actual source CI, internal/external site comparison and first natural 1.9.90 price/competitor evidence remain pending. Receipt: reports/price1990-maintenance-20261226-restored-edge.json.
+
+
 ## 2026-12-25 — 장애 분석·경쟁모델 실패 증거 QA
 
 - [x] 12/24 15시 Chrome→Edge 실제 인계, 재시도 0/16 회복 및 경쟁 4/4 접근 실패의 증거와 20시 자연 Whale 16/16 복구 분리 확인; HTTP403 근본 원인 불명.
@@ -191,5 +197,5 @@
 
 ## 2026-12-26 candidate verification
 - Targeted Windows upload-timeout fixture: exit 0; actual injected bootstrap failure, nonzero exit, no private marker, failed/non-exhausted budget, existing deadline and lock assertions passed.
-- Targeted passive access and competitor-worker/Whale viewport fixtures passed; full LF/CRLF and Windows workflow regression must finish with actual exit 0 before production. Retain existing exact version assertion at 1.9.90.
+- Targeted passive access and competitor-worker/Whale viewport fixtures passed; full LF/CRLF and Windows workflow regression subsequently passed (PID16728 actual exit0). Retain existing exact version assertion at 1.9.90.
 - After safe deployment: verify all three actual workers, catalog, alarms, permissions, CI Windows/Ubuntu/Pages/CF4/Redwolf, natural price/competitor receipt and actual dashboard data. Missing redirect event is not proof of no redirect.

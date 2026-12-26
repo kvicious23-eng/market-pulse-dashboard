@@ -1,5 +1,11 @@
 # Market Pulse — 현재 상태 (CURRENT_STATE)
 
+## 2026-12-26 - 1.9.90 operational deployment evidence
+- 2026-12-26 15:44:19 KST : source 73f77ce94eae9740964a406c7b0ab83d28c1ba16 normal main/remote and HOST fast-forward; preflight 3 idle 1.9.89 and actual nonce reload/verify Chrome, Whale, ordinary Edge 1.9.90, canonical 16/16 identities exact, observer/checkout/webRequest and Windows slot policy unchanged; catalog SHA256 unchanged; Supplier 0.1.38 and all existing reservations preserved.
+- Exact candidate regression PID16728: LF56/56 CRLF56/56, PS parser and BOM PASS, Windows actual 30/30 exit0 (including Git diagnostics, upload timeout, Native and all Supplier fixtures). No forced collection, publication, ID rewrite or queue/budget change. The 15:00 Chrome run stopped at HTTP403 (1/16), Edge fallback had eligible count0; the user restored the approved Edge Default installation, confirmed eligible1 and developer mode true at 15:42. Normal FF during idle failed budget as authorized; 18:00 and 20:00 protected. No claim that the server-side 403 cause or Edge developer mode toggle cause is known.
+- Noon premature child exit and BB1422SS-N redirect/alternate-option cause remain unconfirmed. The patch adds bounded passive diagnostic evidence only. Actual source CI, internal/external site comparison and first natural 1.9.90 price/competitor evidence remain pending. Receipt: reports/price1990-maintenance-20261226-restored-edge.json.
+
+
 ## 2026-12-25 오전 — 12/24 장애 후 자연 복구 및 경쟁모델 진단 보완
 
 - 12/24 15시 Chrome 1.9.89 첫 PHN16S-I51-7496 HTTP403 이후 1/16 시도, Edge 인계 15:00:18~15:21:56 초기403 14·최종403 12·기타 미해결1; 게시 16 review-needed (접근 관련13, 상품 이용불가2, 주문서 미확인1). 9266034 정상 게시. 모델 단위 회복 두 회차 각각 0/16, 16:21:07~16:23:00 경쟁 Edge 결과 4/4 모두 access-check 실패(phase complete는 가격 성공 아님), 최종 1d7328b.
@@ -218,7 +224,7 @@
 - Noon upload budget remains failed/exhausted=false, deadline 14:30 KST; do not deploy, force recovery or change scheduled tasks until independently terminal and safe. The previous Native failure is not evidence of a production login failure.
 
 
-## 2026-12-26 diagnostic candidate 1.9.90 (not deployed)
+## 2026-12-26 diagnostic candidate 1.9.90 (historical pre-deployment evidence)
 - 12:00 Whale 1.9.89 finished 16/16 (run 5eb63e2063464435945a0ebc4ffb7359) 12:11:26 KST; completion dispatch 12:12:05; budget failed, not exhausted, deadline 14:12:09; 12:30 task exit 1. At 13:02 HOST main/tracking 0518e7d clean; noon publication unverified. No live changes or forced retry.
 - BB1422SS-N 12/25 and 12/26 07:00: requested registered PID/IID/VID, HTTP 200, different IID at read; result rejected before checkout. Server redirect versus page-side navigation remains unconfirmed; registered identity unchanged.
-- Candidate adds bounded passive route evidence and upload bootstrap/child-exit diagnostics. Supplier 0.1.38 and schedules/data unchanged. Deployment and real natural round validation pending.
+- Candidate adds bounded passive route evidence and upload bootstrap/child-exit diagnostics. Supplier 0.1.38 and schedules/data unchanged. Deployment recorded above; real natural round validation pending.

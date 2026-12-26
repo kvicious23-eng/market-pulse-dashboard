@@ -1,5 +1,11 @@
 # Market Pulse — 현행 프로젝트 운영 규칙 (PROJECT_RULES)
 
+## 2026-12-26 - 1.9.90 operational deployment evidence
+- 2026-12-26 15:44:19 KST : source 73f77ce94eae9740964a406c7b0ab83d28c1ba16 normal main/remote and HOST fast-forward; preflight 3 idle 1.9.89 and actual nonce reload/verify Chrome, Whale, ordinary Edge 1.9.90, canonical 16/16 identities exact, observer/checkout/webRequest and Windows slot policy unchanged; catalog SHA256 unchanged; Supplier 0.1.38 and all existing reservations preserved.
+- Exact candidate regression PID16728: LF56/56 CRLF56/56, PS parser and BOM PASS, Windows actual 30/30 exit0 (including Git diagnostics, upload timeout, Native and all Supplier fixtures). No forced collection, publication, ID rewrite or queue/budget change. The 15:00 Chrome run stopped at HTTP403 (1/16), Edge fallback had eligible count0; the user restored the approved Edge Default installation, confirmed eligible1 and developer mode true at 15:42. Normal FF during idle failed budget as authorized; 18:00 and 20:00 protected. No claim that the server-side 403 cause or Edge developer mode toggle cause is known.
+- Noon premature child exit and BB1422SS-N redirect/alternate-option cause remain unconfirmed. The patch adds bounded passive diagnostic evidence only. Actual source CI, internal/external site comparison and first natural 1.9.90 price/competitor evidence remain pending. Receipt: reports/price1990-maintenance-20261226-restored-edge.json.
+
+
 ## 2026-12-25 — 경쟁모델 오류 증거 보존 및 재고 검증 재확인
 
 - 경쟁모델 결과에서 `ok=false`인 접근 차단(`access-check`) 및 상품 식별정보 불일치(`product-identifiers-mismatch`)는 게시 변환 시 별도 고정 코드로 보존한다. 다른 미확인 원인은 기존 `product-unavailable`로 처리하고 원본 상세/실제 상이 ID 등은 게시에 추가하지 않는다. 모든 실패는 현재 최종가 null, 비교·알림 비적격, 기존 검증가의 날짜가 있는 참고만 보존. 전체 phase 완료는 4건 모두 가격 검증 성공이라는 뜻이 아니다.
@@ -71,7 +77,7 @@
 | Supplier Hub | 독립 08:00 Chrome 우선, 08:05 유효 CSV/큐 미확보 시 Edge 담당, 검증 통과 즉시 게시; 08:31 보조 예약 ; 11:00 / 14:00 / 18:00 KST (07:00/12:00/15:00/20:00 existing price schedule unchanged; batch-lag recovery only, see 7.1) |
 | 후속 감시 | 07~23시 1분 감시; 중복 실행은 기존 mutex·실행 ID·영수증으로 차단 |
 
-- 현재 가격 기준 버전: **1.9.89**, Supplier Connector: **0.1.38 운영** (2026-12-21 16:37 KST Chrome/일반 Edge 실제 worker 및 두 알람 실증, source 8151460). 차기 자연 오전 인증·조건부 재수집 실증은 별도다. 세 가격 브라우저와 두 Supplier 브라우저의 실제 설치/실행 상태 및 자연회차 증거를 [CURRENT_STATE.md](CURRENT_STATE.md)에서 각각 관리한다.
+- 현재 가격 기준 버전: **1.9.90**, Supplier Connector: **0.1.38 운영** (2026-12-21 16:37 KST Chrome/일반 Edge 실제 worker 및 두 알람 실증, source 8151460). 차기 자연 오전 인증·조건부 재수집 실증은 별도다. 세 가격 브라우저와 두 Supplier 브라우저의 실제 설치/실행 상태 및 자연회차 증거를 [CURRENT_STATE.md](CURRENT_STATE.md)에서 각각 관리한다.
 - Windows가 공통 요청과 진행 감시를 담당한다. 2026-11-06 15:00 이후의 회차 배정은 chrome-extension/scan-policy.js의 효력 시각별 정책을 사용한다. 과거 회차는 당시 정책으로 검증한다. 11/3~9 Chrome 40초 관찰은 종료되었으며 11/10부터 20초 간격으로 복귀했다.
 - 수집/전체 Edge는 최초 시도+2시간, 다음 슬롯, 슬롯+140분 중 가장 이른 기한을 공유한다. 게시/후속복구는 최초 게시 시도+2시간, 다음 슬롯, 슬롯+150분 중 가장 이른 기한을 공유한다. 현재 시간표의 절대 상한은 수집 09:20/14:20/17:20/22:20, 게시 09:30/14:30/17:30/22:30이다. 지연 시작·재시도·전환·새 작업으로 예산을 연장하지 않는다. 실제 원래 마감과 남은 예산을 확인한다.
 - Commander는 원격 지원·점검용이다. 로컬 예약 수집·검증·게시의 필수 실행 조건이 아니다. PC 켜짐·작업 예약 Ready 또는 브라우저 창 열림만으로 해당 회차 성공을 선언하지 않는다.
