@@ -7,15 +7,29 @@ param(
   [string]$BlueRecoveryQueue=''
 )
 $ErrorActionPreference='Stop'
-. (Join-Path $PSScriptRoot 'supplier-daily.ps1')
-. (Join-Path $PSScriptRoot 'completion-upload.ps1')
 $reportsPath=Join-Path $RepoPath 'reports'
-New-Item -ItemType Directory $reportsPath -Force | Out-Null
 $logPath=Join-Path $reportsPath 'scheduled-upload.log'
-$kstZone=[TimeZoneInfo]::FindSystemTimeZoneById('Korea Standard Time')
-$kstNow=[TimeZoneInfo]::ConvertTime([DateTimeOffset]::UtcNow,$kstZone)
-$currentSlot=Get-ScanRecoverySlot
-$expectedSlotStart=if ($ExpectedSlotStart) {$ExpectedSlotStart} elseif($currentSlot){([DateTimeOffset]::Parse($currentSlot)).ToString('yyyy-MM-ddTHH:mm:sszzz')}else{''}
+function Write-UploadFailureDiagnostic([string]$Message) {
+  try { Add-Content -LiteralPath $logPath -Encoding UTF8 -Value ("[$([DateTimeOffset]::Now.ToString('o'))] $Message") -ErrorAction Stop }
+  catch { [Console]::Error.WriteLine($Message) }
+}
+$bootstrapStage='reports-init'
+try {
+  New-Item -ItemType Directory $reportsPath -Force | Out-Null
+  $bootstrapStage='supplier-helpers'
+  . (Join-Path $PSScriptRoot 'supplier-daily.ps1')
+  $bootstrapStage='completion-helpers'
+  . (Join-Path $PSScriptRoot 'completion-upload.ps1')
+  $bootstrapStage='resolve-slot'
+  $kstZone=[TimeZoneInfo]::FindSystemTimeZoneById('Korea Standard Time')
+  $kstNow=[TimeZoneInfo]::ConvertTime([DateTimeOffset]::UtcNow,$kstZone)
+  $currentSlot=Get-ScanRecoverySlot
+  $expectedSlotStart=if ($ExpectedSlotStart) {$ExpectedSlotStart} elseif($currentSlot){([DateTimeOffset]::Parse($currentSlot)).ToString('yyyy-MM-ddTHH:mm:sszzz')}else{''}
+} catch {
+  $role=if($Worker){'worker'}else{'supervisor'}
+  Write-UploadFailureDiagnostic ("Upload bootstrap failed; role=$role; stage=$bootstrapStage; exceptionType="+$_.Exception.GetType().Name)
+  exit 1
+}
 function Write-UploadLog([string]$Message) {
   Add-Content $logPath -Encoding UTF8 -Value ("[$([DateTimeOffset]::Now.ToString('o'))] $Message")
 }
@@ -120,6 +134,7 @@ try {
     }
   }
   Save-SupplierLocalState $budgetPath $budget
+  if($code -ne 0){Write-UploadFailureDiagnostic ("Slot="+$ExpectedSlotStart+"; upload worker exited nonzero; exitCode="+$code)}
   exit $code
 } catch {
   Write-UploadLog ("Upload supervisor failed: "+$_.Exception.Message)

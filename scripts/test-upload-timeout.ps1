@@ -112,6 +112,25 @@ while($true){Start-Sleep -Seconds 1}
   . (Join-Path $scripts 'supplier-daily.ps1')
   $mutex=Enter-MarketPulseRepositoryLock $fixture 1
   $mutex.ReleaseMutex();$mutex.Dispose()
+  # A helper failure before the first normal worker log must leave a safe stage
+  # and the supervisor must retain the actual nonzero exit without exhausting the slot.
+  $bootstrap=Join-Path $root 'bootstrap-failure'
+  $bootstrapScripts=Join-Path $bootstrap 'scripts'
+  New-Item -ItemType Directory $bootstrapScripts -Force | Out-Null
+  Copy-Item (Join-Path $scripts '*.ps1') $bootstrapScripts
+  New-Item -ItemType Directory (Join-Path $bootstrap 'chrome-extension') -Force|Out-Null
+  Copy-Item (Join-Path $fixture 'chrome-extension\scan-policy.js') (Join-Path $bootstrap 'chrome-extension\scan-policy.js')
+  $helper=Join-Path $bootstrapScripts 'completion-upload.ps1'
+  $helperText=[IO.File]::ReadAllText($helper)
+  [IO.File]::WriteAllText($helper,('if($Worker){throw ''synthetic-private-bootstrap-marker''}'+[Environment]::NewLine+$helperText),(New-Object Text.UTF8Encoding($true)))
+  $bootstrapRunner=Join-Path $bootstrapScripts 'run-scheduled-upload.ps1'
+  & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $bootstrapRunner -RepoPath $bootstrap -TimeoutSeconds 60 -ExpectedSlotStart $slot
+  if($LASTEXITCODE -ne 1){throw 'Bootstrap failure did not fail supervisor.'}
+  $bootstrapBudget=Get-Content (Join-Path $bootstrap 'reports\scheduled-upload-budget.json') -Raw|ConvertFrom-Json
+  if($bootstrapBudget.status -ne 'failed' -or $bootstrapBudget.exhausted){throw 'Bootstrap failure changed retry budget.'}
+  $bootstrapLog=Get-Content (Join-Path $bootstrap 'reports\scheduled-upload.log') -Raw
+  if($bootstrapLog -notmatch 'role=worker; stage=completion-helpers; exceptionType=' -or $bootstrapLog -notmatch 'upload worker exited nonzero; exitCode=1' -or $bootstrapLog -match 'synthetic-private-bootstrap-marker'){throw 'Bootstrap stage/exit/privacy evidence missing.'}
+  Write-Host 'Worker bootstrap failure, nonzero child exit and privacy diagnostics passed.'
   # Run the real worker/importer against an empty isolated download folder.
   # While it waits for a result, independent inventory must acquire the repo lock.
   $waitFolder=Join-Path $root 'empty-downloads';New-Item -ItemType Directory $waitFolder | Out-Null

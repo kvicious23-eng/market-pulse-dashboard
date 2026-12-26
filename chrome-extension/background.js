@@ -139,7 +139,8 @@ async function openScanTab(url,stage,windowState) {
     const tab=await withScanTimeout(withTabEditRetry(()=>chrome.tabs.create({
     url,active:true,...(Number.isInteger(windowState.windowId)?{windowId:windowState.windowId}:{})
   })),15000,stage);
-    accessDiagnosticTabs.set(tab.id,{openedAt:new Date().toISOString(),responses:[]});
+    const expected=accessIdentity(url);
+    accessDiagnosticTabs.set(tab.id,{openedAt:new Date().toISOString(),expected,responses:[],initialIdentity:accessIdentityMatch(tab.pendingUrl||tab.url,expected),urlChanges:[]});
     return tab;
   };
   try {
@@ -166,6 +167,26 @@ function safeAccessRoute(value) {
     return /^\/vp\/products\/\d+\/?$/.test(url.pathname)?'product':/error|denied|captcha/i.test(url.pathname)?'error':'other';
   }catch{return null;}
 }
+function accessIdentity(value) {
+  try {
+    const u=new URL(value);
+    if(safeAccessRoute(value)!=='product')return null;
+    const one=k=>{const all=u.searchParams.getAll(k);return all.length===1&&/^\d+$/.test(all[0])?all[0]:null;};
+    return {pid:u.pathname.match(/^\/vp\/products\/(\d+)\/?$/)?.[1]||null,iid:one('itemId'),vid:one('vendorItemId')};
+  }catch{return null;}
+}
+function accessIdentityMatch(value,expected) {
+  const actual=accessIdentity(value);
+  if(!actual||!expected)return null;
+  return Object.fromEntries(['pid','iid','vid'].map(key=>[key,actual[key]&&expected[key]?actual[key]===expected[key]:null]));
+}
+function observeAccessUrl(tabId,change) {
+  const state=accessDiagnosticTabs.get(tabId);
+  if(!state||typeof change?.url!=='string')return;
+  state.urlChanges??=[];
+  state.urlChanges.push({at:new Date().toISOString(),route:safeAccessRoute(change.url),identityMatch:accessIdentityMatch(change.url,state.expected)});
+  state.urlChanges=state.urlChanges.slice(-6);
+}
 function safeAccessHeaders(headers) {
   const safe={};
   for(const header of Array.isArray(headers)?headers:[]) {
@@ -186,6 +207,8 @@ function observeAccessResponse(details,event) {
   const row={event,route,at:Number.isFinite(details.timeStamp)?new Date(details.timeStamp).toISOString():new Date().toISOString(),
     status:Number.isInteger(details.statusCode)&&details.statusCode>=100&&details.statusCode<=599?details.statusCode:null,
     fromCache:details.fromCache===true,headers:safeAccessHeaders(details.responseHeaders)};
+  row.identityMatch=accessIdentityMatch(details.url,state.expected);
+  if(event==='redirect')row.redirectIdentityMatch=accessIdentityMatch(details.redirectUrl,state.expected);
   if(event==='error')row.error=/^net::ERR_[A-Z0-9_]{1,70}$/.test(details.error||'')?details.error:'network-error-unclassified';
   state.responses.push(row);state.responses=state.responses.slice(-6);
 }
@@ -199,7 +222,10 @@ if(typeof chrome!=='undefined'&&chrome.webRequest) {
   accessObserverStatus='registered';
  }catch{accessObserverStatus='registration-failed';}
 }
-if(typeof chrome!=='undefined')chrome.tabs.onRemoved?.addListener(tabId=>accessDiagnosticTabs.delete(tabId));
+if(typeof chrome!=='undefined'){
+  chrome.tabs.onRemoved?.addListener(tabId=>accessDiagnosticTabs.delete(tabId));
+  chrome.tabs.onUpdated?.addListener(observeAccessUrl);
+}
 function readAccessPageDiagnostic() {
   const text=document.body?.innerText||'';
   const marker=(text.match(/Access Denied|비정상적인 접근|잠시 후 다시 시도|로봇이 아닙니다|captcha/i)
@@ -209,13 +235,15 @@ function readAccessPageDiagnostic() {
   const nav=typeof performance!=='undefined'?performance.getEntriesByType('navigation')[0]:null;
   return {marker:marker.toLowerCase(),reference:marker?reference:null,
     navigationStatus:Number.isInteger(nav?.responseStatus)&&nav.responseStatus>=100&&nav.responseStatus<=599?nav.responseStatus:null,
-    navigationType:['navigate','reload','back_forward'].includes(nav?.type)?nav.type:null};
+    navigationType:['navigate','reload','back_forward'].includes(nav?.type)?nav.type:null,
+    redirectCount:Number.isInteger(nav?.redirectCount)&&nav.redirectCount>=0?nav.redirectCount:null};
 }
 async function captureAccessDiagnostic(tabId) {
   const state=accessDiagnosticTabs.get(tabId);
   let page=null;
   try {page=(await withScanTimeout(chrome.scripting.executeScript({target:{tabId},func:readAccessPageDiagnostic}),5000,'access-diagnostic'))[0]?.result||null;}catch{}
   return {version:1,observedAt:new Date().toISOString(),openedAt:state?.openedAt||null,
+    initialIdentity:state?.initialIdentity||null,urlChanges:state?.urlChanges?.slice()||[],
     observerStatus:accessObserverStatus,networkObservation:state?.responses.length?'observed':'not-observed',responses:state?.responses.slice()||[],page};
 }
 function classifyAccessFailure(scan) {
@@ -247,7 +275,7 @@ async function saveAccessStopProof(proof) {
 }
 
 async function saveAccessDiagnosticArchive(payload) {
-  const relevant=payload.results.some(row=>row.accessDiagnostics?.some(attempt=>attempt.reason==='access-check'||attempt.diagnostic?.page?.marker||attempt.diagnostic?.responses?.some(response=>response.event==='error'||response.status===403||response.status===429||response.status>=500)))
+  const relevant=payload.results.some(row=>row.accessDiagnostics?.some(attempt=>attempt.reason==='access-check'||attempt.reason==='product-identifiers-mismatch'||attempt.diagnostic?.page?.marker||attempt.diagnostic?.responses?.some(response=>response.event==='error'||response.status===403||response.status===429||response.status>=500)))
     ||payload.recovery?.reason==='access-check';
   if(!relevant)return 'not-needed';
   const archive={version:1,browser:payload.browser,extensionVersion:payload.extensionVersion,runId:payload.runId,

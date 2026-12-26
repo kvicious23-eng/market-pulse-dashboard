@@ -216,3 +216,9 @@
 - Previous combined-run output stopped at synthetic_vault_self_test and the outer wrapper exited 1; no child exit value or stage exception was preserved. Application crash/hang/CLR event query for the relevant period returned no matching SupplierHubHost or PowerShell event. Exact historical cause remains unconfirmed.
 - Independent unchanged fixture run (PID 20388) passed all stages, exit 0. Hardened test-supplier-native.ps1 to require an actual Process handle, explicit child exit code and bounded 30-second synthetic self-test; no retry or skip and no production native, credential, authentication or Supplier 0.1.38 source edits. Patched fixture (PID 15500) recorded synthetic exit=0 and passed origin, framing, bridge, installer and Edge-launch checks. No real credential or browser operation.
 - Noon upload budget remains failed/exhausted=false, deadline 14:30 KST; do not deploy, force recovery or change scheduled tasks until independently terminal and safe. The previous Native failure is not evidence of a production login failure.
+
+
+## 2026-12-26 diagnostic candidate 1.9.90 (not deployed)
+- 12:00 Whale 1.9.89 finished 16/16 (run 5eb63e2063464435945a0ebc4ffb7359) 12:11:26 KST; completion dispatch 12:12:05; budget failed, not exhausted, deadline 14:12:09; 12:30 task exit 1. At 13:02 HOST main/tracking 0518e7d clean; noon publication unverified. No live changes or forced retry.
+- BB1422SS-N 12/25 and 12/26 07:00: requested registered PID/IID/VID, HTTP 200, different IID at read; result rejected before checkout. Server redirect versus page-side navigation remains unconfirmed; registered identity unchanged.
+- Candidate adds bounded passive route evidence and upload bootstrap/child-exit diagnostics. Supplier 0.1.38 and schedules/data unchanged. Deployment and real natural round validation pending.

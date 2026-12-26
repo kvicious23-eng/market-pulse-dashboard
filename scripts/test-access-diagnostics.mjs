@@ -32,7 +32,7 @@ function diagnostics(failRegistration=false){
   performance:{getEntriesByType:()=>[{responseStatus:403,type:'navigate'}]},
   withScanTimeout:async promise=>promise,waitForScanDownload:async()=>{},
   chrome:{webRequest:Object.fromEntries(['onCompleted','onBeforeRedirect','onErrorOccurred'].map(name=>[name,{addListener:(fn,filter,options)=>{if(failRegistration)throw Error('permission');listeners[name]={fn,filter,options};}}])),
-   tabs:{onRemoved:{addListener:fn=>listeners.remove=fn}},
+   tabs:{onRemoved:{addListener:fn=>listeners.remove=fn},onUpdated:{addListener:fn=>listeners.update=fn}},
    scripting:{executeScript:async()=>[{result:context.readAccessPageDiagnostic()}]},
    downloads:{download:async options=>{files.push(JSON.parse(decodeURIComponent(options.url.split(',')[1])));return 1;}}}};
  vm.runInNewContext(helper+';Object.assign(this,{safeAccessRoute,safeAccessHeaders,observeAccessResponse,readAccessPageDiagnostic,captureAccessDiagnostic,saveAccessDiagnosticArchive,accessDiagnosticTabs});',context);
@@ -46,13 +46,22 @@ assert.deepEqual(JSON.parse(JSON.stringify(d.safeAccessHeaders(headers))),{serve
 assert.deepEqual(JSON.parse(JSON.stringify(d.safeAccessHeaders([{name:'Server',value:'AkamaiGHost private'},{name:'Retry-After',value:'private'}]))),{});
 assert.deepEqual(JSON.parse(JSON.stringify(listeners.onCompleted.filter)),{urls:['https://www.coupang.com/*'],types:['main_frame']});
 assert.deepEqual(Array.from(listeners.onCompleted.options),['responseHeaders']);
-d.accessDiagnosticTabs.set(7,{openedAt:'now',responses:[]});
+d.accessDiagnosticTabs.set(7,{openedAt:'now',expected:{pid:'9235110727',iid:'27303279355',vid:'95415897534'},responses:[],urlChanges:[]});
 const response={tabId:7,type:'main_frame',frameId:0,url:product+'&secret=query',statusCode:403,timeStamp:123456,fromCache:false,responseHeaders:headers};
 listeners.onCompleted.fn({...response,tabId:8});listeners.onCompleted.fn({...response,type:'xmlhttprequest'});listeners.onCompleted.fn({...response,frameId:1});
 assert.equal(d.accessDiagnosticTabs.get(7).responses.length,0);
 for(let i=0;i<8;i++)listeners.onCompleted.fn(response);
 assert.equal(d.accessDiagnosticTabs.get(7).responses.length,6);
+const changed=product.replace('27303279355','29616452905');
+listeners.onBeforeRedirect.fn({...response,statusCode:302,redirectUrl:changed});
+listeners.update(8,{url:changed});
+for(let i=0;i<8;i++)listeners.update(7,{url:changed});
 let evidence=await d.captureAccessDiagnostic(7);
+assert.deepEqual(JSON.parse(JSON.stringify(evidence.responses.at(-1).identityMatch)),{pid:true,iid:true,vid:true});
+assert.deepEqual(JSON.parse(JSON.stringify(evidence.responses.at(-1).redirectIdentityMatch)),{pid:true,iid:false,vid:true});
+assert.equal(evidence.urlChanges.length,6);assert.equal(evidence.urlChanges.at(-1).identityMatch.iid,false);
+assert.equal(JSON.stringify(evidence).includes('29616452905'),false);
+assert.equal(JSON.stringify(evidence).includes('27303279355'),false);
 assert.equal(evidence.page.reference,'18.abcdef.1234567890.abcdef');assert.equal(evidence.page.navigationStatus,403);
 assert.equal(evidence.observerStatus,'registered');assert.equal(evidence.networkObservation,'observed');
 // Execute the actual fallback classifier; a previous 403 must not taint a later 200.
@@ -77,7 +86,8 @@ const payload={browser:'chrome',extensionVersion:'1.9.38',runId:'abc',scanSlot:'
 assert.equal(await d.saveAccessDiagnosticArchive(payload),'saved');assert.equal(files[0].results[0].attempts.length,2);
 assert.equal(JSON.stringify(files[0]).includes('private'),false);
 assert.equal(await d.saveAccessDiagnosticArchive({...payload,results:[{mtm:'A',ok:true}]}),'not-needed');
-assert.equal(await d.saveAccessDiagnosticArchive({...payload,browser:'edge',results:[{mtm:'A',ok:true}],recovery:{reason:'access-check',chromeRunId:'chrome-run'}}),'saved');assert.equal(files[1].chromeRunId,'chrome-run');
+assert.equal(await d.saveAccessDiagnosticArchive({...payload,results:[{mtm:'B',ok:false,accessDiagnostics:[{reason:'product-identifiers-mismatch',diagnostic:evidence}]}]}),'saved');
+assert.equal(await d.saveAccessDiagnosticArchive({...payload,browser:'edge',results:[{mtm:'A',ok:true}],recovery:{reason:'access-check',chromeRunId:'chrome-run'}}),'saved');assert.equal(files[2].chromeRunId,'chrome-run');
 d.chrome.downloads.download=async()=>{throw Error('disk failure');};assert.equal(await d.saveAccessDiagnosticArchive(payload),'save-failed');
 listeners.remove(7);assert.equal(d.accessDiagnosticTabs.size,0);
 d=diagnostics(true).context;assert.equal((await d.captureAccessDiagnostic(999)).observerStatus,'registration-failed');

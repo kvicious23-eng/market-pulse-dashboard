@@ -223,3 +223,8 @@
 - Previous combined-run output stopped at synthetic_vault_self_test and the outer wrapper exited 1; no child exit value or stage exception was preserved. Application crash/hang/CLR event query for the relevant period returned no matching SupplierHubHost or PowerShell event. Exact historical cause remains unconfirmed.
 - Independent unchanged fixture run (PID 20388) passed all stages, exit 0. Hardened test-supplier-native.ps1 to require an actual Process handle, explicit child exit code and bounded 30-second synthetic self-test; no retry or skip and no production native, credential, authentication or Supplier 0.1.38 source edits. Patched fixture (PID 15500) recorded synthetic exit=0 and passed origin, framing, bridge, installer and Edge-launch checks. No real credential or browser operation.
 - Noon upload budget remains failed/exhausted=false, deadline 14:30 KST; do not deploy, force recovery or change scheduled tasks until independently terminal and safe. The previous Native failure is not evidence of a production login failure.
+
+
+## 2026-12-26 upload/identity diagnostic amendment (candidate)
+- Record bootstrap stage and exception type and the actual child exit code when scheduled upload fails; do not print raw bootstrap exception messages. Retain the original slot, deadline, failure status, no forced retry or publication.
+- For an exact registered product identity, record only PID/IID/VID match booleans (or unknown), enrolled-tab URL changes and HTTP redirect destination match evidence; keep the six-event bounds and no raw URL or identifier in diagnostic history. No ID rewrite, additional navigation, option click or bypass on mismatch. Missing first events before tab enrollment remain unknown.

@@ -584,3 +584,9 @@ Git --follow 기준. 각 제목은 커밋의 실제 제목이며 제목만으로
 - Previous combined-run output stopped at synthetic_vault_self_test and the outer wrapper exited 1; no child exit value or stage exception was preserved. Application crash/hang/CLR event query for the relevant period returned no matching SupplierHubHost or PowerShell event. Exact historical cause remains unconfirmed.
 - Independent unchanged fixture run (PID 20388) passed all stages, exit 0. Hardened test-supplier-native.ps1 to require an actual Process handle, explicit child exit code and bounded 30-second synthetic self-test; no retry or skip and no production native, credential, authentication or Supplier 0.1.38 source edits. Patched fixture (PID 15500) recorded synthetic exit=0 and passed origin, framing, bridge, installer and Edge-launch checks. No real credential or browser operation.
 - Noon upload budget remains failed/exhausted=false, deadline 14:30 KST; do not deploy, force recovery or change scheduled tasks until independently terminal and safe. The previous Native failure is not evidence of a production login failure.
+
+
+## 2026-12-26 candidate 1.9.90
+- Price extension: passive registered-tab identity comparison, redirect target matches, URL change history, navigation redirect count; competitor result preserves failure reason in the diagnostic attempt.
+- Upload supervisor: catch initialization exceptions and preserve safe role/stage/type; record nonzero child exit after persisting budget status. No collection, retry, deadline or publication policy change.
+- Tests: synthetic bootstrap failure with actual child exit and privacy checks; identity redirect/URL mismatch and competitor no-checkout/unchanged-ID checks. Candidate only pending deployment gates.

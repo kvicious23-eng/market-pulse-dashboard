@@ -3,7 +3,7 @@ import {readTestFile} from './test-source.mjs';
 const source=readTestFile('chrome-extension/competitor-worker.js','utf8'),policy=readTestFile('chrome-extension/scan-policy.js','utf8'),models=readTestFile('chrome-extension/competitor-models.js','utf8');
 const start=Date.parse('2026-11-04T08:35:00+09:00'),slot='2026-11-04T08:00+09:00';
 const targets=[1,2].map(i=>({brand:'Competitor',mtm:'CP-'+i,productId:String(i),itemId:String(i+10),vendorItemId:String(i+20),url:`https://www.coupang.com/vp/products/${i}?itemId=${i+10}&vendorItemId=${i+20}`,competitorKey:`${i}-${i+10}-${i+20}`}));
-async function run(browser,{blocked=false,budget=false,failed=false,saveFails=false,latePrice=false}={}){
+async function run(browser,{blocked=false,budget=false,failed=false,saveFails=false,latePrice=false,mismatch=false}={}){
  let clock=start,opens=0,clicks=0,resultWrites=0;const timers=new Map();let nextTimer=0,livenessCalls=0;const removed=[],files=[],writes=[],state={products:['untouched'],lastResult:{primary:true},lastRunSlot:slot};
  class Clock extends Date{constructor(...args){super(...(args.length?args:[clock]));}static now(){return clock;}}
  const q={version:1,firstPublishedAt:'2026-11-04T08:34:00+09:00',publicationDeadline:'2026-11-04T10:30:00+09:00',scope:'competitors',attempt:browser==='edge'?'edge':'primary',requestId:'b'.repeat(32),sourceRunId:'a'.repeat(32),initialCommit:'c'.repeat(40),sourceStartedAt:'2026-11-04T08:00:01+09:00',deadlineAt:new Date(budget?start+70000:Date.parse('2026-11-04T10:00:00+09:00')).toISOString(),scanSlot:slot,browser,targets:structuredClone(targets)};
@@ -11,7 +11,7 @@ async function run(browser,{blocked=false,budget=false,failed=false,saveFails=fa
   activeScanPromise:null,primaryPendingOperations:new Set(),fallbackCatalogPending:false,currentScheduledScanSlot:()=>slot,
   setInterval:(fn,ms)=>{assert.equal(ms,20000);timers.set(++nextTimer,fn);return nextTimer;},clearInterval:id=>timers.delete(id),
   withScanTimeout:async p=>p,waitForComplete:async()=>{for(let i=0;i<3;i++){clock+=20000;for(const tick of [...timers.values()])await tick();}},waitForScanDownload:async()=>{},wait:async ms=>{clock+=ms;},
-  openScanTab:async()=>({id:++opens}),scanCoupangTab:async()=>{if(latePrice)clock+=91*60000;return blocked?{ok:false,reason:'access-check'}:{ok:true,price:10000};},
+  openScanTab:async()=>({id:++opens}),scanCoupangTab:async()=>{if(latePrice)clock+=91*60000;return mismatch?{ok:false,reason:'product-identifiers-mismatch',accessDiagnostic:{initialIdentity:{pid:true,iid:true,vid:true},urlChanges:[{identityMatch:{pid:true,iid:false,vid:true}}]}}:blocked?{ok:false,reason:'access-check'}:{ok:true,price:10000};},
   finishScan:()=>{c.activeScanPromise=null;},
   createCheckoutTrace:()=>({data:{}}),collectCheckoutDiscountsForTarget:async(t,w,tr,tab)=>{clicks++;assert.ok(tab.id);if(failed)throw Error('synthetic-entry-timeout');return {checkoutDiscountStatus:'captured'};},
   isConfirmedAccessDenied:r=>r.reason==='access-check',accessDiagnosticTabs:new Map(),
@@ -36,6 +36,7 @@ async function run(browser,{blocked=false,budget=false,failed=false,saveFails=fa
 }
 for(const browser of ['chrome','whale','edge']){
  let r=await run(browser);assert.equal(r.opens,2);assert.equal(r.clicks,2);assert.equal(r.result.completed,2);assert.equal(r.result.terminal,true);assert.equal(r.result.stoppedReason,null);assert.deepEqual(r.removed,[1,2]);
+ r=await run(browser,{mismatch:true});assert.equal(r.opens,2);assert.equal(r.clicks,0);assert.equal(r.result.results[0].accessDiagnostics[0].reason,'product-identifiers-mismatch');assert.equal(r.result.results[0].accessDiagnostics[0].diagnostic.urlChanges[0].identityMatch.iid,false);assert.equal(r.result.results[0].itemId,targets[0].itemId);
  r=await run(browser,{budget:true});assert.equal(r.opens,0);assert.equal(r.result.stoppedReason,'budget');assert.equal(r.result.results.length,0);
  r=await run(browser,{failed:true});assert.equal(r.opens,2);assert.equal(r.clicks,2);assert.equal(r.result.results.filter(x=>!x.ok).length,2);
  if(browser!=='edge'){r=await run(browser,{blocked:true});assert.equal(r.opens,1);assert.equal(r.clicks,0);assert.equal(r.result.stoppedReason,'access-check');}

@@ -53,7 +53,7 @@ async function runCompetitorCollection(q){
         if(expired()){stoppedReason='budget';break;}
         const row={...t,...await withScanTimeout(scanCoupangTab(tab.id,t),90000,'competitor-price'),checkedAt:new Date().toISOString()};
         if(expired()){stoppedReason='budget';break;}
-        if(row.accessDiagnostic){row.accessDiagnostics=[{phase:'initial',diagnostic:row.accessDiagnostic}];delete row.accessDiagnostic;}
+        if(row.accessDiagnostic){row.accessDiagnostics=[{phase:'initial',reason:row.reason||'ok',diagnostic:row.accessDiagnostic}];delete row.accessDiagnostic;}
         if(q.browser!=='edge'&&isConfirmedAccessDenied(row)) {results.push(row);stoppedReason='access-check';break;}
         if(row.ok&&!expired()){
           const trace=createCheckoutTrace();row.checkoutDiagnostic=trace.data;

@@ -5,7 +5,7 @@ const source=readTestFile('chrome-extension/background.js','utf8');
 const helper=source.slice(source.indexOf('async function prepareWhaleScanWindow('),source.indexOf('// Observe only enrolled product tabs;'));
 const state={windowId:null,anchorTabIds:[]},events=[];
 let minimized=false,zero=false,creates=0,closed=false;
-const context={Number,Date,Map,navigator:{userAgent:'Whale/5'},accessDiagnosticTabs:new Map(),
+const context={URL,Number,Date,Map,navigator:{userAgent:'Whale/5'},accessDiagnosticTabs:new Map(),
  withScanTimeout:async p=>p,withTabEditRetry:async op=>op(),wait:async()=>{},
  chrome:{windows:{
  create:async options=>{assert.equal(options.type,'normal');assert.equal(options.width,1280);assert.equal(options.height,900);creates++;closed=false;return {id:50,tabs:[{id:99}]};},
@@ -14,7 +14,8 @@ const context={Number,Date,Map,navigator:{userAgent:'Whale/5'},accessDiagnosticT
  },tabs:{create:async options=>{assert.equal(options.windowId,50);return {id:100,windowId:50};},get:async()=>({windowId:50})},
  scripting:{executeScript:async()=>{events.push('measure');return [{result:{width:zero||minimized?0:1222,height:zero||minimized?0:777}}];}}
  }};
-vm.runInNewContext(helper+';this.prepare=prepareWhaleScanWindow;this.ensure=ensureWhaleTabViewport;this.open=openScanTab;',context);
+const identityHelper=source.slice(source.indexOf('function safeAccessRoute('),source.indexOf('function safeAccessHeaders('));
+vm.runInNewContext(helper+'\n'+identityHelper+';this.prepare=prepareWhaleScanWindow;this.ensure=ensureWhaleTabViewport;this.open=openScanTab;',context);
 await context.open('https://www.coupang.com/vp/products/1','product',state);
 assert.equal(creates,1);assert.deepEqual(state.anchorTabIds,[99]);
 minimized=true;await context.open('https://www.coupang.com/vp/products/2','next-product',state);

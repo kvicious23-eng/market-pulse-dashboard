@@ -187,3 +187,9 @@
 - Previous combined-run output stopped at synthetic_vault_self_test and the outer wrapper exited 1; no child exit value or stage exception was preserved. Application crash/hang/CLR event query for the relevant period returned no matching SupplierHubHost or PowerShell event. Exact historical cause remains unconfirmed.
 - Independent unchanged fixture run (PID 20388) passed all stages, exit 0. Hardened test-supplier-native.ps1 to require an actual Process handle, explicit child exit code and bounded 30-second synthetic self-test; no retry or skip and no production native, credential, authentication or Supplier 0.1.38 source edits. Patched fixture (PID 15500) recorded synthetic exit=0 and passed origin, framing, bridge, installer and Edge-launch checks. No real credential or browser operation.
 - Noon upload budget remains failed/exhausted=false, deadline 14:30 KST; do not deploy, force recovery or change scheduled tasks until independently terminal and safe. The previous Native failure is not evidence of a production login failure.
+
+
+## 2026-12-26 candidate verification
+- Targeted Windows upload-timeout fixture: exit 0; actual injected bootstrap failure, nonzero exit, no private marker, failed/non-exhausted budget, existing deadline and lock assertions passed.
+- Targeted passive access and competitor-worker/Whale viewport fixtures passed; full LF/CRLF and Windows workflow regression must finish with actual exit 0 before production. Retain existing exact version assertion at 1.9.90.
+- After safe deployment: verify all three actual workers, catalog, alarms, permissions, CI Windows/Ubuntu/Pages/CF4/Redwolf, natural price/competitor receipt and actual dashboard data. Missing redirect event is not proof of no redirect.
