@@ -14,7 +14,13 @@ try{
  for(const route of routes)await put(route,Buffer.from([0,1,2,13,10,255]));
  const denied=['PROJECT_RULES.md','CURRENT_STATE.md','AGENTS.md','scripts/run-scheduled-upload.ps1','reports/scheduled-upload.log','chrome-extension/manifest.json','brand/acer/unintended.txt','dist/unintended.json','downloads/unapproved.zip','.git/config'];
  for(const route of denied)await put(route,'synthetic excluded');
+ const canonicalRoot=await fs.realpath(root);
+ console.log('Fixture root uses a path alias: '+(canonicalRoot!==path.resolve(root)));
  await assert.rejects(()=>buildInternalPages(root,path.join(root,'artifact')),/outside repository/);
+ const alias=path.join(temp,'repo-alias');
+ await fs.symlink(root,alias,process.platform==='win32'?'junction':'dir');
+ await assert.rejects(()=>buildInternalPages(root,path.join(alias,'artifact')),/outside repository/);
+ await assert.rejects(()=>fs.access(path.join(root,'artifact')),{code:'ENOENT'});
  assert.deepEqual(await buildInternalPages(root,out),routes);
  assert.ok(routes.some(p=>p==='brand/future-brand/market-data.js'));
  for(const route of routes)assert.deepEqual(await fs.readFile(path.join(out,route)),await fs.readFile(path.join(root,route)));
