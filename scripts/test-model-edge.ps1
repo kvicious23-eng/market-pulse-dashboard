@@ -21,6 +21,19 @@ try {
   . (Join-Path $temp 'scripts\brand-lifecycle.ps1')
   . (Join-Path $temp 'scripts\model-edge-recovery.ps1')
   . (Join-Path $temp 'scripts\blue-recovery-queue.ps1')
+  # Validate unattempted disposition independently of the worker's complete flag.
+  $d=[pscustomobject]@{phase='initial';diagnostic=[pscustomobject]@{page=[pscustomobject]@{marker='access denied'};responses=@([pscustomobject]@{route='product';event='complete';status=403})}}
+  $time=$global:ModelTestNow.ToString('o')
+  $proof=[pscustomobject]@{browser='edge';extensionVersion='1.9.92';startedAt=$time;completedAt=$time;results=@(
+    [pscustomobject]@{itemId='1';reason='access-check';ok=$false;checkedAt=$time;accessPolicyDeferred=$true;accessDiagnostics=@($d)},
+    [pscustomobject]@{itemId='2';reason='access-check';ok=$false;checkedAt=$time;accessPolicyDeferred=$true;accessDiagnostics=@($d)},
+    [pscustomobject]@{itemId='3';reason='access-check-not-attempted';ok=$false;checkedAt=$null;notAttempted=$true;notAttemptedAt=$time;accessPolicyDeferred=$true}
+  );edgeAccessStop=[pscustomobject]@{version=1;reason='edge-confirmed-denial-limit';observedAt=$time;triggerItemId='2';confirmedItemIds=@('1','2');attemptedCount=2;notAttemptedCount=1}}
+  Assert-EdgeAccessDisposition $proof
+  $proof.results[2].checkedAt=$time;Must-Fail {Assert-EdgeAccessDisposition $proof};$proof.results[2].checkedAt=$null
+  $proof.edgeAccessStop.confirmedItemIds=@('1','1');Must-Fail {Assert-EdgeAccessDisposition $proof};$proof.edgeAccessStop.confirmedItemIds=@('1','2')
+  $proof.results[2]|Add-Member price 10000;Must-Fail {Assert-EdgeAccessDisposition $proof}
+  Write-Host 'Edge disposition: confirmed stop, unattempted row, forged timestamp/price/streak rejection passed.'
   $env:ProgramFiles=$temp;$env:LOCALAPPDATA=$temp
   $exe=Join-Path $temp 'Microsoft\Edge\Application\msedge.exe';New-Item -ItemType Directory (Split-Path $exe) -Force|Out-Null;New-Item -ItemType File $exe|Out-Null
   function Start-Sleep {param([int]$Seconds);$global:ModelTestNow=$global:ModelTestNow.AddMinutes(10)}

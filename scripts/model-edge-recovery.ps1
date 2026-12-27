@@ -33,13 +33,14 @@ function Assert-ModelEdgeBase($Base,$Catalog,[string]$Slot,[DateTimeOffset]$Now=
   $slotAt=[DateTimeOffset]::Parse($Slot);$scanned=[DateTimeOffset]::Parse([string]$Base.scannedAt)
   if($start -lt $slotAt -or $start -gt $slotAt.AddMinutes(140) -or $end -lt $start -or $end -gt $Now.AddMinutes(1) -or
     $end -gt $slotAt.AddMinutes(140) -or $end -gt [DateTimeOffset]::Parse($Base.deadlineAt) -or [math]::Abs(($scanned-$end).TotalSeconds) -gt 1){throw 'Invalid model recovery source time.'}
+  Assert-EdgeAccessDisposition $Base
   foreach($row in $rows) {
     $url=[uri]([string]$row.url)
     if(-not $row.brand -or -not $row.mtm -or $row.productId -cnotmatch '^\d+$' -or $row.itemId -cnotmatch '^\d+$' -or $row.vendorItemId -cnotmatch '^\d+$' -or
       $url.Scheme -cne 'https' -or $url.Host -cne 'www.coupang.com' -or $url.AbsolutePath -cne "/vp/products/$($row.productId)" -or
       $url.Query -cnotmatch "(?:\?|&)itemId=$($row.itemId)(?:&|$)" -or $url.Query -cnotmatch "(?:\?|&)vendorItemId=$($row.vendorItemId)(?:&|$)" -or
       [string]$row.reason -match 'identif.*mismatch|mismatch.*identif'){throw 'Model recovery source identity is not trusted.'}
-    $checked=[DateTimeOffset]::Parse([string]$row.checkedAt)
+    $checked=Get-EdgeRowDispositionTime $row
     if($checked -lt $start -or $checked -gt $end){throw 'Model recovery source row time is invalid.'}
     if($row.checkoutDiscountCapturedAt){$at=[DateTimeOffset]::Parse([string]$row.checkoutDiscountCapturedAt);if($at -lt $start -or $at -gt $end){throw 'Source checkout time invalid.'}}
   }
@@ -84,7 +85,7 @@ function Assert-ModelEdgeResult($Edge,$Receipt,$Base) {
   foreach($row in @($Edge.results)) {
     $source=@($Receipt.targets|Where-Object {$_.itemId -ceq $row.itemId})
     if($source.Count -ne 1 -or $row.url -cne $source[0].url -or [string]$row.reason -match 'identif.*mismatch|mismatch.*identif'){throw 'Subset Edge row identity mismatch.'}
-    $at=[DateTimeOffset]::Parse([string]$row.checkedAt)
+    $at=Get-EdgeRowDispositionTime $row
     if($at -lt $start -or $at -gt $end){throw 'Subset Edge row time mismatch.'}
     if($row.checkoutDiscountCapturedAt){$at=[DateTimeOffset]::Parse([string]$row.checkoutDiscountCapturedAt);if($at -lt $start -or $at -gt $end){throw 'Subset Edge checkout time mismatch.'}}
   }

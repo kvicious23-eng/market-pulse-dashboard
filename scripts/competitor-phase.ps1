@@ -33,6 +33,7 @@ function Add-CompetitorPhase($Payload,[string]$RepoPath,[string]$Folder){
  $q=[pscustomobject]@{version=1;scope='competitors';state='waiting-deployment';scanSlot=$Payload.scanSlot;sourceRunId=$sourceRunId;sourceStartedAt=$Payload.startedAt;
    initialCommit=([string]@($r.Output)[0]);deadlineAt=$deadline.ToString('o');publicationDeadline=$pub.ToString('o');targets=@($plan.targets);
    requestId=[guid]::NewGuid().ToString('N');browser=$competitorBrowser;attempt=$(if($competitorBrowser -ceq 'edge'){'edge'}else{'primary'});firstPublishedAt=$null;nextCheckAt=$null;lastError=$null;finalCommit=$null}
+ if($Payload.edgeAccessStop){$q|Add-Member accessDeferredReason ([string]$Payload.edgeAccessStop.reason) -Force}
  if($prior){Copy-Item -LiteralPath $path -Destination (Join-Path $RepoPath ('reports\competitor-superseded-'+$prior.requestId+'.json')) -ErrorAction Stop}
  Write-ScanRecoveryJson $path $q
 }
@@ -149,6 +150,13 @@ function Test-CompetitorOwnRecoveryReady([string]$RepoPath,[string]$Slot){
  }
  return $true
 }
+function Get-CompetitorOwnAccessDeferredReason([string]$RepoPath,[string]$Slot){
+ foreach($file in @(Get-ChildItem (Join-Path $RepoPath 'reports') -Filter 'blue-recovery-*.json' -File -ErrorAction SilentlyContinue)){
+  $own=Read-ScanRecoveryJson $file.FullName
+  if($own.scanSlot -ceq $Slot -and $own.accessDeferredReason -cin @('edge-confirmed-denial-limit','edge-retry-after-budget','edge-rate-limit-no-guidance')){return [string]$own.accessDeferredReason}
+ }
+ return $null
+}
 function Test-CompetitorIdleAck($Ack,$Queue){
  if(-not $Ack -or $Ack.requestId -cne $Queue.requestId -or $Ack.action -cne 'status' -or $Ack.ok -ne $true -or $Ack.busy -ne $false -or
     $Ack.sourceRunId -cne $Queue.sourceRunId -or $Ack.scanSlot -cne $Queue.scanSlot -or $Ack.browser -cne $Queue.browser -or $Ack.state.requestId -cne $Queue.requestId){return $false}
@@ -192,9 +200,13 @@ function Invoke-CompetitorPhase([string]$RepoPath,[string]$Folder){
    $attempts=if($q.saveAttempts){[int]$q.saveAttempts}else{0}
    if($attempts -lt 2){$q|Add-Member saveAttempts ($attempts+1) -Force;Write-ScanRecoveryJson $path $q;Start-CompetitorPage $q $RepoPath 'save-result';return}
   }
-  if($q.noTargets -eq $true -or $now -ge [DateTimeOffset]::Parse($q.deadlineAt) -or ($q.state -eq 'ready' -and $now.AddSeconds(75) -ge [DateTimeOffset]::Parse($q.deadlineAt))){
+  if($q.state -eq 'ready' -and -not $q.accessDeferredReason){
+   $deferred=Get-CompetitorOwnAccessDeferredReason $RepoPath $slot
+   if($deferred){$q|Add-Member accessDeferredReason $deferred -Force}
+  }
+  if(($q.state -eq 'ready' -and $q.accessDeferredReason) -or $q.noTargets -eq $true -or $now -ge [DateTimeOffset]::Parse($q.deadlineAt) -or ($q.state -eq 'ready' -and $now.AddSeconds(75) -ge [DateTimeOffset]::Parse($q.deadlineAt))){
    $empty=Join-Path $RepoPath ('reports\competitor-expired-'+$q.requestId+'.json')
-   Write-ScanRecoveryJson $empty ([pscustomobject]@{version=1;scope='competitors';requestId=$q.requestId;sourceRunId=$q.sourceRunId;scanSlot=$q.scanSlot;browser=$q.browser;deadlineAt=$q.deadlineAt;terminal=$true;total=$q.targets.Count;startedAt=$q.firstPublishedAt;completedAt=$now.ToString('o');stoppedReason='budget';results=@()})
+   Write-ScanRecoveryJson $empty ([pscustomobject]@{version=1;scope='competitors';requestId=$q.requestId;sourceRunId=$q.sourceRunId;scanSlot=$q.scanSlot;browser=$q.browser;deadlineAt=$q.deadlineAt;terminal=$true;total=$q.targets.Count;startedAt=$q.firstPublishedAt;completedAt=$now.ToString('o');stoppedReason=$(if($q.accessDeferredReason){'edge-access-deferred'}else{'budget'});results=@()})
    Publish-CompetitorResult $q $path $empty $RepoPath $Folder;$q.state='uploaded';return
   }
   if($q.state -eq 'ready'){

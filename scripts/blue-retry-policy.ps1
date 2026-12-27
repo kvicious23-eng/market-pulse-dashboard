@@ -1,5 +1,6 @@
 ﻿# Bounded follow-up policy. The second attempt never extends the original slot.
 function Get-BlueFailureClass($Row) {
+  if($Row.notAttempted -eq $true -or $Row.accessPolicyDeferred -eq $true){return 'access-deferred'}
   $markers=@($Row.accessDiagnostics|ForEach-Object {$_.diagnostic.page.marker}) -join ' '
   $reason=([string]$Row.reason+' '+[string]$Row.error+' '+[string]$Row.checkoutDiscountReason+' '+[string]$Row.accessCheckDetail+' '+$markers)
   if($reason -match 'identif|mismatch|catalog|corrupt|invalid'){return 'integrity'}
@@ -8,6 +9,7 @@ function Get-BlueFailureClass($Row) {
   return 'needs-diagnosis'
 }
 function Get-BlueSecondCandidates($Queue,$Edge) {
+  if($Edge.edgeAccessStop){return @()}
   @($Edge.results|Where-Object {
     [string]$_.itemId -cin @($Queue.targetItemIds) -and
     -not(Test-ModelEdgeVerifiedRow $_) -and (Get-BlueFailureClass $_) -eq 'transient'
@@ -105,10 +107,11 @@ function Confirm-BlueIssueLedger([string]$RepoPath,[string]$Folder) {
 
 function Record-BlueRecoveryOutcome($Queue,$Base,[string]$Folder,[string]$RepoPath) {
   $path=Join-Path $RepoPath 'reports\recovery-issues.json';$hash=Get-BlueIssueLedgerHash $path;$ledger=Read-ScanRecoveryJson $path
-  if(-not $ledger){return}
   $attempt=if($Queue.activeAttempt -eq 2){2}else{1};$receipt=Read-ScanRecoveryJson ((Get-ModelEdgePaths $RepoPath $Base $attempt).receipt)
   if($receipt.state -cne 'result-ready'){return}
   $edge=Read-ScanRecoveryJson (Get-SavedEdgeRunPath $Folder $receipt.runId);Assert-ModelEdgeResult $edge $receipt $Base
+  if($edge.edgeAccessStop){$Queue|Add-Member accessDeferredReason ([string]$edge.edgeAccessStop.reason) -Force}
+  if(-not $ledger){return}
   $allowed=@($Base.runId)
   if($attempt -eq 2){$allowed+=(Read-ScanRecoveryJson ((Get-ModelEdgePaths $RepoPath $Base).merged)).runId}
   foreach($row in @($ledger.models)) {
