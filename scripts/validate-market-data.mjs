@@ -1,7 +1,7 @@
 import {wowCouponDetails} from './wow-coupon-policy.mjs';
 import fs from "node:fs";
 import path from "node:path";
-import vm from "node:vm";
+import {parseDataAssignment,validateHistoryShape} from './data-publication-gate.mjs';
 
 const root=process.cwd();
 const files=[];
@@ -22,10 +22,9 @@ const soldOut=offer=>["buy-now-button-not-found","buy-now-button-sold-out"].incl
 
 for(const file of [...new Set(files)]){
   const source=fs.readFileSync(path.join(root,file),"utf8");
-  const context={window:{}};
-  try{vm.runInNewContext(source,context,{filename:file,timeout:1000});}
-  catch(error){fail(file,`cannot parse market data: ${error.message}`);continue;}
-  const data=context.window.MARKET_DATA;
+  let data;
+  try{data=parseDataAssignment(source,'MARKET_DATA');}
+  catch(error){fail(file,`cannot parse strict market data: ${error.message}`);continue;}
   if(!data||!Array.isArray(data.products)){fail(file,"window.MARKET_DATA.products is missing");continue;}
   const ids=new Set();
   for(const product of data.products){
@@ -136,6 +135,11 @@ for(const file of [...new Set(files)]){
     }
     if("inventory" in product||"inventory" in mine||"stock" in product||"stock" in mine) fail(file,`${label}: inventory fields are not allowed`);
   }
+}
+if(!files.length)fail('brand','no market data files');
+for(const [file,name] of [['dist/price-history.js','MARKET_PULSE_HISTORY'],['dist/competitor-price-history.js','MARKET_PULSE_COMPETITOR_HISTORY']]){
+  try{validateHistoryShape(parseDataAssignment(fs.readFileSync(path.join(root,file),'utf8'),name));}
+  catch(error){fail(file,'invalid strict history: '+error.message);}
 }
 if(failures.length){
   console.error(failures.join("\n"));

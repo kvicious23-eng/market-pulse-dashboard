@@ -42,7 +42,7 @@ function Add-CompetitorPhase($Payload,[string]$RepoPath,[string]$Folder){
 function Get-CompetitorSuccessfulCandidates {
  $uri='https://api.github.com/repos/kvicious23-eng/market-pulse-dashboard/actions/runs?branch=main&status=success&per_page=30'
  $runs=Invoke-MarketPulseDeploymentApi -Uri $uri -Headers @{'User-Agent'='MarketPulse-CompetitorGate';Accept='application/vnd.github+json'} -TimeoutSec 15
- @($runs.workflow_runs|Where-Object {$_.name -ceq 'Market Pulse Update' -and $_.head_branch -ceq 'main' -and $_.conclusion -ceq 'success' -and $_.head_sha -cmatch '^[a-f0-9]{40}$'}|Select-Object -ExpandProperty head_sha -Unique -First 5)
+ @($runs.workflow_runs|Where-Object {$_.name -ceq 'Market Pulse Update' -and $_.head_branch -ceq 'main' -and $_.event -cne 'schedule' -and $_.conclusion -ceq 'success' -and $_.head_sha -cmatch '^[a-f0-9]{40}$'}|Select-Object -ExpandProperty head_sha -Unique -First 5)
 }
 function Test-CompetitorLivePublication($Queue,[string]$RepoPath,[string]$CatalogPath){
  $catalog=Read-ScanRecoveryJson $CatalogPath
