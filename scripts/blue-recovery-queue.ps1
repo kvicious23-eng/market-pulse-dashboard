@@ -70,19 +70,87 @@ function Add-BlueRecoveryQueue($Payload,[string]$SourcePath,[string]$RepoPath,[s
   Write-ModelEdgeJson $path $queue
   Write-Host "Blue retry queued AFTER first upload: run=$($Payload.runId); models=$($state.blueItemIds.Count); waiting for Pages success + 10 minutes."
 }
+# One bounded unauthenticated request budget for all deployment lookups in
+# the minute poll. Its mutex serializes updates; it never grants publication.
+function Invoke-MarketPulseDeploymentApi([string]$Uri,[hashtable]$Headers,[int]$TimeoutSec=20){
+ $state=$null;$path=$null
+ if($script:MarketPulseDeploymentApiRepo){
+  $path=Join-Path $script:MarketPulseDeploymentApiRepo 'reports\deployment-api-budget.json'
+  $state=Read-ScanRecoveryJson $path
+  if((Test-Path $path) -and (-not $state -or $state.version -ne 1)){throw 'deployment-api-budget-invalid'}
+  if(-not $state){$state=[pscustomobject]@{version=1;requests=@();cooldownUntil=$null;lastHttpStatus=$null}}
+  $now=[DateTimeOffset]::UtcNow
+  if($state.cooldownUntil -and $now -lt [DateTimeOffset]::Parse($state.cooldownUntil)){throw 'deployment-api-cooldown'}
+  $state.requests=@($state.requests|Where-Object {$_ -and [DateTimeOffset]::Parse($_) -gt $now.AddHours(-1)})
+  if($state.requests.Count -ge 36){throw 'deployment-api-local-rate-limit'}
+  # Charge even failed requests, before touching the public API.
+  $state.requests+=@($now.ToString('o'));$state.cooldownUntil=$null
+  Write-ScanRecoveryJson $path $state
+ }
+ try{return Invoke-RestMethod -Uri $Uri -Headers $Headers -TimeoutSec $TimeoutSec}
+ catch{
+  $response=$_.Exception.Response
+  $status=if($response){[int]$response.StatusCode}else{0}
+  if($state -and $status -in @(403,429)){
+   $now=[DateTimeOffset]::UtcNow;$until=$now.AddMinutes(15)
+   try{
+    $seconds=0
+    if([int]::TryParse([string]$response.Headers['Retry-After'],[ref]$seconds) -and $seconds -gt 0){$until=$now.AddSeconds($seconds)}
+    $reset=0L
+    if([string]$response.Headers['X-RateLimit-Remaining'] -eq '0' -and [long]::TryParse([string]$response.Headers['X-RateLimit-Reset'],[ref]$reset)){
+     $resetAt=[DateTimeOffset]::FromUnixTimeSeconds($reset).AddSeconds(5);if($resetAt -gt $until){$until=$resetAt}
+    }
+   }catch{}
+   $state.cooldownUntil=$until.ToString('o');$state.lastHttpStatus=$status;Write-ScanRecoveryJson $path $state
+  }
+  if($status){throw ('deployment-api-http-'+$status)}
+  throw 'deployment-api-request-failed'
+ }
+}
+function Write-MarketPulseDeploymentObservation([string]$Commit,[string]$State,$Run,$At=$null){
+ if(-not $script:MarketPulseDeploymentApiRepo){return}
+ $path=Join-Path $script:MarketPulseDeploymentApiRepo ('reports\deployment-observation-'+$Commit+'.json')
+ # Evidence is local diagnostic state only. Never let a diagnostic write failure
+ # mint a success or prevent the independently verified recovery gate.
+ try{
+  Write-ScanRecoveryJson $path ([pscustomobject]@{version=1;commit=$Commit;state=$State;runId=$(if($Run){[string]$Run.id}else{$null});conclusion=$(if($Run){$Run.conclusion}else{$null});confirmedAt=$At;checkedAt=[DateTimeOffset]::UtcNow.ToString('o')})
+ }catch{Write-MarketPulseOperationLog (Join-Path $script:MarketPulseDeploymentApiRepo 'reports\blue-recovery.log') 'Deployment observation write failed.'}
+}
 function Get-BlueDeploymentSuccess([string]$Commit) {
   if($Commit -cnotmatch '^[a-f0-9]{40}$'){throw 'Invalid deployment commit.'}
   $root='https://api.github.com/repos/kvicious23-eng/market-pulse-dashboard'
   $headers=@{'User-Agent'='MarketPulse-Local-BlueRecovery';Accept='application/vnd.github+json'}
-  $runs=Invoke-RestMethod -Uri ($root+'/actions/runs?head_sha='+$Commit+'&per_page=10') -Headers $headers -TimeoutSec 20
-  foreach($run in @($runs.workflow_runs|Where-Object {$_.head_sha -ceq $Commit -and $_.name -eq 'Market Pulse Update' -and $_.conclusion -eq 'success'})) {
-    $jobs=Invoke-RestMethod -Uri ($root+'/actions/runs/'+$run.id+'/jobs?per_page=100') -Headers $headers -TimeoutSec 20
+  $runs=Invoke-MarketPulseDeploymentApi -Uri ($root+'/actions/runs?head_sha='+$Commit+'&per_page=10') -Headers $headers -TimeoutSec 20
+  $matching=@($runs.workflow_runs|Where-Object {$_.head_sha -ceq $Commit -and $_.name -eq 'Market Pulse Update' -and $_.head_branch -ceq 'main' -and $_.event -cne 'pull_request'})
+  foreach($run in @($matching|Where-Object {$_.conclusion -eq 'success'})) {
+    $jobs=Invoke-MarketPulseDeploymentApi -Uri ($root+'/actions/runs/'+$run.id+'/jobs?per_page=100') -Headers $headers -TimeoutSec 20
     $deploy=@($jobs.jobs|Where-Object {$_.name -eq 'deploy' -and $_.conclusion -eq 'success'})
     if($deploy.Count -eq 1 -and @($jobs.jobs|Where-Object {$_.name -cin @('update','windows_history') -and $_.conclusion -eq 'success'}).Count -eq 2) {
-      return [pscustomobject]@{at=([DateTimeOffset]::Parse($deploy[0].completed_at)).ToString('o');runId=[string]$run.id}
+      $at=([DateTimeOffset]::Parse($deploy[0].completed_at)).ToString('o')
+      Write-MarketPulseDeploymentObservation $Commit 'pages-verified-by-workflow' $run $at
+      return [pscustomobject]@{at=$at;runId=[string]$run.id}
     }
   }
+  $latest=$matching|Select-Object -First 1
+  $state=if(-not $latest){'workflow-not-found'}elseif($latest.status -ne 'completed'){'workflow-pending'}elseif($latest.conclusion -eq 'success'){'workflow-proof-missing'}else{'workflow-'+$latest.conclusion}
+  Write-MarketPulseDeploymentObservation $Commit $state $latest
   return $null
+}
+# Keep push receipts separate from deployment proof. Never re-import a pushed
+# result because CI failed; failure is observable and requires diagnosis.
+function Observe-ScheduledPublication([string]$RepoPath){
+ $budget=Read-ScanRecoveryJson (Join-Path $RepoPath 'reports\scheduled-upload-budget.json')
+ $supplier=Read-ScanRecoveryJson (Join-Path $RepoPath 'reports\supplier-daily-queue.json')
+ $commits=@($budget.publicationReceipt.commit,$supplier.publicationCommit)|Where-Object {$_ -cmatch '^[a-f0-9]{40}$'}|Select-Object -Unique
+ foreach($commit in $commits){
+  $path=Join-Path $RepoPath ('reports\deployment-observation-'+$commit+'.json')
+  $prior=Read-ScanRecoveryJson $path
+  if($prior -and $prior.state -eq 'pages-verified-by-workflow'){continue}
+  if($prior -and [DateTimeOffset]::UtcNow -lt ([DateTimeOffset]::Parse($prior.checkedAt)).AddMinutes(10)){continue}
+  try{[void](Get-BlueDeploymentSuccess $commit)}
+  catch{Write-MarketPulseDeploymentObservation $commit 'verification-unavailable' $null;Write-MarketPulseOperationLog (Join-Path $RepoPath 'reports\blue-recovery.log') ('Deployment verification deferred: '+$_.Exception.Message)}
+  break
+ }
 }
 function Assert-BlueRecoveryCurrentPublication($Payload,[string]$RepoPath) {
   $paths=Get-ModelEdgePaths $RepoPath ([pscustomobject]@{scanSlot=$Payload.scanSlot;runId=$Payload.modelRecovery.sourceRunId})

@@ -20,6 +20,14 @@ try {
   Write-MarketPulseOperationLog $log ($queue.checkedAt+' Supplier metrics publication started.')
   Publish-SupplierDailyMetrics -RepoPath $RepoPath -Queue $queue -DownloadRoot (Join-Path ([Environment]::GetFolderPath('UserProfile')) 'Downloads') -Day $day
   $queue.status='published';$queue.reason='github_push_completed';$queue.checkedAt=[DateTimeOffset]::UtcNow.ToString('o')
+  # Record the exact pushed revision while still holding the repo mutex.
+  # A diagnostic lookup failure must not trigger another Supplier import.
+  try{
+    $head=Invoke-MarketPulseGit -RepoPath $RepoPath -Arguments @('rev-parse','HEAD')
+    $commit=[string]@($head.Output)[0]
+    if($head.Code -ne 0 -or $commit -cnotmatch '^[a-f0-9]{40}$'){throw 'supplier_commit_not_pinned'}
+    $queue|Add-Member publicationCommit $commit -Force
+  }catch{Write-MarketPulseOperationLog $log 'Supplier push completed; deployment revision observation unavailable.'}
   Save-SupplierLocalState $queuePath $queue
   Write-MarketPulseOperationLog $log ($queue.checkedAt+' Supplier metrics GitHub push completed; Pages deployment is separate.')
   exit 0

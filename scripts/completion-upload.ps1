@@ -32,15 +32,28 @@ function Test-CompletedUploadReceipt($Receipt,$Candidate,[string]$RepoPath) {
  if($r.Code -ne 0){return $false}
  return (Get-CompletedOwnFingerprint $Candidate $RepoPath) -ceq $Receipt.ownFingerprint
 }
+function Test-OwnUploadRetryDue($Budget,[DateTimeOffset]$Now){
+ # Only an observed nonzero own-worker exit may schedule an automatic retry.
+ # Unknown, legacy, in-flight, successful and Blue-only states fail closed.
+ if(-not $Budget -or $Budget.exhausted -or $Budget.ownStatus -cne 'failed' -or
+    [int]$Budget.ownAttemptCount -lt 1 -or [int]$Budget.ownAttemptCount -ge 4 -or -not $Budget.ownRetryNotBefore){return $false}
+ try{return $Now -ge [DateTimeOffset]::Parse($Budget.ownRetryNotBefore) -and $Now.AddSeconds(15) -lt [DateTimeOffset]::Parse($Budget.deadlineAt)}catch{return $false}
+}
 function Invoke-CompletionUpload([string]$RepoPath,[string]$Folder,[string]$Slot) {
  if(-not $Slot -or -not(Get-CommonProtocolId $Slot)){return $false}
  $budgetPath=Join-Path $RepoPath 'reports\scheduled-upload-budget.json'
  $budget=Read-ScanRecoveryJson $budgetPath
  if((Test-Path $budgetPath) -and -not $budget){throw 'Corrupt upload budget; preserve before dispatch'}
- # The poll starts only the first upload. Existing scheduled retries keep their
- # 15-minute/three-retry policy and all attempts share the first-start budget.
- if($budget -and [DateTimeOffset]::Parse($budget.scanSlot) -eq [DateTimeOffset]::Parse($Slot)){return $false}
- $dispatchPath=Join-Path $RepoPath ('reports\completion-dispatch-'+(Get-ScanSlotKey $Slot)+'.json')
+ # Task Scheduler and the completion poll share one durable bounded budget.
+ # If an observed failure preceded the scheduled backup, the poll can retry
+ # without opening a new collection, slot, or budget.
+ $retry=0
+ if($budget -and [DateTimeOffset]::Parse($budget.scanSlot) -eq [DateTimeOffset]::Parse($Slot)){
+  if(-not(Test-OwnUploadRetryDue $budget ([DateTimeOffset]::UtcNow))){return $false}
+  $retry=[int]$budget.ownAttemptCount+1
+ }
+ $suffix=if($retry){'-attempt-'+$retry}else{''}
+ $dispatchPath=Join-Path $RepoPath ('reports\completion-dispatch-'+(Get-ScanSlotKey $Slot)+$suffix+'.json')
  if(Test-Path $dispatchPath){
   $prior=Read-ScanRecoveryJson $dispatchPath
   if(-not $prior -or $prior.version -ne 1 -or $prior.scanSlot -cne $Slot){throw 'Corrupt completion dispatch; preserve before retry'}
@@ -48,11 +61,12 @@ function Invoke-CompletionUpload([string]$RepoPath,[string]$Folder,[string]$Slot
  }
  $candidate=Get-CompletedUploadCandidate $RepoPath $Folder $Slot
  if(-not $candidate){return $false}
+ if($retry -and (Test-CompletedUploadReceipt $budget.publicationReceipt $candidate $RepoPath)){return $false}
  $normalized=([DateTimeOffset]::Parse($Slot)).ToOffset([TimeSpan]::FromHours(9)).ToString('yyyy-MM-ddTHH:mm:sszzz')
- # One durable dispatch per slot. The supervisor owns timeout/retry handling;
+ # One durable dispatch per attempt. The supervisor owns timeout/retry handling;
  # never wait while holding the minute poll shared by competitor/blue queues.
  $args=@('-NoProfile','-NonInteractive','-WindowStyle','Hidden','-ExecutionPolicy','Bypass','-File',(Join-Path $RepoPath 'scripts\run-scheduled-upload.ps1'),'-RepoPath',$RepoPath,'-ExpectedSlotStart',$normalized,'-CompletedOnly')
- $dispatch=[pscustomobject]@{version=1;scanSlot=$Slot;runId=$candidate.runId;state='launching';at=[DateTimeOffset]::UtcNow.ToString('o')}
+ $dispatch=[pscustomobject]@{version=1;scanSlot=$Slot;runId=$candidate.runId;state='launching';attempt=$(if($retry){$retry}else{1});at=[DateTimeOffset]::UtcNow.ToString('o')}
  Write-ScanRecoveryJson $dispatchPath $dispatch
  $p=$null
  try{

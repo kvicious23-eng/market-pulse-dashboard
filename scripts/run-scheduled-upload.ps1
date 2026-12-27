@@ -76,7 +76,7 @@ $nextSlotDeadline=Get-NextScanTime $slotTime.ToString('yyyy-MM-ddTHH:mmzzz')
 $budgetPath=Join-Path $reportsPath 'scheduled-upload-budget.json'
 $key=([IO.Path]::GetFullPath($RepoPath) -replace '[^a-zA-Z0-9]','')
 $supervisor=New-Object Threading.Mutex($false,('Local\MarketPulse.UploadSupervisor.'+$key))
-$held=$false;$child=$null;$budget=$null
+$held=$false;$child=$null;$budget=$null;$ownStarted=$false
 try {
   try {$held=$supervisor.WaitOne(0)}catch [Threading.AbandonedMutexException]{$held=$true}
   if(-not $held){Write-UploadLog 'Upload supervisor already running; skipped duplicate.';exit 1}
@@ -96,7 +96,7 @@ try {
     $now=[DateTimeOffset]::UtcNow
     $end=Get-MarketPulseUploadDeadline $ExpectedSlotStart $now $TimeoutSeconds
     if($end -gt $nextSlotDeadline){$end=$nextSlotDeadline}
-    $budget=[pscustomobject]@{scanSlot=$ExpectedSlotStart;startedAt=$now.ToString('o');deadlineAt=$end.ToString('o');exhausted=$false;status='starting'}
+    $budget=[pscustomobject]@{scanSlot=$ExpectedSlotStart;startedAt=$now.ToString('o');deadlineAt=$end.ToString('o');exhausted=$false;status='starting';ownAttemptCount=0;ownStatus='not-started';ownRetryNotBefore=$null}
     Save-SupplierLocalState $budgetPath $budget
   }
   $deadline=[DateTimeOffset]::Parse($budget.deadlineAt)
@@ -108,6 +108,20 @@ try {
     Save-SupplierLocalState $budgetPath $budget
     Write-UploadLog ("Slot="+$ExpectedSlotStart+"; two-hour budget exhausted; waiting for the next scheduled slot; no new worker.")
     exit 1
+  }
+  if(-not $BlueRecoveryQueue){
+    # Legacy budgets remain eligible only through the existing scheduled entry.
+    # A new durable in-flight state must never be replayed after an uncertain exit.
+    $count=[int]$budget.ownAttemptCount
+    if($count -lt 0 -or $count -ge 4){Write-UploadLog 'Own upload attempt limit reached; no worker.';exit 1}
+    if($budget.ownStatus -ceq 'running'){Write-UploadLog 'Previous own worker exit unconfirmed; no automatic replay.';exit 1}
+    if($budget.ownStatus -ceq 'failed' -and -not(Test-OwnUploadRetryDue $budget ([DateTimeOffset]::UtcNow))){Write-UploadLog 'Own upload retry not due or budget unavailable; no worker.';exit 1}
+    $budget|Add-Member ownAttemptCount ($count+1) -Force
+    $budget|Add-Member ownStatus 'running' -Force
+    $budget|Add-Member ownRetryNotBefore $null -Force
+    $budget|Add-Member ownLastStartedAt ([DateTimeOffset]::UtcNow.ToString('o')) -Force
+    Save-SupplierLocalState $budgetPath $budget
+    $ownStarted=$true
   }
   # Leave cleanup time before Task Scheduler's two-hour hard limit.
   $reserve=[math]::Min(10,$remaining/10)
@@ -124,12 +138,21 @@ try {
   if (-not $child.WaitForExit($waitMilliseconds)) {
     Stop-MarketPulseProcessTree $child
     $budget.status='timed-out';$budget.exhausted=$true
+    if($ownStarted){$budget.ownStatus='timed-out';$budget.ownRetryNotBefore=$null}
     Save-SupplierLocalState $budgetPath $budget
     Write-UploadLog ("Slot="+$ExpectedSlotStart+"; upload timeout; worker and its child processes stopped; next slot remains scheduled.")
     exit 1
   }
   $code=$child.ExitCode
   $budget.status=if($code -eq 0){'completed'}else{'failed'}
+  if($ownStarted){
+    $budget.ownStatus=$budget.status
+    $budget|Add-Member ownLastExitCode $code -Force
+    $budget|Add-Member ownLastExitedAt ([DateTimeOffset]::UtcNow.ToString('o')) -Force
+    $budget.ownRetryNotBefore=if($code -ne 0){[DateTimeOffset]::UtcNow.AddMinutes(15).ToString('o')}else{$null}
+    # Persist the observed child outcome before optional receipt bookkeeping.
+    Save-SupplierLocalState $budgetPath $budget
+  }
   if($code -eq 0 -and $candidate -and -not $BlueRecoveryQueue){
     $after=Get-CompletedUploadCandidate $RepoPath $folder $ExpectedSlotStart
     if($after -and $after.runId -ceq $candidate.runId -and $after.resultHash -ceq $candidate.resultHash -and $after.catalogHash -ceq $candidate.catalogHash){
@@ -158,6 +181,10 @@ try {
   exit $code
 } catch {
   Write-UploadLog ("Upload supervisor failed: "+$_.Exception.Message)
+  if($ownStarted -and -not $child){
+    # Failed to launch; an uncertain running child is intentionally not retried.
+    try{$budget.status='failed';$budget.ownStatus='failed';$budget.ownRetryNotBefore=[DateTimeOffset]::UtcNow.AddMinutes(15).ToString('o');Save-SupplierLocalState $budgetPath $budget}catch{Write-UploadLog 'Own launch failure receipt unavailable; no automatic replay.'}
+  }
   exit 1
 } finally {
   if($child){if(-not $child.HasExited){Stop-MarketPulseProcessTree $child};$child.Dispose()}

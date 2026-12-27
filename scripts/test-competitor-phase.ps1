@@ -20,6 +20,8 @@ try{
  function Tick { $v=Read-ScanRecoveryJson $path;$v.nextCheckAt=$null;Write-ScanRecoveryJson $path $v;Invoke-CompetitorPhase $root $folder }
  Write-ScanRecoveryJson $path $q;Tick
  Check ($script:starts.Count -eq 0) 'Competitors started before Pages success'
+ $next=[DateTimeOffset]::Parse((Read-ScanRecoveryJson $path).nextCheckAt)
+ Check (($next-[DateTimeOffset]::UtcNow).TotalMinutes -gt 4) 'Waiting deployment still polled every minute'
  $script:deployed=$true;
  $ownPath=Join-Path $root 'reports\blue-recovery-priority.json';Write-ScanRecoveryJson $ownPath ([pscustomobject]@{scanSlot=$slot;state='waiting-interval';publicationDeadline=[DateTimeOffset]::UtcNow.AddHours(1).ToString('o')});Tick;Check ($script:starts.Count -eq 0) 'Competitors starved pending own recovery';Remove-Item $ownPath
  Tick;Check ($script:starts.Count -eq 1 -and $script:starts[0] -like 'start|chrome|*') 'First phase did not start after publication'
@@ -135,4 +137,18 @@ try{
  $catalog.products[0].itemId='999';Write-ScanRecoveryJson (Join-Path $folder 'product-catalog.json') $catalog
  $rejected=$false;try{RecoverGate|Out-Null}catch{$rejected=$true};Check $rejected 'Different catalog admitted'
  Write-Host 'Competitor recovered descendant gate: exact success, ancestry, current branch data, successful Pages jobs, clean repo, actual live payload, run/slot/catalog all passed.'
+ # No actual HTTP: prove one rolling quota is shared even with many simulated polls.
+ $script:MarketPulseDeploymentApiRepo=$gateRoot;$script:apiRequests=0
+ function Invoke-RestMethod {param($Uri,$Headers,$TimeoutSec);$script:apiRequests++;return [pscustomobject]@{ok=$true}}
+ $quotaPath=Join-Path $gateRoot 'reports\deployment-api-budget.json'
+ for($i=0;$i -lt 36;$i++){[void](Invoke-MarketPulseDeploymentApi 'https://example.invalid/test' @{})}
+ $denied=$false;try{Invoke-MarketPulseDeploymentApi 'https://example.invalid/test' @{}|Out-Null}catch{$denied=$_.Exception.Message -eq 'deployment-api-local-rate-limit'}
+ Check ($denied -and $script:apiRequests -eq 36) 'Local quota allowed excessive calls'
+ $state=Read-ScanRecoveryJson $quotaPath;$state.requests=@([DateTimeOffset]::UtcNow.AddHours(-2).ToString('o'));$state.cooldownUntil=[DateTimeOffset]::UtcNow.AddMinutes(15).ToString('o');Write-ScanRecoveryJson $quotaPath $state
+ $denied=$false;try{Invoke-MarketPulseDeploymentApi 'https://example.invalid/test' @{}|Out-Null}catch{$denied=$_.Exception.Message -eq 'deployment-api-cooldown'}
+ Check ($denied -and $script:apiRequests -eq 36) 'Cooldown allowed API call'
+ $state.cooldownUntil=[DateTimeOffset]::UtcNow.AddSeconds(-1).ToString('o');Write-ScanRecoveryJson $quotaPath $state
+ [void](Invoke-MarketPulseDeploymentApi 'https://example.invalid/test' @{})
+ Check ($script:apiRequests -eq 37 -and @( (Read-ScanRecoveryJson $quotaPath).requests ).Count -eq 1) 'Expired request window not reset'
+ Write-Host 'Shared durable API budget, 36/hour ceiling, cooldown, expired-window recovery and five-minute publication poll passed.'
 }finally{Remove-Item $root -Recurse -Force -ErrorAction SilentlyContinue}

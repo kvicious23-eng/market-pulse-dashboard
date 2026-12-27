@@ -1,5 +1,11 @@
 # Market Pulse — 장애·복구 기록 (INCIDENT_HISTORY)
 
+## 2026-12-27 — CI 및 게시 연쇄 장애 개선 후보 (운영 반영 전)
+- 실제 원격 Windows 2022 진단 run 52046617493: LF/CRLF 각각 56/57, 유일 실패 test-internal-pages.mjs. 재진단 run 52046862388: line 17 저장소 내부 산출물 거부 assertion에서 Missing expected rejection. root만 realpath하고 신규 output은 lexical resolve했던 경로 별칭/containment 결함 수정, output의 기존 부모를 realpath하고 junction/symlink 회귀 추가. 최초 수정 후보 2afb41a run 52046971990 Windows JS 및 Ubuntu 통과 확인, PowerShell 전체 및 운영 실제 게시 별도 검증.
+- 완료 업로드는 기존 receipt 및 첫 slot deadline 유지, 동일 slot에서 관찰된 own worker 실패만 15분 이후 최대 3회 재시도, 총 4회 상한. Blue 별도 lane, 미확인 running/legacy/timeout/expired 자동 재시도 금지. 최초 12/26 12·20시 16개씩 원본 JSON 보존, 실제 실패 원인은 미확정; 과거 예산 재개/강제 재수집/강제 재게시 금지.
+- Pages 확인 API는 Blue·경쟁·게시 관찰이 공유하는 rolling 36회/60분 제한, 403/429 cooldown(응답 reset/Retry-After 존중), 배포 대기 5분, 수집/인계 1분 유지. Git push receipt와 정확한 workflow Pages 검증 observation 분리, Supplier commit 기록, 실패는 재수집하지 않음. Redwolf는 검증된 workflow SHA 및 실제 안정된 내부 Pages 자료만 게시, 직접 push는 main 검증으로 연결, 수동 게시도 exact 성공 확인. 내부/외부/Redwolf 실제 결과 검증 후 별도 상태 기록.
+- 등록 URL/PID/IID/VID, 가격·재고 계산, 브라우저 1.9.91/Supplier 0.1.38 및 Windows 예약 변경 없음. 후보 격리에서 회귀 및 실제 GitHub Windows/Ubuntu 확인 전 main 반영 금지.
+
 ## 2026-12-26 20:47 KST — 감사 보완 운영 반영 및 실제 CI 장애
 - 정상 FF PID22184 exit0: GitHub main/HOST 68a3b20 동일 clean (20:40). 세 운영 잠금 및 실제 원격 base 확인. 브라우저 1.9.91/Supplier 0.1.38, 상품 ID, 예약, 기존 데이터·queue·budget 변경 없음.
 - 실제 CI 51942477871: Ubuntu update success, Windows JavaScript LF/CRLF step failure, 이후 Windows fixtures 및 Pages skipped. Anonymous job logs HTTP403; 원인 미확정. Node24 HOST 기존 LF/CRLF57/57, 별도 공식 checksum 확인 Node22.24.0 exact 68a3b20 PID26056 LF/CRLF57/57 exit0. CI 불일치 재현 안 됨. 정상 문서 커밋의 CI 재검증, 게이트 우회 없음.

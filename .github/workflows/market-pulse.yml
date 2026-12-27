@@ -23,6 +23,9 @@ on:
       - "scripts/build-internal-pages.mjs"
       - "downloads/**"
       - "redwolf/**"
+      - ".github/workflows/redwolf-public.yml"
+      - "config/redwolf-public.json"
+      - "scripts/*-redwolf-public.mjs"
       - "scripts/verify-public-dashboard.mjs"
       # All Windows entry points, shared helpers and PS regression tests are gates.
       - "scripts/*.ps1"
@@ -212,7 +215,7 @@ jobs:
       - name: Verify JavaScript with LF and CRLF sources
         shell: powershell
         run: node scripts/test-line-endings.mjs
-      - name: Verify audited CSV repair in Windows PowerShell 5.1
+      - name: Validate Windows PowerShell 5.1 and BOM
         shell: powershell
         run: |
           if ($PSVersionTable.PSVersion.Major -ne 5) { throw 'Windows PowerShell 5.1 is required.' }
@@ -227,38 +230,105 @@ jobs:
             [void][System.Management.Automation.Language.Parser]::ParseFile($_.FullName,[ref]$tokens,[ref]$errors)
             if ($errors.Count) { throw ($errors | Out-String) }
           }
-          ./scripts/test-competitor-publication.ps1
-          ./scripts/test-competitor-phase.ps1
-          ./scripts/test-completion-upload.ps1
-          ./scripts/test-price-publication.ps1
-          ./scripts/test-publication-flow.ps1
-          ./scripts/test-common-primary.ps1
-          ./scripts/test-worker-probe.ps1
-          ./scripts/test-access-stop.ps1
-          ./scripts/test-local-schedule.ps1
-          ./scripts/test-schedule-transition.ps1
-          ./scripts/test-whale-noon.ps1
-          ./scripts/test-whale-noon.ps1 -FlowSlot "2026-10-26T20:00+09:00"
-          ./scripts/test-git-diagnostics.ps1
-          ./scripts/test-upload-timeout.ps1
-          ./scripts/test-upload-logging.ps1
-          ./scripts/test-operation-logging.ps1
-          ./scripts/test-model-edge.ps1
-          ./scripts/test-model-edge.ps1 -FlowSlot "2026-10-28T20:00+09:00"
-          ./scripts/test-edge-profile.ps1
-          ./scripts/test-scan-recovery.ps1 -FlowSlot "2026-10-26T08:00+09:00"
-          ./scripts/test-scan-recovery.ps1 -FlowSlot "2026-10-26T16:00+09:00"
-          ./scripts/test-scan-recovery.ps1 -FlowSlot "2026-10-25T20:00+09:00"
-          ./scripts/test-brand-lifecycle.ps1
-          ./scripts/test-history-corrections.ps1
-          ./scripts/test-competitor-import.ps1
-          ./scripts/test-product-page-price.ps1
-          ./scripts/test-supplier-native.ps1
-          ./scripts/test-supplier-metrics.ps1
-          ./scripts/test-supplier-batch-retry.ps1
-          ./scripts/test-supplier-daily.ps1
-          ./scripts/test-morning-recovery.ps1
-          ./scripts/test-common-morning.ps1
+      - name: Windows competitor-publication
+        shell: powershell
+        run: ./scripts/test-competitor-publication.ps1
+      - name: Windows competitor-phase
+        shell: powershell
+        run: ./scripts/test-competitor-phase.ps1
+      - name: Windows deployment-observer
+        shell: powershell
+        run: ./scripts/test-deployment-observer.ps1
+      - name: Windows completion-upload
+        shell: powershell
+        run: ./scripts/test-completion-upload.ps1
+      - name: Windows price-publication
+        shell: powershell
+        run: ./scripts/test-price-publication.ps1
+      - name: Windows publication-flow
+        shell: powershell
+        run: ./scripts/test-publication-flow.ps1
+      - name: Windows common-primary
+        shell: powershell
+        run: ./scripts/test-common-primary.ps1
+      - name: Windows worker-probe
+        shell: powershell
+        run: ./scripts/test-worker-probe.ps1
+      - name: Windows access-stop
+        shell: powershell
+        run: ./scripts/test-access-stop.ps1
+      - name: Windows local-schedule
+        shell: powershell
+        run: ./scripts/test-local-schedule.ps1
+      - name: Windows schedule-transition
+        shell: powershell
+        run: ./scripts/test-schedule-transition.ps1
+      - name: Windows whale-noon
+        shell: powershell
+        run: ./scripts/test-whale-noon.ps1
+      - name: Windows whale-noon -FlowSlot 2026-10-26T20:00+09:00
+        shell: powershell
+        run: ./scripts/test-whale-noon.ps1 -FlowSlot "2026-10-26T20:00+09:00"
+      - name: Windows git-diagnostics
+        shell: powershell
+        run: ./scripts/test-git-diagnostics.ps1
+      - name: Windows upload-timeout
+        shell: powershell
+        run: ./scripts/test-upload-timeout.ps1
+      - name: Windows upload-logging
+        shell: powershell
+        run: ./scripts/test-upload-logging.ps1
+      - name: Windows operation-logging
+        shell: powershell
+        run: ./scripts/test-operation-logging.ps1
+      - name: Windows model-edge
+        shell: powershell
+        run: ./scripts/test-model-edge.ps1
+      - name: Windows model-edge -FlowSlot 2026-10-28T20:00+09:00
+        shell: powershell
+        run: ./scripts/test-model-edge.ps1 -FlowSlot "2026-10-28T20:00+09:00"
+      - name: Windows edge-profile
+        shell: powershell
+        run: ./scripts/test-edge-profile.ps1
+      - name: Windows scan-recovery -FlowSlot 2026-10-26T08:00+09:00
+        shell: powershell
+        run: ./scripts/test-scan-recovery.ps1 -FlowSlot "2026-10-26T08:00+09:00"
+      - name: Windows scan-recovery -FlowSlot 2026-10-26T16:00+09:00
+        shell: powershell
+        run: ./scripts/test-scan-recovery.ps1 -FlowSlot "2026-10-26T16:00+09:00"
+      - name: Windows scan-recovery -FlowSlot 2026-10-25T20:00+09:00
+        shell: powershell
+        run: ./scripts/test-scan-recovery.ps1 -FlowSlot "2026-10-25T20:00+09:00"
+      - name: Windows brand-lifecycle
+        shell: powershell
+        run: ./scripts/test-brand-lifecycle.ps1
+      - name: Windows history-corrections
+        shell: powershell
+        run: ./scripts/test-history-corrections.ps1
+      - name: Windows competitor-import
+        shell: powershell
+        run: ./scripts/test-competitor-import.ps1
+      - name: Windows product-page-price
+        shell: powershell
+        run: ./scripts/test-product-page-price.ps1
+      - name: Windows supplier-native
+        shell: powershell
+        run: ./scripts/test-supplier-native.ps1
+      - name: Windows supplier-metrics
+        shell: powershell
+        run: ./scripts/test-supplier-metrics.ps1
+      - name: Windows supplier-batch-retry
+        shell: powershell
+        run: ./scripts/test-supplier-batch-retry.ps1
+      - name: Windows supplier-daily
+        shell: powershell
+        run: ./scripts/test-supplier-daily.ps1
+      - name: Windows morning-recovery
+        shell: powershell
+        run: ./scripts/test-morning-recovery.ps1
+      - name: Windows common-morning
+        shell: powershell
+        run: ./scripts/test-common-morning.ps1
 
   deploy:
     needs: [update, windows_history]

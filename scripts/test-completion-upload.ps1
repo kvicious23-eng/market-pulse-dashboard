@@ -38,6 +38,19 @@ try{
  Check (Invoke-CompletionUpload $root $folder $slot) 'First completion not dispatched'
  Check (-not(Invoke-CompletionUpload $root $folder $slot)) 'Pending dispatch launched a duplicate before budget creation'
  Check ($script:dispatches -eq 1) 'Dispatch count not bounded'
+ $clock=[DateTimeOffset]::UtcNow
+ $mockBudget=[pscustomobject]@{scanSlot=$slot;deadlineAt=$clock.AddHours(1).ToString('o');exhausted=$false;ownAttemptCount=1;ownStatus='failed';ownRetryNotBefore=$clock.AddMinutes(15).ToString('o')}
+ $mockPath=Join-Path $root 'reports\scheduled-upload-budget.json'
+ Write-ScanRecoveryJson $mockPath $mockBudget
+ Check (-not(Invoke-CompletionUpload $root $folder $slot)) 'Early retry dispatched'
+ $mockBudget.ownRetryNotBefore=$clock.AddSeconds(-1).ToString('o');Write-ScanRecoveryJson $mockPath $mockBudget
+ Check (Invoke-CompletionUpload $root $folder $slot) 'Due retry was not dispatched'
+ Check (-not(Invoke-CompletionUpload $root $folder $slot)) 'Same attempt dispatched twice'
+ Check ($script:dispatches -eq 2) 'Retry dispatch count not bounded'
+ $mockBudget.ownAttemptCount=4;Check (-not(Test-OwnUploadRetryDue $mockBudget $clock)) 'Fifth attempt admitted'
+ $mockBudget.ownAttemptCount=2;$mockBudget.ownStatus='running';Check (-not(Test-OwnUploadRetryDue $mockBudget $clock)) 'Unconfirmed running attempt replayed'
+ $mockBudget.ownStatus='failed';$mockBudget.exhausted=$true;Check (-not(Test-OwnUploadRetryDue $mockBudget $clock)) 'Exhausted budget replayed'
+ Check (-not(Test-OwnUploadRetryDue ([pscustomobject]@{status='failed'}) $clock)) 'Legacy failure automatically replayed'
  Remove-Item Function:\Start-Process
  # Real supervisor/child/Git proof, isolated from browser and network.
  $repo=Join-Path $root 'repo';$scripts=Join-Path $repo 'scripts'
@@ -104,9 +117,15 @@ if($LASTEXITCODE){throw 'fixture push failed'}
  & powershell.exe -NoProfile -File $runner -RepoPath $repo -ExpectedSlotStart $slot -CompletedOnly
  Check ($LASTEXITCODE -ne 0) 'Failed upload reported success'
  $b=Read-ScanRecoveryJson $bp;Check ($b.publicationReceipt.runId -cne $candidate.runId) 'Failure marked new source pushed'
+ Check ($b.ownStatus -eq 'failed' -and $b.ownAttemptCount -eq 2 -and $b.ownLastExitCode -ne 0) 'Observed failure not durable'
  Remove-Item (Join-Path $repo 'reports\fail')
  & powershell.exe -NoProfile -File $runner -RepoPath $repo -ExpectedSlotStart $slot
+ Check ($LASTEXITCODE -ne 0 -and @(Get-Content (Join-Path $repo 'reports\launches.txt')).Count -eq 2) 'Early scheduled retry started another worker'
+ # Move the fixture retry timestamp only; the original slot deadline is unchanged.
+ $b.ownRetryNotBefore='2026-11-05T16:17:00+09:00';Write-ScanRecoveryJson $bp $b
+ & powershell.exe -NoProfile -File $runner -RepoPath $repo -ExpectedSlotStart $slot
  Check ($LASTEXITCODE -eq 0) 'Scheduled fallback did not recover failed new source'
+ Check ((Read-ScanRecoveryJson $bp).ownAttemptCount -eq 3) 'Retry count not preserved'
  $b=Read-ScanRecoveryJson $bp;Check ($b.publicationReceipt.runId -ceq $candidate.runId -and $b.deadlineAt -ceq $firstDeadline -and $b.startedAt -ceq $firstStart) 'Retry changed source receipt or extended first budget'
  Write-Host 'Completion admission, bound Chrome/Whale/full Edge routing, no partial/late primary, immediate upload, fallback dedupe, descendant competitor preservation, failure retry and unchanged first budget passed.'
 }finally{Remove-Item $root -Recurse -Force -ErrorAction SilentlyContinue}

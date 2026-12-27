@@ -12,10 +12,21 @@ $log=Join-Path $RepoPath 'reports\blue-recovery.log'
 $mutex=New-Object Threading.Mutex($false,'Local\MarketPulse.BlueRecoveryPoll');$held=$false
 try {
   try{$held=$mutex.WaitOne(0)}catch [Threading.AbandonedMutexException]{$held=$true};if(-not $held){return}
+  # All API requests from this poll share one durable local budget.
+  $script:MarketPulseDeploymentApiRepo=$RepoPath
   # The same one-minute poll starts verified own publication before its :30 backup.
   try{if(Invoke-CompletionUpload $RepoPath $folder (Get-ScanRecoverySlot)){return}}
   catch{Write-MarketPulseOperationLog $log "$([DateTimeOffset]::UtcNow.ToString('o')) Completion upload deferred: $($_.Exception.Message)"}
-  try {Confirm-BlueIssueLedger $RepoPath $folder}catch{Write-MarketPulseOperationLog $log "$([DateTimeOffset]::UtcNow.ToString('o')) Issue ledger awaiting a matching public snapshot: $($_.Exception.Message)"}
+  try {
+    $ledgerPoll=Join-Path $RepoPath 'reports\blue-issue-ledger-poll.json'
+    $last=Read-ScanRecoveryJson $ledgerPoll
+    if((Test-Path $ledgerPoll) -and -not $last){throw 'issue-ledger-poll-state-invalid'}
+    $ledgerNow=[DateTimeOffset]::UtcNow
+    if(-not $last -or $ledgerNow -ge [DateTimeOffset]::Parse($last.nextCheckAt)){
+      Write-ScanRecoveryJson $ledgerPoll ([pscustomobject]@{nextCheckAt=$ledgerNow.AddMinutes(5).ToString('o')})
+      Confirm-BlueIssueLedger $RepoPath $folder
+    }
+  }catch{Write-MarketPulseOperationLog $log "$([DateTimeOffset]::UtcNow.ToString('o')) Issue ledger awaiting a matching public snapshot: $($_.Exception.Message)"}
   $competitorSlot=Get-ScanRecoverySlot
   $cq=if($competitorSlot){Read-ScanRecoveryJson (Get-CompetitorQueuePath $RepoPath $competitorSlot)}else{$null}
   if($cq -and $cq.state -cin @('starting','collecting','publishing')){Invoke-CompetitorPhase $RepoPath $folder;return}
@@ -34,12 +45,13 @@ try {
       $paths=Get-ModelEdgePaths $RepoPath ([pscustomobject]@{scanSlot=$q.scanSlot;runId=$q.sourceRunId}) $attempt;$base=Read-ScanRecoveryJson $paths.source
       if($q.state -eq 'waiting-deployment') {
         $published=Get-BlueDeploymentSuccess $q.initialCommit
-        if(-not $published){$q.nextCheckAt=$now.AddMinutes(1).ToString('o');Write-ModelEdgeJson $file.FullName $q;continue}
+        if(-not $published){$q.nextCheckAt=$now.AddMinutes(5).ToString('o');Write-ModelEdgeJson $file.FullName $q;continue}
         $q.firstPublishedAt=$published.at;$q.notBefore=([DateTimeOffset]::Parse($published.at)).AddMinutes(10).ToString('o');$q.state='waiting-interval'
         Write-ModelEdgeJson $file.FullName $q
       }
       Assert-BlueRecoveryQueue $q $base
       if($q.state -eq 'final-uploaded') {
+        $q.nextCheckAt=$now.AddMinutes(5).ToString('o');Write-ModelEdgeJson $file.FullName $q
         $final=Get-BlueDeploymentSuccess $q.finalCommit
         if($final){
           $merged=Read-ScanRecoveryJson $paths.merged
@@ -69,10 +81,12 @@ try {
       if(-not $q){Write-MarketPulseOperationLog $log "$([DateTimeOffset]::UtcNow.ToString('o')) Queue=$($file.Name); unreadable queue: $($_.Exception.Message)";continue}
       $q|Add-Member lastError $_.Exception.Message -Force
       if($q.lastError -eq 'blue-publication-superseded'){$q.state='superseded'}
-      $q|Add-Member nextCheckAt ([DateTimeOffset]::UtcNow.AddMinutes(1).ToString('o')) -Force;Write-ModelEdgeJson $file.FullName $q
+      $delay=if($q.state -in @('waiting-deployment','final-uploaded')){5}else{1}
+      $q|Add-Member nextCheckAt ([DateTimeOffset]::UtcNow.AddMinutes($delay).ToString('o')) -Force;Write-ModelEdgeJson $file.FullName $q
       Write-MarketPulseOperationLog $log "$($now.ToString('o')) Slot=$($q.scanSlot); deferred recovery: $($q.lastError)"
     }
   }
   Invoke-CompetitorPhase $RepoPath $folder
+  try{Observe-ScheduledPublication $RepoPath}catch{Write-MarketPulseOperationLog $log 'Publication observation unavailable; existing push receipts retained.'}
 } finally {if($held){$mutex.ReleaseMutex()};$mutex.Dispose()}
 

@@ -6,13 +6,7 @@ on:
     workflows: [Market Pulse Update]
     types: [completed]
     branches: [main]
-  push:
-    branches: [main]
-    paths:
-      - .github/workflows/redwolf-public.yml
-      - config/redwolf-public.json
-      - redwolf/**
-      - scripts/*-redwolf-public.mjs
+  # Direct pushes flow through Market Pulse Update; only validated Pages can publish.
   pull_request:
     branches: [main]
     paths:
@@ -23,6 +17,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: redwolf-consumer-catalog-${{ github.event_name == 'pull_request' && github.ref || 'publish' }}
@@ -32,12 +27,12 @@ jobs:
   catalog:
     if: >-
       github.event_name == 'pull_request' ||
-      github.ref == 'refs/heads/main' &&
-      (github.event_name != 'workflow_run' ||
-      github.event.workflow_run.conclusion == 'success' &&
-      github.event.workflow_run.head_repository.full_name == github.repository &&
-      github.event.workflow_run.head_branch == 'main' &&
-      github.event.workflow_run.event != 'pull_request')
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_repository.full_name == github.repository &&
+       github.event.workflow_run.head_branch == 'main' &&
+       github.event.workflow_run.event != 'pull_request')
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:
@@ -46,12 +41,25 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ github.event_name == 'pull_request' && github.ref || 'refs/heads/main' }}
+          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.ref }}
           persist-credentials: false
       - uses: actions/setup-node@v7
         with:
           node-version: '22'
+      - name: Require exact main validation for manual publication
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          run_id=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$GITHUB_SHA&status=success&per_page=30" --jq '[.workflow_runs[] | select(.name=="Market Pulse Update" and .head_branch=="main" and .event!="pull_request" and .conclusion=="success") | .id][0] // empty')
+          test -n "$run_id"
+          count=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id/jobs?per_page=100" --jq '[.jobs[] | select((.name=="update" or .name=="windows_history" or .name=="deploy") and .conclusion=="success")] | length')
+          test "$count" = 3
       - name: Test and build isolated consumer catalog
+        env:
+          REDWOLF_PUBLISHED_SOURCE: ${{ github.event_name != 'pull_request' }}
         run: |
           node scripts/test-redwolf-public.mjs
           node scripts/build-redwolf-public.mjs redwolf-publicmp

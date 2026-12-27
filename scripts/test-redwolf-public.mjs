@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import vm from 'node:vm';
-import {collectRedwolfProducts, renderRedwolfCatalog} from './build-redwolf-public.mjs';
+import {collectRedwolfProducts, renderRedwolfCatalog, parseRedwolfBrandSource} from './build-redwolf-public.mjs';
+const fixtureData='window.MARKET_DATA = '+JSON.stringify({meta:{brand:'Test Brand'},products:[]})+';';
+assert.equal(parseRedwolfBrandSource('test-brand',fixtureData,'data-brand-color="#123456"').color,'#123456');
+assert.throws(()=>parseRedwolfBrandSource('wrong-brand',fixtureData,''),/brand mismatch/);
+assert.throws(()=>parseRedwolfBrandSource('test-brand',undefined,''),/Missing Redwolf published brand/);
 
 const offer = {
   role: 'mine',
