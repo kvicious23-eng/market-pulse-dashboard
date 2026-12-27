@@ -51,7 +51,7 @@ export function summarizeRun(input) {
     const finalBlocked = last ? accessBlocked(last) && row.ok !== true : null;
     const unresolvedOther = initialBlocked === true && !recovered && finalBlocked !== true;
     return {
-      mtm: safeMtm(row.mtm), catalogPosition: index + 1,
+      mtm: safeMtm(row.mtm), catalogPosition: index + 1, notAttempted:row.notAttempted===true,
       initialBlocked, recoveredInChrome: input.browser === 'chrome' ? recovered : false,
       recoveredOnRetry: recovered, finalBlocked, unresolvedOther,
       initialAt: eventTime(initial), retryAt: eventTime(retry),
@@ -68,7 +68,7 @@ export function summarizeRun(input) {
   const count = key => models.filter(m => m[key] === true).length;
   const first = models.filter(m => m.initialBlocked && m.initialAt).sort((a,b) => Date.parse(a.initialAt)-Date.parse(b.initialAt))[0];
   const recovered = models.filter(m => m.recoveredOnRetry && m.retryAt).sort((a,b) => Date.parse(a.retryAt)-Date.parse(b.retryAt))[0];
-  const missing = models.filter(m => m.initialBlocked === null).length;
+  const missing = models.filter(m => !m.notAttempted&&m.initialBlocked === null).length;
   return {
     browser: input.browser, extensionVersion: /^\d+\.\d+\.\d+$/.test(input.extensionVersion || '') ? input.extensionVersion : null,
     runId: input.runId, primaryBrowser: input.primaryBrowser || input.recovery?.primaryBrowser || primaryBrowserForSlot(input.scanSlot),
@@ -76,8 +76,8 @@ export function summarizeRun(input) {
       ? input.chromeRunId || input.recovery.chromeRunId : null,
     scanSlot: input.scanSlot, startedAt: input.startedAt, completedAt: input.completedAt,
     resultCount: models.length, targetCount: Number.isInteger(input.targetCount)?input.targetCount:models.length,
-    stopReason: input.stopReason==='http-403-access-denied'?input.stopReason:null,
-    unattemptedCount: input.stopReason==='http-403-access-denied'&&Number.isInteger(input.targetCount)?Math.max(0,input.targetCount-models.length):0,
+    stopReason: input.stopReason==='http-403-access-denied'?input.stopReason:input.edgeAccessStop?.reason||null,
+    unattemptedCount: input.stopReason==='http-403-access-denied'&&Number.isInteger(input.targetCount)?Math.max(0,input.targetCount-models.length):count('notAttempted'),
     traceCoverage: missing ? 'incomplete' : 'observed-all-listed-models',
     missingInitialEvidence: missing,
     initialBlocked: count('initialBlocked'), recoveredOnRetry: count('recoveredOnRetry'),

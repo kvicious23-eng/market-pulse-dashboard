@@ -96,18 +96,38 @@ export function verifyDataDelta(g,before,head){
   const previousFiles=g.files(before).filter(dataPath).sort(),currentFiles=g.files(head).filter(dataPath).sort();
   insist(same(previousFiles,currentFiles)&&currentFiles.some(f=>brandFile.test(f)),'data files changed');
   const current={own:new Map(),competitors:new Map()},prior={own:new Map(),competitors:new Map()};
-  const changed=new Set(g.changes(before,head).map(x=>x.file));
+  const changed=new Set(g.changes(before,head).map(x=>x.file)),newOwnProofs=[];
   for(const file of currentFiles.filter(f=>brandFile.test(f))){
     const old=parseDataAssignment(g.read(before,file),'MARKET_DATA'),next=parseDataAssignment(g.read(head,file),'MARKET_DATA');
     compareBrand(old,next);indexModels(old,prior);indexModels(next,current);
     if(changed.has(file)&&!same(old.meta.collectionEvidence,next.meta.collectionEvidence)){
-      const e=next.meta.collectionEvidence;insist(e&&/^[0-9a-f]{32}$/.test(e.runId)&&Number.isFinite(Date.parse(e.scanSlot))&&Number.isFinite(Date.parse(e.completedAt))&&e.resultCount===e.targetCount,'new collection proof incomplete');
+      const e=next.meta.collectionEvidence;insist(e&&/^[0-9a-f]{32}$/.test(e.runId)&&Number.isFinite(Date.parse(e.scanSlot))&&Number.isFinite(Date.parse(e.completedAt))&&Number.isSafeInteger(e.targetCount)&&e.targetCount>0&&e.resultCount===e.targetCount,'new collection proof incomplete');
+      newOwnProofs.push(e);
     }
   }
   insist(current.own.size===prior.own.size&&current.competitors.size===prior.competitors.size,'identity count changed');
+  insist(newOwnProofs.every(e=>e.targetCount===current.own.size),'collection target proof does not cover the pinned catalogue');
+  const ownHistory=new Set(),competitorHistory=new Set();
   for(const file of currentFiles.filter(f=>Object.hasOwn(historyNames,f))){
     const old=parseDataAssignment(g.read(before,file),historyNames[file]),next=parseDataAssignment(g.read(head,file),historyNames[file]);
-    for(const r of additions(old,next))checkHistoryRow(file,r,current);
+    for(const r of additions(old,next)){
+      checkHistoryRow(file,r,current);
+      if(file==='dist/price-history.js')ownHistory.add(r[2]+'|'+r[3]);
+      else competitorHistory.add(r[1]+'|'+r[2]+'|'+r[3]+'|'+r[4]);
+    }
+  }
+  for(const [key,m] of current.own){
+    const old=prior.own.get(key);
+    if(!same(old.offer,m.offer)){
+      const e=m.meta.collectionEvidence;
+      insist(e&&!same(old.meta.collectionEvidence,e)&&ownHistory.has(key),'changed own offer lacks new collection/history evidence');
+    }
+  }
+  for(const [key,m] of current.competitors){
+    const old=prior.competitors.get(key);
+    // Scheduled-reference transition is part of a new own receipt. All actual
+    // competitor changes require appended phase history, even if unverified.
+    if(!same(old.c,m.c))insist(competitorHistory.has(key)||(['pending','scheduled-reference'].includes(m.c.phaseState)&&m.c.alertEligible===false&&!same(old.meta.collectionEvidence,m.meta.collectionEvidence)),'changed competitor lacks phase evidence');
   }
   return {own:current.own.size,competitors:current.competitors.size};
 }

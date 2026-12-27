@@ -8,7 +8,7 @@ const data={meta:{brand:'Test',snapshotAt:date,collectionEvidence:{runId:'e'.rep
 const h={headers:Array.from({length:23},(_,i)=>'field'+i),rows:[]};
 const assignment=(v,n='MARKET_DATA')=>'window.'+n+' = '+JSON.stringify(v)+';\n';
 const make=()=>{
-  const old=structuredClone(data),next=structuredClone(data);old.meta.snapshotAt='2026-12-27T07:11:56+09:00';old.products[0].offers[0].finalPrice=100;
+  const old=structuredClone(data),next=structuredClone(data);old.meta.snapshotAt='2026-12-27T07:11:56+09:00';old.meta.collectionEvidence={...old.meta.collectionEvidence,runId:'f'.repeat(32),scanSlot:old.meta.snapshotAt,completedAt:old.meta.snapshotAt};old.products[0].offers[0].finalPrice=100;
   const trees={[a]:{[file]:assignment(old),[history]:assignment(h,'MARKET_PULSE_HISTORY')},[b]:{[file]:assignment(old),[history]:assignment(h,'MARKET_PULSE_HISTORY')},[c]:{[file]:assignment(next),[history]:assignment({...h,rows:[row]},'MARKET_PULSE_HISTORY')}};
   const g={ancestor:(x,y)=>[a,b,c].indexOf(x)<=[a,b,c].indexOf(y),files:x=>Object.keys(trees[x]),changes:(x,y)=>[...new Set([...Object.keys(trees[x]),...Object.keys(trees[y])])].filter(f=>trees[x][f]!==trees[y][f]).map(f=>({file:f,status:!trees[x][f]?'A':!trees[y][f]?'D':'M'})),mode:()=> '100644',read:(x,f)=>trees[x][f]};
   return {g,trees};
@@ -26,6 +26,7 @@ f=make();f.trees[c]['scripts/code.js']='changed';assert.equal((await choose(f.g)
 f=make();f.g.mode=(ref,p)=>ref===c?'120000':'100644';assert.equal((await choose(f.g)).mode,'full');
 f=make();const d=structuredClone(data);d.products[0].itemId='201';f.trees[c][file]=assignment(d);assert.equal((await choose(f.g)).mode,'full');
 f=make();f.trees[b][history]=assignment({...h,rows:[row]},'MARKET_PULSE_HISTORY');f.trees[c][history]=assignment(h,'MARKET_PULSE_HISTORY');assert.equal((await choose(f.g)).mode,'full');
+f=make();f.trees[c][history]=assignment(h,'MARKET_PULSE_HISTORY');assert.equal((await choose(f.g)).mode,'full');
 f=make();const wrong=[...row];wrong[20]=91;f.trees[c][history]=assignment({...h,rows:[wrong]},'MARKET_PULSE_HISTORY');assert.equal((await choose(f.g)).mode,'full');
 assert.throws(()=>parseDataAssignment('window.MARKET_DATA = {}; evil();','MARKET_DATA'));
 assert.throws(()=>parseDataAssignment('window.MARKET_DATA = {"__proto__":{"x":1}};','MARKET_DATA'));

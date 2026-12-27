@@ -115,6 +115,52 @@ function Invoke-AccessStopRecovery([string]$RepoPath,[string]$Folder,[string]$Sl
   Assert-AccessStop $stop $Slot $catalog $w $RepoPath
   & (Join-Path $PSScriptRoot 'edge-fallback.ps1') -RepoPath $RepoPath -AccessStop $stop -PrimaryBrowser $browser
 }
+function Get-EdgeRowDispositionTime($Row) {
+  if($Row.notAttempted -eq $true){return [DateTimeOffset]::Parse([string]$Row.notAttemptedAt)}
+  return [DateTimeOffset]::Parse([string]$Row.checkedAt)
+}
+function Get-EdgeCurrentResponse($Row) {
+  @($Row.accessDiagnostics|Select-Object -Last 1|ForEach-Object {$_.diagnostic.responses}|Where-Object {$_.route -ceq 'product' -and $_.event -ceq 'complete'}|Select-Object -Last 1)[0]
+}
+function Test-EdgeConfirmedDenied($Row) {
+  $response=Get-EdgeCurrentResponse $Row
+  $d=@($Row.accessDiagnostics|Select-Object -Last 1)[0].diagnostic
+  $status=if($response){$response.status}else{$d.page.navigationStatus}
+  return ($Row.ok -ne $true -and $Row.reason -ceq 'access-check' -and $status -eq 403 -and $d.page.marker -ceq 'access denied')
+}
+function Assert-EdgeAccessDisposition($Payload) {
+  $rows=@($Payload.results);$stop=$Payload.edgeAccessStop
+  $skipped=@($rows|Where-Object {$_.notAttempted -eq $true -or $_.reason -ceq 'access-check-not-attempted'})
+  $deferred=@($rows|Where-Object {$_.accessPolicyDeferred -eq $true -and $_.notAttempted -ne $true})
+  if(-not $stop -and -not $skipped.Count -and -not $deferred.Count){return}
+  if($Payload.browser -cne 'edge' -or [version]$Payload.extensionVersion -lt [version]'1.9.92'){throw 'Edge access disposition from unexpected browser/version.'}
+  if(-not $stop -and $skipped.Count){throw 'Unattempted rows lack stop proof.'}
+  if($stop){
+    $at=[DateTimeOffset]::Parse([string]$stop.observedAt)
+    if($stop.version -ne 1 -or $stop.reason -cnotin @('edge-confirmed-denial-limit','edge-retry-after-budget','edge-rate-limit-no-guidance') -or $at -lt [DateTimeOffset]::Parse($Payload.startedAt) -or $at -gt [DateTimeOffset]::Parse($Payload.completedAt) -or $stop.attemptedCount -ne ($rows.Count-$skipped.Count) -or $stop.notAttemptedCount -ne $skipped.Count){throw 'Invalid Edge stop summary.'}
+    $trigger=@($rows|Where-Object {$_.itemId -ceq $stop.triggerItemId -and $_.notAttempted -ne $true})
+    if($trigger.Count -ne 1 -or $trigger[0].accessPolicyDeferred -ne $true){throw 'Edge stop trigger absent.'}
+    $response=Get-EdgeCurrentResponse $trigger[0]
+    if($stop.reason -ceq 'edge-confirmed-denial-limit'){
+      $ids=@($stop.confirmedItemIds)
+      if($ids.Count -ne 2 -or $ids[0] -ceq $ids[1] -or $ids[1] -cne $stop.triggerItemId){throw 'Edge denial streak invalid.'}
+      foreach($id in $ids){$r=@($rows|Where-Object {$_.itemId -ceq $id});if($r.Count -ne 1 -or -not(Test-EdgeConfirmedDenied $r[0])){throw 'Confirmed denial evidence absent.'}}
+    }elseif($stop.reason -ceq 'edge-rate-limit-no-guidance'){
+      if($response.status -ne 429 -or $null -ne $response.headers.retryAfterSeconds -or $response.headers.retryAfterDate){throw 'Rate-limit stop evidence absent.'}
+    }else{
+      if($response.status -notin @(403,429,503) -or ($null -eq $response.headers.retryAfterSeconds -and -not $response.headers.retryAfterDate) -or -not $stop.retryNotBefore){throw 'Retry-After stop evidence absent.'}
+      $until=[DateTimeOffset]::Parse([string]$stop.retryNotBefore)
+      $actual=@()
+      if($null -ne $response.headers.retryAfterSeconds){$actual+=([DateTimeOffset]::Parse($response.at)).AddSeconds([int]$response.headers.retryAfterSeconds)}
+      if($response.headers.retryAfterDate){$actual+=[DateTimeOffset]::Parse($response.headers.retryAfterDate)}
+      if(-not $actual.Count -or $until -ne ($actual|Sort-Object -Descending|Select-Object -First 1) -or $until.AddSeconds(90) -lt [DateTimeOffset]::Parse($Payload.deadlineAt)){throw 'Retry-After proof does not exhaust original budget.'}
+    }
+    foreach($r in $skipped){
+      if($r.notAttempted -ne $true -or $r.reason -cne 'access-check-not-attempted' -or $r.ok -ne $false -or $r.accessPolicyDeferred -ne $true -or $null -ne $r.checkedAt -or $null -ne $r.price -or $null -ne $r.checkoutDiscountStatus -or $r.accessDiagnostics -or [DateTimeOffset]::Parse($r.notAttemptedAt) -ne $at){throw 'Unattempted row contains attempted/price evidence.'}
+    }
+  }
+  foreach($r in $deferred){if(-not (Test-EdgeConfirmedDenied $r) -and (-not $stop -or $r.itemId -cne $stop.triggerItemId)){throw 'Unexpected deferred row without access evidence.'}}
+}
 function Assert-EdgeRecoveryResult($Payload,$Receipt,$Targets) {
   if (-not $Payload -or $Payload.browser -ne 'edge' -or $Payload.complete -ne $true -or
       $Payload.scanSlot -cne $Receipt.scanSlot -or $Payload.runId -cne $Receipt.runId -or
@@ -137,6 +183,7 @@ function Assert-EdgeRecoveryResult($Payload,$Receipt,$Targets) {
   $rows=@($Payload.results)
   if ($rows.Count -ne @($Targets).Count -or [int]$Payload.targetCount -ne $rows.Count -or [int]$Payload.resultCount -ne $rows.Count) { throw 'Edge recovery collection is incomplete.' }
   Assert-ScanCatalog -Catalog ([pscustomobject]@{products=@($Targets)}) -Results $rows
+  Assert-EdgeAccessDisposition $Payload
 }
 function Get-EdgeRecoveryResultPath([string]$RepoPath,[string]$ResultFolder,[string]$Slot) {
   $receipt=Read-EdgeOwnership $RepoPath $Slot
@@ -177,7 +224,8 @@ function Get-EdgeRecoveryResultPath([string]$RepoPath,[string]$ResultFolder,[str
 function Get-ScanCollectionEvidence($Payload) {
   [pscustomobject]@{browser=[string]$Payload.browser;extensionVersion=[string]$Payload.extensionVersion;
     scanSlot=$Payload.scanSlot;policyId=$Payload.policyId;runId=$Payload.runId;sourceRunId=$(if($Payload.modelRecovery.scope -ceq 'models'){$Payload.modelRecovery.sourceRunId}else{$Payload.runId});startedAt=$Payload.startedAt;completedAt=$Payload.completedAt;
-    targetCount=[int]$Payload.targetCount;resultCount=[int]$Payload.resultCount}
+    targetCount=[int]$Payload.targetCount;resultCount=[int]$Payload.resultCount
+    edgeAccessStop=$(if($Payload.edgeAccessStop){[pscustomobject]@{reason=$Payload.edgeAccessStop.reason;attemptedCount=$Payload.edgeAccessStop.attemptedCount;notAttemptedCount=$Payload.edgeAccessStop.notAttemptedCount;observedAt=$Payload.edgeAccessStop.observedAt;retryNotBefore=$Payload.edgeAccessStop.retryNotBefore}}else{$null})}
 }
 
 function Get-SavedChromeResultPath([string]$Folder,[string]$Slot='') {
