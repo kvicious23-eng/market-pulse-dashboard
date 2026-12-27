@@ -16,6 +16,10 @@ export async function internalPagesRoutes(root){
 export async function buildInternalPages(root,output){
  root=await fs.realpath(root);
  output=path.resolve(output);
+ // Resolve the existing parent, not the new leaf. Windows runner TEMP may use
+ // a short-name alias; junctions/symlinks can also alias the checkout.
+ // Comparing a canonical root with a lexical destination is not containment.
+ output=path.join(await fs.realpath(path.dirname(output)),path.basename(output));
  const relative=path.relative(root,output);
  if(!relative||(!relative.startsWith('..'+path.sep)&&relative!=='..'&&!path.isAbsolute(relative)))throw Error('Pages output must be outside repository');
  const routes=await internalPagesRoutes(root);

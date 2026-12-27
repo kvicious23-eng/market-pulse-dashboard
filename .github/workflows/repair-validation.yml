@@ -5,25 +5,154 @@ on:
 permissions:
   contents: read
 jobs:
-  windows_history:
-    runs-on: windows-2022
-    timeout-minutes: 10
+  update:
+    runs-on: ubuntu-24.04
+    outputs:
+      deploy_sha: ${{ steps.source.outputs.sha }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: "22"
-      - name: Inspect internal Pages assertion
+      - name: Choose scan mode
+        id: mode
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "value=${{ inputs.scan_mode }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "value=precision" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Run market scan
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          SCAN_MODE: ${{ steps.mode.outputs.value }}
+        run: node scripts/update-market-data.mjs
+      - name: Run Acer market scan
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          SCAN_MODE: ${{ steps.mode.outputs.value }}
+        run: node scripts/update-acer-data.mjs
+      - name: Check JavaScript syntax
+        shell: bash
+        run: |
+          node --check dist/app.js
+          node --check dist/xlsx-export.js
+          node --check chrome-extension/catalog-commit.js
+          node --check chrome-extension/competitor-models.js
+          node --check chrome-extension/competitor-worker.js
+          node --check chrome-extension/competitor.js
+          node --check scripts/competitor-data.mjs
+          node --check chrome-extension/background.js
+          node --check chrome-extension/checkout-diagnostics.js
+          node --check chrome-extension/fallback.js
+          node --check chrome-extension/common-primary.js
+          node --check chrome-extension/primary.js
+          node --check chrome-extension/primary-supervisor.js
+          node --check chrome-extension/options.js
+          node --check chrome-extension/popup.js
+          node --input-type=module --check < supplier-hub-extension/daily-resume.js
+          node --input-type=module --check < supplier-hub-extension/background.js
+          node --input-type=module --check < supplier-hub-extension/options.js
+          node --input-type=module --check < supplier-hub-extension/csv-ui.js
+          node --check scripts/validate-market-data.mjs
+          node --check scripts/test-discount-rules.mjs
+          node --check scripts/test-history-export.mjs
+          node --check scripts/test-competitor-policy.mjs
+          node --check scripts/test-competitor-history.mjs
+          node --check scripts/test-canonical-routes.mjs
+          node --check scripts/update-market-data.mjs
+          node --check scripts/update-acer-data.mjs
+      - name: Check PowerShell syntax
+        shell: pwsh
+        run: |
+          $failed=$false
+          Get-ChildItem scripts -Filter '*.ps1' | ForEach-Object {
+            $tokens=$null
+            $errors=$null
+            [void][System.Management.Automation.Language.Parser]::ParseFile($_.FullName,[ref]$tokens,[ref]$errors)
+            if ($errors.Count -gt 0) {
+              $failed=$true
+              $errors | ForEach-Object { Write-Error "$($_.Extent.File):$($_.Extent.StartLineNumber) $($_.Message)" }
+            }
+          }
+          if ($failed) { exit 1 }
+      - name: Validate dashboard data
+        run: |
+          node scripts/validate-market-data.mjs
+          node scripts/test-line-endings.mjs
+      - name: Verify audited history correction
+        shell: pwsh
+        run: ./scripts/test-history-corrections.ps1
+      - name: Commit refreshed data
+        if: github.event_name == 'workflow_dispatch'
+        shell: bash
+        run: |
+          if git diff --quiet -- brand; then exit 0; fi
+          git config user.name "market-pulse-bot"
+          git config user.email "market-pulse-bot@users.noreply.github.com"
+          git add brand
+          git commit -m "data: refresh market scan"
+          git pull --rebase origin main
+          git push
+      - name: Select validated revision
+        id: source
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  windows_history:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - name: Verify JavaScript with LF and CRLF sources
+        shell: powershell
+        run: node scripts/test-line-endings.mjs
+      - name: Verify audited CSV repair in Windows PowerShell 5.1
         shell: powershell
         run: |
-          $ErrorActionPreference='Continue'
-          $out=@(& node scripts/test-internal-pages.mjs 2>&1)
-          $code=$LASTEXITCODE
-          foreach($entry in $out) {
-            $line=[string]$entry
-            Write-Host $line
-            if($line -match 'test-internal-pages\.mjs:(\d+):(\d+)') { Write-Host "::notice title=Assertion location::line=$($Matches[1]) column=$($Matches[2])" }
-            if($line -match '^AssertionError') { Write-Host "::notice title=Repair diagnostic::$line" }
+          if ($PSVersionTable.PSVersion.Major -ne 5) { throw 'Windows PowerShell 5.1 is required.' }
+          $path=Join-Path $PWD 'scripts\edge-fallback.ps1'
+          $bytes=[IO.File]::ReadAllBytes($path)
+          if ($bytes.Length -lt 3 -or $bytes[0] -ne 239 -or $bytes[1] -ne 187 -or $bytes[2] -ne 191) { throw 'Edge fallback script needs UTF-8 BOM.' }
+          $tokens=$null; $errors=$null
+          [void][System.Management.Automation.Language.Parser]::ParseFile($path,[ref]$tokens,[ref]$errors)
+          if ($errors.Count) { throw ($errors | Out-String) }
+          Get-ChildItem scripts -Filter "*.ps1" | ForEach-Object {
+            $tokens=$null; $errors=$null
+            [void][System.Management.Automation.Language.Parser]::ParseFile($_.FullName,[ref]$tokens,[ref]$errors)
+            if ($errors.Count) { throw ($errors | Out-String) }
           }
-          Write-Host "::notice title=Repair result::exit=$code"
-          exit $code
+          ./scripts/test-competitor-publication.ps1
+          ./scripts/test-competitor-phase.ps1
+          ./scripts/test-completion-upload.ps1
+          ./scripts/test-price-publication.ps1
+          ./scripts/test-publication-flow.ps1
+          ./scripts/test-common-primary.ps1
+          ./scripts/test-worker-probe.ps1
+          ./scripts/test-access-stop.ps1
+          ./scripts/test-local-schedule.ps1
+          ./scripts/test-schedule-transition.ps1
+          ./scripts/test-whale-noon.ps1
+          ./scripts/test-whale-noon.ps1 -FlowSlot "2026-10-26T20:00+09:00"
+          ./scripts/test-git-diagnostics.ps1
+          ./scripts/test-upload-timeout.ps1
+          ./scripts/test-upload-logging.ps1
+          ./scripts/test-operation-logging.ps1
+          ./scripts/test-model-edge.ps1
+          ./scripts/test-model-edge.ps1 -FlowSlot "2026-10-28T20:00+09:00"
+          ./scripts/test-edge-profile.ps1
+          ./scripts/test-scan-recovery.ps1 -FlowSlot "2026-10-26T08:00+09:00"
+          ./scripts/test-scan-recovery.ps1 -FlowSlot "2026-10-26T16:00+09:00"
+          ./scripts/test-scan-recovery.ps1 -FlowSlot "2026-10-25T20:00+09:00"
+          ./scripts/test-brand-lifecycle.ps1
+          ./scripts/test-history-corrections.ps1
+          ./scripts/test-competitor-import.ps1
+          ./scripts/test-product-page-price.ps1
+          ./scripts/test-supplier-native.ps1
+          ./scripts/test-supplier-metrics.ps1
+          ./scripts/test-supplier-batch-retry.ps1
+          ./scripts/test-supplier-daily.ps1
+          ./scripts/test-morning-recovery.ps1
+          ./scripts/test-common-morning.ps1
