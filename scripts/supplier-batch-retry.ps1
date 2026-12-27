@@ -2,8 +2,8 @@
 # can arm a new request. Caller holds the existing repository mutex when writing.
 function Get-SupplierBatchRetrySlot([DateTimeOffset]$Now) {
   $local=$Now.ToOffset([TimeSpan]::FromHours(9))
-  foreach($hour in @(11,14,18)){
-    $at=[DateTimeOffset]::Parse($local.ToString('yyyy-MM-dd')+('T{0:00}:00:00+09:00' -f $hour))
+  foreach($time in @('09:00','09:30','11:00','14:00','18:00')){
+    $at=[DateTimeOffset]::Parse($local.ToString('yyyy-MM-dd')+'T'+$time+':00+09:00')
     if($local -ge $at -and $local -lt $at.AddMinutes(10)){return $at.ToString('yyyy-MM-ddTHH:mmzzz')}
   }
   return ''

@@ -98,11 +98,12 @@ console.log('Transient queue lock retries the same completed download; Edge ensu
 
 const {supplierBatchRetrySlot}=await import('../supplier-hub-extension/daily-csv-core.mjs');
 const at=t=>Date.parse('2026-10-08T'+t+'+09:00');
-for(const h of ['11','14','18']){
-  assert.equal(supplierBatchRetrySlot(at(h+':00:00')),'2026-10-08T'+h+':00+09:00');
-  assert.ok(supplierBatchRetrySlot(at(h+':09:59')));
-  assert.equal(supplierBatchRetrySlot(at(h+':10:00')),'');
+for(const t of ['09:00','09:30','11:00','14:00','18:00']){
+  assert.equal(supplierBatchRetrySlot(at(t+':00')),'2026-10-08T'+t+'+09:00');
+  assert.ok(supplierBatchRetrySlot(at(t+':00')+599999));
+  assert.equal(supplierBatchRetrySlot(at(t+':00')+600000),'');
 }
+for(const t of ['08:59:59','09:29:59'])assert.equal(supplierBatchRetrySlot(at(t)),'');
 assert.equal(supplierBatchRetrySlot(at('10:59:59')),'');
 f=fixture();f.valid={ok:false,reason:'csv_period_incomplete',status:'batch_lag'};
 let grants=0;
@@ -110,14 +111,14 @@ f.io.batchRetry=async(job,slot)=>{grants++;assert.equal(job.batchEvidenceRecorde
 daily=new DailyCsv(f.io);await daily.tick();const old=download(f);f.items=[old];await daily.tick();
 assert.equal(f.saved.stage,'stopped');assert.equal(f.saved.batchEvidenceRecorded,true);
 await daily.tick();assert.equal(grants,0);assert.equal(f.clicks,1);
-f.now=at('11:01:00');await daily.tick();assert.equal(grants,1);assert.equal(f.clicks,2);
-assert.equal(f.saved.batchRetrySlot,'2026-10-08T11:00+09:00');assert.equal(f.saved.previousDownloadId,12);
+f.now=at('09:01:00');await daily.tick();assert.equal(grants,1);assert.equal(f.clicks,2);
+assert.equal(f.saved.batchRetrySlot,'2026-10-08T09:00+09:00');assert.equal(f.saved.previousDownloadId,12);
 assert.equal(f.saved.stage,'download');assert.equal(f.checks,1);
 assert.equal(supplierDownload(old,f.saved),false);
 assert.equal(supplierDownload({...download(f),id:14,filename:'C:\\Downloads\\basic_operation_rocket_2026100120261006.csv'},f.saved),false);
 f.items.push({...download(f),id:13,filename:'C:\\Downloads\\basic_operation_rocket_2026100120261007 (1).csv'});await daily.tick();
 assert.equal(f.saved.stage,'stopped');assert.equal(f.saved.downloadId,13);
-f.now=at('14:01:00');await daily.tick();assert.equal(grants,2);assert.equal(f.clicks,3);
+f.now=at('09:31:00');await daily.tick();assert.equal(grants,2);assert.equal(f.clicks,3);
 f.items.push({...download(f),id:14});f.valid=null;await daily.tick();assert.equal(f.saved.stage,'complete');assert.equal(f.checks,3);
 f.now=at('18:00:00');await daily.tick();assert.equal(grants,2);assert.equal(f.clicks,3);assert.equal(f.publications,1);
 // Earlier downloaded same-day CSV remains an observation, not the new result.

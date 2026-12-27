@@ -6,8 +6,9 @@ export function kstDay(now){return new Date(now+9*3600000).toISOString().slice(0
 // A scheduled slot admits a new request only in its ten-minute start window.
 // In-flight generation/file retrieval continues under the existing durable state.
 export function supplierBatchRetrySlot(now){
-  const local=new Date(now+9*3600000),hour=local.getUTCHours();
-  return [11,14,18].includes(hour)&&local.getUTCMinutes()<10?kstDay(now)+'T'+String(hour).padStart(2,'0')+':00+09:00':'';
+  const local=new Date(now+9*3600000),minutes=local.getUTCHours()*60+local.getUTCMinutes();
+  const slot=[['09:00',540],['09:30',570],['11:00',660],['14:00',840],['18:00',1080]].find(([,start])=>minutes>=start&&minutes<start+10);
+  return slot?kstDay(now)+'T'+slot[0]+'+09:00':'';
 }
 const completedStale=job=>job?.stage==='stopped'&&job.reason==='csv_period_incomplete'&&Number.isInteger(job.downloadId)&&job.downloadId>0&&!!job.requestedAt;
 // On the first day, Supplier may retain the full previous-month range.

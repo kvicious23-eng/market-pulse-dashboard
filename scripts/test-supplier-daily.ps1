@@ -92,7 +92,7 @@ try {
     Check (!(Test-Path $failurePath) -and (Request-Handoff edge claim).status -eq 'inspect_only') 'Edge began recovery before the deadline with a Chrome access hold.'
     $now=$now.AddSeconds(1)
     $null=Invoke-SupplierDeadline $sandbox $empty $now
-    Check ((Read-SupplierLocalState $failurePath).status -eq 'publication_failed' -and (Request-Handoff edge claim).status -eq 'normal') 'Chrome access hold prevented Edge recovery at the deadline.'
+    Check ((Read-SupplierLocalState $failurePath).status -eq 'publication_failed' -and (Read-SupplierLocalState $failurePath).reason -eq 'validated_csv_missing' -and (Request-Handoff edge claim).status -eq 'normal') 'Chrome access hold prevented Edge recovery at the deadline.'
     Check (!(Request-Handoff chrome reserve).ready -and (Request-Handoff edge reserve).ready) 'Edge did not receive exclusive reservation.'
     $null=Invoke-SupplierDeadline $sandbox $empty $now.AddMinutes(1)
     Check (!(Request-Handoff edge reserve).ready) 'Repeated deadline reset an active Edge reservation.'

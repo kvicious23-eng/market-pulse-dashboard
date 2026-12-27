@@ -25,6 +25,18 @@ try{
   $r=Request $morning 12 (At '08:05:00')
   $stale=Test-SupplierDailyCsv $morning $downloads $date (At '08:05:00')
   Check (!$stale.ok -and $stale.batchLag -and $stale.actualThrough -ceq '2026-10-06') 'D-2 evidence not identified'
+  # A structurally complete D-2 file present at 08:05 changes the reason only,
+  # never creates a publication queue or a batch retry grant.
+  . (Join-Path $PSScriptRoot 'supplier-deadline.ps1')
+  $deadlineRoot=Join-Path $root 'deadline-proof';$deadlineDownloads=Join-Path $deadlineRoot 'Downloads'
+  New-Item -ItemType Directory $deadlineDownloads -Force|Out-Null
+  $deadlineCsv=Join-Path $deadlineDownloads (Split-Path $morning -Leaf)
+  Copy-Item $morning $deadlineCsv
+  (Get-Item -LiteralPath $deadlineCsv).LastWriteTimeUtc=(At '08:04:59').UtcDateTime
+  $null=Invoke-SupplierDeadline $deadlineRoot $deadlineDownloads (At '08:05:00')
+  $failure=Read-SupplierLocalState (Join-Path $deadlineRoot 'reports\supplier-inventory-deadline.json')
+  Check ($failure.reason -ceq 'csv_previous_day_missing' -and $failure.batchLagEvidence.actualThrough -ceq '2026-10-06') 'Deadline reason not backed by D-2 file'
+  Check (!(Test-Path (Join-Path $deadlineRoot 'reports\supplier-daily-queue.json')) -and !(Get-SupplierBatchRetryPlan $deadlineRoot (At '09:00:00')).ready) 'Deadline observation armed a download or publication'
   $invalid=Test-SupplierDailyCsv $bad $downloads $date (At '08:05:00')
   Check (!$invalid.ok -and !$invalid.batchLag) 'Internal missing dates incorrectly armed batch retry'
   Check (!(Get-SupplierBatchRetryPlan $repo (At '11:00:00')).ready) 'Missing evidence granted a retry'
@@ -32,8 +44,17 @@ try{
   Check (Save-SupplierBatchLagEvidence $repo $r $stale (At '08:06:30')) 'Morning stale evidence not recorded'
   Check (!(Get-SupplierBatchRetryPlan $repo (At '10:59:59')).ready) 'Early retry'
   Check (!(Get-SupplierBatchRetryPlan $repo (At '11:10:00')).ready) 'Expired retry'
-  $slots=@('11','14','18')
-  foreach($h in $slots){Check ((Get-SupplierBatchRetrySlot (At ($h+':00:00'))) -ceq ($day+'T'+$h+':00+09:00')) 'KST slot mismatch'}
+  $slots=@('09:00','09:30','11:00','14:00','18:00')
+  foreach($t in $slots){Check ((Get-SupplierBatchRetrySlot (At ($t+':00'))) -ceq ($day+'T'+$t+'+09:00')) 'KST slot mismatch'}
+  foreach($t in @('08:59:59','09:10:00','09:29:59','09:40:00')){Check (!(Get-SupplierBatchRetryPlan $repo (At $t)).ready) 'Outside early retry window'}
+  Check ((Get-SupplierBatchRetryPlan $repo (At '09:00:00')).ready -and (Get-SupplierBatchRetryPlan $repo (At '09:30:00')).ready) 'Early confirmed lag not eligible'
+  # Test first two slots with separate durable state; existing 11/14/18 progression remains unchanged.
+  $early=Join-Path $root 'early-repo'
+  New-Item -ItemType Directory (Join-Path $early 'reports') -Force|Out-Null
+  foreach($f in @('supplier-browser-owner.json','supplier-batch-retry.json')){Copy-Item (Join-Path $repo ('reports\'+$f)) (Join-Path $early ('reports\'+$f))}
+  $r|Add-Member -Force NoteProperty scanSlot ($day+'T09:00+09:00')
+  Check ((Grant-SupplierBatchRetry $early $r (At '09:00:00')).ready) '09:00 grant missing'
+  Check ((Get-SupplierBatchRetryPlan $early (At '09:30:00')).reason -ceq 'previous_attempt_unresolved') '09:30 allowed duplicate unresolved request'
   $s11=$day+'T11:00+09:00';$s14=$day+'T14:00+09:00';$s18=$day+'T18:00+09:00'
   $wrong=Request $morning 999 (At '08:05:00')
   Check (!(Grant $wrong $s11 (At '11:00:00')).ready) 'Wrong receipt granted'
@@ -106,9 +127,9 @@ try{
     function New-ScheduledTaskAction {param($Execute,$Argument) [pscustomobject]@{Execute=$Execute;Argument=$Argument}}
     function New-ScheduledTaskTrigger {param([switch]$Daily,[datetime]$At) Check $Daily 'Not daily';[pscustomobject]@{At=$At}}
     function New-ScheduledTaskSettingsSet {param([switch]$StartWhenAvailable,$MultipleInstances,[switch]$AllowStartIfOnBatteries,[switch]$DontStopIfGoingOnBatteries,$ExecutionTimeLimit) Check ($MultipleInstances -eq 'IgnoreNew') 'Task permitted duplicates';[pscustomobject]@{multiple=$MultipleInstances}}
-    function Register-ScheduledTask {param($TaskName,$Action,$Trigger,$Settings,$Description,[switch]$Force) Check ($TaskName -eq 'Market Pulse Supplier Batch Retry' -and ($Trigger.At.Hour -join ',') -eq '11,14,18' -and $Action.Argument -match 'start-supplier-batch-retry.ps1') 'Unexpected scheduler registration';$mock.registered++}
+    function Register-ScheduledTask {param($TaskName,$Action,$Trigger,$Settings,$Description,[switch]$Force) Check ($TaskName -eq 'Market Pulse Supplier Batch Retry' -and (($Trigger|ForEach-Object {$_.At.ToString('HH:mm')}) -join ',') -eq '09:00,09:30,11:00,14:00,18:00' -and $Action.Argument -match 'start-supplier-batch-retry.ps1') 'Unexpected scheduler registration';$mock.registered++}
     & (Join-Path $PSScriptRoot 'register-supplier-batch-retry.ps1') -RepoPath (Split-Path $PSScriptRoot -Parent)
     Check ($mock.registered -eq 1) 'Daily schedule not registered exactly once'
   }
-  Write-Host 'PASS bridge integration and exact three daily Windows task triggers (mocked, no operational task changes).'
+  Write-Host 'PASS bridge integration and exact five daily Windows task triggers (mocked, no operational task changes).'
 } finally {Remove-Item -LiteralPath $root -Recurse -Force}
