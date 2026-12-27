@@ -1,0 +1,33 @@
+name: Market Pulse Repair Validation
+on:
+  push:
+    branches: ['audit/20261227-ci-recovery']
+permissions:
+  contents: read
+jobs:
+  windows_history:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - name: Verify JavaScript with LF and CRLF sources
+        shell: powershell
+        run: |
+          $ErrorActionPreference='Continue'
+          $out=@(& node scripts/test-line-endings.mjs 2>&1)
+          $code=$LASTEXITCODE
+          $out | ForEach-Object { Write-Host ([string]$_) }
+          $count=0
+          foreach($entry in $out) {
+            $line=[string]$entry
+            if($line -match '^(LF|CRLF): (FAIL test-[A-Za-z0-9_-]+\.mjs|[0-9]+/[0-9]+ JavaScript checks passed)' -or $line -match '^(AssertionError|Error|TypeError|RangeError|SyntaxError|ReferenceError)(?: \[[A-Z_]+\])?:') {
+              $safe=($line -replace '%','%25' -replace '\r','%0D' -replace '\n','%0A')
+              if($safe.Length -gt 350){$safe=$safe.Substring(0,350)}
+              if($count -lt 12) { Write-Host "::notice title=Repair diagnostic::$safe";$count++ }
+            }
+          }
+          Write-Host "::notice title=Repair JavaScript result::exit=$code"
+          exit $code
