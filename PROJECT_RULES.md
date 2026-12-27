@@ -1,5 +1,11 @@
 # Market Pulse — 현행 프로젝트 운영 규칙 (PROJECT_RULES)
 
+## 2026-12-27 — 승인된 3단계 후보 정책 (운영 활성화 전)
+- 후보에서만 적용: 데이터 전용 gate는 기존 정규 데이터 파일의 엄격한 JSON 및 변경 이력, 정확한 catalog identity/URL, 새로운 collection/history 증거, 같은 코드 tree의 main 전체 Windows/Ubuntu 성공 증거를 요구한다. 하나라도 불명확하면 전체 CI. 코드·설정·URL·기존 이력 수정은 전체 CI. 정규 게시·외부 검증을 생략하지 않는다.
+- CI 복구는 최신 main 정확 SHA의 명백한 runner setup 장애만, 실행중/오래됨/검증 실패/원인 미상은 금지. 총 3 attempts, 3시간, 재실행 상태를 다시 점검. 과거 revision 재게시 금지. 03:20 KST nightly full validation은 수집/게시 아니다.
+- Edge 1.9.92 후보: 연속 2건 실제 확인된 403 접근거부(현재 응답/페이지 marker), 429 지시 없음, 또는 원래 예산 밖 Retry-After로 중단. 미시도는 가격·조회 시각 없이 별도 의사결정 증거를 남기며 같은 슬롯 추가 접근을 보류. 기존 가격은 참고용·비교 제외. 장기 헤더의 회차 경계 이월은 별도 실증 필요. 보호 규칙, 등록 URL과 ID 불변. 운영 활성화는 2단계 완료 및 정확 후보 격리 CI/경계 확인 후 별도로 기록한다.
+
+
 ## 2026-12-27 16:13 KST — 게시 연쇄 보강 후보 (운영 미반영)
 - 15:00 Chrome 1.9.91 run 870af96f4bcf4c82bb83a4fdc32c29be, first PHN16S-I51-7496 canonical PID9856286121/IID29521176610/VID96427899151 HTTP403 15:00:05.860 + Access Denied, redirect 없음; 1/16 시도, 15개 미시도. 15:00:03 eligible 1, 15:00:17.810 Edge 인계 실행; Edge 15:40:19 timeout, 완료 JSON/worker acceptance 없음. 15:43:50 eligible 0, Default 등록 path 없음/disableReasons 16777216, Secure Preferences 수정 15:00:44.616. HTTP403 및 등록 변동의 근본 원인 미확정. 15:30:04 실제 worker 시작, 16:03 예산 running/ownAttemptCount1/마감17:30. 경쟁 미개시, 새 data commit/CI/게시 미실행. 12/26 noon/evening scheduled-upload worker started 로그 없음; TaskScheduler Operational 로그 비활성, PowerShell Operational 보존 증거 없음. RestartCount3/PT15M/PT2H/IgnoreNew 실측 일치, 과거 조기종료 원인 및 자연 retry 실증 미확정.
 - 격리 branch audit/publishing-hardening-20261227, base 7ab13f411ec51e749c3b705692b655617560e99f. a34f85c: Edge 사전/primary 종료/post-launch 30초 관측 및 슬롯별 중복방지 영수증, 읽기 전용 profile 사유, Windows 로컬 경고 dispatch (표시 receipt 아님). eligibility 판정·타임아웃·자동 설치 금지 그대로. 주기 verify=1 요청/브라우저 개방 미추가 (운영 업무·수집 충돌 및 사용자 수동 정책).

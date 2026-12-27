@@ -1,5 +1,10 @@
 # Market Pulse — 장애·복구 기록 (INCIDENT_HISTORY)
 
+## 2026-12-27 — 단계3 예방안 (사건 원인 확정 아님)
+- 15시 실제 403 및 Edge 등록 유효성 상실은 각각 관찰된 사건이며 판매자/서버 또는 자동 옵션 이동 원인으로 단정하지 않는다. 3단계 코드는 이 사건 원인을 입증하거나 자동 정상화하지 않는다.
+- 승인 candidate `55522b2`는 확인된 연속 접근 거부, Retry-After, 미시도와 실패를 분리한다. 데이터/CI 분리 `58ddf59` 및 bounded startup-only recovery `e8cb077`. 운영 미반영, 실증 후 사건 기록 보완.
+
+
 ## 2026-12-27 16:13 KST — 게시 연쇄 보강 후보 (운영 미반영)
 - 15:00 Chrome 1.9.91 run 870af96f4bcf4c82bb83a4fdc32c29be, first PHN16S-I51-7496 canonical PID9856286121/IID29521176610/VID96427899151 HTTP403 15:00:05.860 + Access Denied, redirect 없음; 1/16 시도, 15개 미시도. 15:00:03 eligible 1, 15:00:17.810 Edge 인계 실행; Edge 15:40:19 timeout, 완료 JSON/worker acceptance 없음. 15:43:50 eligible 0, Default 등록 path 없음/disableReasons 16777216, Secure Preferences 수정 15:00:44.616. HTTP403 및 등록 변동의 근본 원인 미확정. 15:30:04 실제 worker 시작, 16:03 예산 running/ownAttemptCount1/마감17:30. 경쟁 미개시, 새 data commit/CI/게시 미실행. 12/26 noon/evening scheduled-upload worker started 로그 없음; TaskScheduler Operational 로그 비활성, PowerShell Operational 보존 증거 없음. RestartCount3/PT15M/PT2H/IgnoreNew 실측 일치, 과거 조기종료 원인 및 자연 retry 실증 미확정.
 - 격리 branch audit/publishing-hardening-20261227, base 7ab13f411ec51e749c3b705692b655617560e99f. a34f85c: Edge 사전/primary 종료/post-launch 30초 관측 및 슬롯별 중복방지 영수증, 읽기 전용 profile 사유, Windows 로컬 경고 dispatch (표시 receipt 아님). eligibility 판정·타임아웃·자동 설치 금지 그대로. 주기 verify=1 요청/브라우저 개방 미추가 (운영 업무·수집 충돌 및 사용자 수동 정책).

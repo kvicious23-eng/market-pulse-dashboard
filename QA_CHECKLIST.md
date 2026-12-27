@@ -1,5 +1,15 @@
 # Market Pulse — 변경 전후 검증 체크리스트 (QA_CHECKLIST)
 
+## 2026-12-27 — 단계3 후보 체크
+- [x] 귀속/등록 URL/PID/IID/VID 보존, isolated branch.
+- [x] 기존 실제 own/Supplier delta 및 오염·불확실 증거의 full fallback.
+- [x] CI controller explicit startup only / stale/attempt cap/active run fixture.
+- [x] Edge 연속 403, 비연속 reset, Retry-After 대기/예산 초과/429 no guidance, 미시도 checkedAt=null 및 가격·증거 위조 거부 fixture. 경쟁 worker/가격 회귀/모델 Edge PS targeted.
+- [ ] 정확 후보 HOST LF/CRLF 59/59 및 전체 Windows/Ubuntu GitHub CI, isolated artifacts.
+- [ ] 단계2 운영 안전 완료, 동일 기반 통합 검증, host idle, 정규 예약 및 catalog hashes, actual worker versions.
+- [ ] 자연 회차 own 16/competitor 4, 검증 receipt/commit/Pages/CF4/Redwolf 및 내부4 외부4 일치; 실제 data fast lane 및 runner startup recovery는 실제 적격 사례가 있어야 인정. 장기 Retry-After 회차 간 경계는 미실증. 강제 수집 금지.
+
+
 ## 2026-12-27 16:13 KST — 게시 연쇄 보강 후보 (운영 미반영)
 - 15:00 Chrome 1.9.91 run 870af96f4bcf4c82bb83a4fdc32c29be, first PHN16S-I51-7496 canonical PID9856286121/IID29521176610/VID96427899151 HTTP403 15:00:05.860 + Access Denied, redirect 없음; 1/16 시도, 15개 미시도. 15:00:03 eligible 1, 15:00:17.810 Edge 인계 실행; Edge 15:40:19 timeout, 완료 JSON/worker acceptance 없음. 15:43:50 eligible 0, Default 등록 path 없음/disableReasons 16777216, Secure Preferences 수정 15:00:44.616. HTTP403 및 등록 변동의 근본 원인 미확정. 15:30:04 실제 worker 시작, 16:03 예산 running/ownAttemptCount1/마감17:30. 경쟁 미개시, 새 data commit/CI/게시 미실행. 12/26 noon/evening scheduled-upload worker started 로그 없음; TaskScheduler Operational 로그 비활성, PowerShell Operational 보존 증거 없음. RestartCount3/PT15M/PT2H/IgnoreNew 실측 일치, 과거 조기종료 원인 및 자연 retry 실증 미확정.
 - 격리 branch audit/publishing-hardening-20261227, base 7ab13f411ec51e749c3b705692b655617560e99f. a34f85c: Edge 사전/primary 종료/post-launch 30초 관측 및 슬롯별 중복방지 영수증, 읽기 전용 profile 사유, Windows 로컬 경고 dispatch (표시 receipt 아님). eligibility 판정·타임아웃·자동 설치 금지 그대로. 주기 verify=1 요청/브라우저 개방 미추가 (운영 업무·수집 충돌 및 사용자 수동 정책).

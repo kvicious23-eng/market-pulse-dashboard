@@ -1,5 +1,13 @@
 # Market Pulse — 현재 상태 (CURRENT_STATE)
 
+## 2026-12-27 16:42 KST — 3단계 승인 구현 후보 (운영 미반영)
+- 별도 worktree `C:\MarketPulse-worktrees\structural-hardening-20261227`, branch `audit/structural-hardening-20261227`, 2단계 후보 `6c2093f` 기반. 2단계 격리 GitHub CI run 52073769457 성공; 18:35 단기 운영 안전 점검은 별도이며 3단계 merge/배포와 결합하지 않음. main/HOST 7ab13f4, 실제 worker 1.9.91 / Supplier 0.1.38 (운영 상태는 후속 실증 필요).
+- 3-1 `58ddf59` + `55522b2`: 데이터만 수정한 기존 파일, 검증 성공한 main 조상과 비데이터 tree 동일, 엄격 JSON/고정 ID·URL/이력 append-only/가격 근거와 새 이력·receipt 일치. 실제 과거 own 153c88a 및 Supplier fe280b5 delta 둘 다 16 own/4 competitor 통과. 불확실하면 전체 gate, 매일 03:20 KST 전체 검증만 실행(게시·수집 없음). 새 코드 첫 회차 전체 gate. 실제 운영 fast lane 적용/시간 단축은 미실증.
+- 3-2 `e8cb077`: 30분 점검, 동일 최신 main SHA/워크플로우/실제 startup_failure + Set up job 증거, 최근 3시간, 추가 최대 2회(총 3 attempts), 활성 실행 중 재시도 금지 및 stale rerun 게시 방지 확인. 테스트 실패·원인 미상·권한·일반 배포 실패에 자동 재시도 금지. 실제 장애 재실행은 유발하지 않음.
+- `55522b2`: Edge 1.9.92 후보, 실제 HTTP403 + Access Denied 연속 2건 중단, 성공/비확정에서 streak 리셋, 403/429/503 Retry-After 내 원래 예산 존중, 429 무지시 중단, 미시도 행 checkedAt=null/가격 없음/중단시각 분리, archive·Windows provenance·현재/참고가격 구분. 해당 회차 명시적 제한 중단 시 Blue/경쟁 단계 추가 접근 보류(정규 예약·다른 작업 유지). 경쟁 Edge 자체는 partial/미수집으로 기록. 장기간 Retry-After의 다음 회차까지 이월 증거 및 실제 다회차 운영은 아직 실증되지 않음.
+- HOST targeted JS, 모델 Edge PS 16시 fixture, 4개 엄격 가격 검증, 경쟁 worker/진단 검사 PASS. 전체 LF/CRLF 및 Windows/Ubuntu 격리 CI 진행/대기; 운영 main/브라우저 reload/실제 게시 미실행. 운영 URL/PID/IID/VID, 예약, 카탈로그, Supplier, 운영 queue/budget 변경 없음. 변경을 운영 성공으로 기재 금지.
+
+
 ## 2026-12-27 16:13 KST — 게시 연쇄 보강 후보 (운영 미반영)
 - 15:00 Chrome 1.9.91 run 870af96f4bcf4c82bb83a4fdc32c29be, first PHN16S-I51-7496 canonical PID9856286121/IID29521176610/VID96427899151 HTTP403 15:00:05.860 + Access Denied, redirect 없음; 1/16 시도, 15개 미시도. 15:00:03 eligible 1, 15:00:17.810 Edge 인계 실행; Edge 15:40:19 timeout, 완료 JSON/worker acceptance 없음. 15:43:50 eligible 0, Default 등록 path 없음/disableReasons 16777216, Secure Preferences 수정 15:00:44.616. HTTP403 및 등록 변동의 근본 원인 미확정. 15:30:04 실제 worker 시작, 16:03 예산 running/ownAttemptCount1/마감17:30. 경쟁 미개시, 새 data commit/CI/게시 미실행. 12/26 noon/evening scheduled-upload worker started 로그 없음; TaskScheduler Operational 로그 비활성, PowerShell Operational 보존 증거 없음. RestartCount3/PT15M/PT2H/IgnoreNew 실측 일치, 과거 조기종료 원인 및 자연 retry 실증 미확정.
 - 격리 branch audit/publishing-hardening-20261227, base 7ab13f411ec51e749c3b705692b655617560e99f. a34f85c: Edge 사전/primary 종료/post-launch 30초 관측 및 슬롯별 중복방지 영수증, 읽기 전용 profile 사유, Windows 로컬 경고 dispatch (표시 receipt 아님). eligibility 판정·타임아웃·자동 설치 금지 그대로. 주기 verify=1 요청/브라우저 개방 미추가 (운영 업무·수집 충돌 및 사용자 수동 정책).
