@@ -121,7 +121,7 @@ function Get-BlueDeploymentSuccess([string]$Commit) {
   $root='https://api.github.com/repos/kvicious23-eng/market-pulse-dashboard'
   $headers=@{'User-Agent'='MarketPulse-Local-BlueRecovery';Accept='application/vnd.github+json'}
   $runs=Invoke-MarketPulseDeploymentApi -Uri ($root+'/actions/runs?head_sha='+$Commit+'&per_page=10') -Headers $headers -TimeoutSec 20
-  $matching=@($runs.workflow_runs|Where-Object {$_.head_sha -ceq $Commit -and $_.name -eq 'Market Pulse Update' -and $_.head_branch -ceq 'main' -and $_.event -cne 'pull_request'})
+  $matching=@($runs.workflow_runs|Where-Object {$_.head_sha -ceq $Commit -and $_.name -eq 'Market Pulse Update' -and $_.head_branch -ceq 'main' -and $_.event -cin @('push','workflow_dispatch')})
   foreach($run in @($matching|Where-Object {$_.conclusion -eq 'success'})) {
     $jobs=Invoke-MarketPulseDeploymentApi -Uri ($root+'/actions/runs/'+$run.id+'/jobs?per_page=100') -Headers $headers -TimeoutSec 20
     $deploy=@($jobs.jobs|Where-Object {$_.name -eq 'deploy' -and $_.conclusion -eq 'success'})
