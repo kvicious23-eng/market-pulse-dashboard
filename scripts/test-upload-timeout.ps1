@@ -155,6 +155,13 @@ while($true){Start-Sleep -Seconds 1}
     $inventoryLock.ReleaseMutex();$inventoryLock.Dispose()
   } finally {if($waiter){Stop-MarketPulseProcessTree $waiter;$waiter.Dispose()}}
   Write-Host 'Git timeout/child cleanup, whole upload timeout, exhausted retry, next-slot reset and independent inventory lock access during actual price wait passed.'
+} catch {
+  if($env:GITHUB_ACTIONS -eq 'true'){
+    $message=([string]$_.Exception.Message -replace '[\r\n]+',' ') -replace '%','%25'
+    if($message.Length -gt 250){$message=$message.Substring(0,250)}
+    Write-Host "::error title=Upload timeout regression::$message"
+  }
+  throw
 } finally {
   $env:MARKET_PULSE_UPLOAD_DEADLINE=$originalDeadline
   Remove-Item $root -Recurse -Force -ErrorAction SilentlyContinue

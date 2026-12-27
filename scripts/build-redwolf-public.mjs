@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
-import {discoverPublicBrands} from './build-public-dashboard.mjs';
+import {discoverPublicBrands,readPublicSources} from './build-public-dashboard.mjs';
 
 const escape = value => String(value).replace(/[&<>"']/g, char =>
   ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[char]);
@@ -127,20 +127,30 @@ export function renderRedwolfCatalog(template, products, {trackViews = false} = 
   return shell.replace('<!-- catalog -->', () => listing).replace('<!-- pricing-note -->', () => note);
 }
 
-export async function buildRedwolfCatalog(output, {trackViews = false} = {}) {
+export function parseRedwolfBrandSource(slug,data,html) {
+  if(typeof data!=='string'||typeof html!=='string')throw Error('Missing Redwolf published brand: '+slug);
+  const dashboard=JSON.parse(data.replace(/^\s*window\.MARKET_DATA\s*=\s*/, '').replace(/;\s*$/, ''));
+  const brand=dashboard.meta?.brand?.trim().toLowerCase().replace(/[^\p{L}\p{Nd}]+/gu,'-').replace(/^-+|-+$/g,'');
+  if(brand!==slug||!Array.isArray(dashboard.products))throw Error('Redwolf source brand mismatch: '+slug);
+  const color=html.match(/data-brand-color="(#[a-f\d]{6})"/i)?.[1];
+  return {dashboard,color};
+}
+export async function buildRedwolfCatalog(output, {trackViews = false, published = false} = {}) {
   const root = new URL('../brand/', import.meta.url);
   const assets = new URL('../redwolf/', import.meta.url);
   const config = JSON.parse(await fs.readFile(new URL('../config/redwolf-public.json', import.meta.url), 'utf8'));
   if (typeof config.showPrices !== 'boolean') throw Error('Explicit Redwolf price visibility required');
-  const sources = await Promise.all((await discoverPublicBrands(root)).map(async slug => {
+  const brands=await discoverPublicBrands(root);
+  // A deploy builds from a stable, actually published Pages snapshot, not
+  // whatever data happens to be at the branch tip. Local/PR builds remain offline.
+  const live=published?await readPublicSources(fetch,brands):null;
+  const sources = await Promise.all(brands.map(async slug => {
     const folder = new URL(encodeURIComponent(slug) + '/', root);
-    const [data, html] = await Promise.all([
+    const [data, html] = live ? [live.get('brand/'+slug+'/market-data.js'),live.get('brand/'+slug+'/index.html')] : await Promise.all([
       fs.readFile(new URL('market-data.js', folder), 'utf8'),
       fs.readFile(new URL('index.html', folder), 'utf8'),
     ]);
-    const dashboard = JSON.parse(data.replace(/^\s*window\.MARKET_DATA\s*=\s*/, '').replace(/;\s*$/, ''));
-    const color = html.match(/data-brand-color="(#[a-f\d]{6})"/i)?.[1];
-    return {dashboard, color};
+    return parseRedwolfBrandSource(slug,data,html);
   }));
   const products = collectRedwolfProducts(sources.map(source => source.dashboard), config);
   const brandStyles = sources.filter(source => source.color).map(({dashboard, color}) => {
@@ -178,5 +188,5 @@ export async function buildRedwolfCatalog(output, {trackViews = false} = {}) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const output = process.argv[2];
   if (!output) throw Error('Explicit empty Redwolf output directory required');
-  await buildRedwolfCatalog(output, {trackViews: process.env.REDWOLF_VIEWS_ENABLED === 'true'});
+  await buildRedwolfCatalog(output, {trackViews: process.env.REDWOLF_VIEWS_ENABLED === 'true', published: process.env.REDWOLF_PUBLISHED_SOURCE === 'true'});
 }

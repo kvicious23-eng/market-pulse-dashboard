@@ -41,7 +41,7 @@ function Add-CompetitorPhase($Payload,[string]$RepoPath,[string]$Folder){
 # data, same scan lineage, and actual Pages payload equality.
 function Get-CompetitorSuccessfulCandidates {
  $uri='https://api.github.com/repos/kvicious23-eng/market-pulse-dashboard/actions/runs?branch=main&status=success&per_page=30'
- $runs=Invoke-RestMethod -Uri $uri -Headers @{'User-Agent'='MarketPulse-CompetitorGate';Accept='application/vnd.github+json'} -TimeoutSec 15
+ $runs=Invoke-MarketPulseDeploymentApi -Uri $uri -Headers @{'User-Agent'='MarketPulse-CompetitorGate';Accept='application/vnd.github+json'} -TimeoutSec 15
  @($runs.workflow_runs|Where-Object {$_.name -ceq 'Market Pulse Update' -and $_.head_branch -ceq 'main' -and $_.conclusion -ceq 'success' -and $_.head_sha -cmatch '^[a-f0-9]{40}$'}|Select-Object -ExpandProperty head_sha -Unique -First 5)
 }
 function Test-CompetitorLivePublication($Queue,[string]$RepoPath,[string]$CatalogPath){
@@ -162,6 +162,7 @@ function Invoke-CompetitorPhase([string]$RepoPath,[string]$Folder){
  $now=[DateTimeOffset]::UtcNow
  if($q.state -cin @('complete','expired','superseded','integrity-failed')){return}
  if($q.nextCheckAt -and $now -lt [DateTimeOffset]::Parse($q.nextCheckAt)){return}
+ $pollMinutes=if($q.state -in @('waiting-deployment','uploaded')){5}else{1}
  try{
   if($q.state -eq 'uploaded'){
    if(Get-BlueDeploymentSuccess $q.finalCommit){$q.state='complete'};return
@@ -169,7 +170,7 @@ function Invoke-CompetitorPhase([string]$RepoPath,[string]$Folder){
   if($now -ge [DateTimeOffset]::Parse($q.publicationDeadline)){$q.state='expired';return}
   if($q.state -eq 'waiting-deployment'){
    $published=Get-CompetitorDeploymentSuccess $q $RepoPath $Folder;if(-not $published){return};if($published.recovered){$q|Add-Member publicationRecoveryCommit $published.commit -Force;$q|Add-Member publicationRecoveryRunId $published.runId -Force}
-   $q.firstPublishedAt=$published.at;$q.state='ready'
+   $q.firstPublishedAt=$published.at;$q.state='ready';$q.lastError=$null;$pollMinutes=1
   }
   $resultPath=Join-Path $Folder ('competitor-'+$q.requestId+'-result.json')
   $interruptedPath=Join-Path $RepoPath ('reports\competitor-interrupted-'+$q.requestId+'.json')
@@ -228,5 +229,5 @@ function Invoke-CompetitorPhase([string]$RepoPath,[string]$Folder){
    Start-CompetitorPage $q $RepoPath 'status';$q.state='collecting'
   }
  }catch{$q.lastError=$_.Exception.Message;if($q.lastError -match 'superseded'){$q.state='superseded'};Write-MarketPulseOperationLog (Join-Path $RepoPath 'reports\competitor-phase.log') ($now.ToString('o')+' '+$q.lastError)}
- finally{$q.nextCheckAt=$now.AddMinutes(1).ToString('o');Write-ScanRecoveryJson $path $q}
+ finally{$q.nextCheckAt=$now.AddMinutes($pollMinutes).ToString('o');Write-ScanRecoveryJson $path $q}
 }

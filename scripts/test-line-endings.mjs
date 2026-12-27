@@ -42,6 +42,7 @@ try {
       const result=spawnSync(process.execPath,[path.join('scripts',test)],{cwd:fixture,encoding:'utf8',timeout:120_000});
       if(result.status!==0||result.error) {
         failures++;
+        if(process.env.GITHUB_ACTIONS==='true')console.error('::error title=JavaScript fixture failed::'+name+' '+test);
         console.error(`${name}: FAIL ${test}\n${result.error?.message||''}\n${result.stdout||''}${result.stderr||''}`);
       } else passed++;
     }

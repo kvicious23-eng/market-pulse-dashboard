@@ -87,7 +87,7 @@ try {
     param($Uri,$Headers,$TimeoutSec)
     if($Uri -match '/jobs'){return [pscustomobject]@{jobs=@([pscustomobject]@{name='deploy';conclusion='success';completed_at=([DateTimeOffset]::Parse($global:ModelTestSlot)).AddMinutes(47).ToUniversalTime().ToString('o')},[pscustomobject]@{name='update';conclusion='success'},[pscustomobject]@{name='windows_history';conclusion=if($global:ModelDeployBad){'failure'}else{'success'}})}}
     if($global:ModelDeployPending){return [pscustomobject]@{workflow_runs=@()}}
-    [pscustomobject]@{workflow_runs=@([pscustomobject]@{id=123;head_sha=('e'*40);name='Market Pulse Update';conclusion='success'})}
+    [pscustomobject]@{workflow_runs=@([pscustomobject]@{id=123;head_sha=('e'*40);name='Market Pulse Update';head_branch='main';event='push';status='completed';conclusion='success'})}
   }
   $global:ModelTestSlot=$FlowSlot
   Check ($null -ne (Get-BlueDeploymentSuccess ('e'*40))) 'Pinned successful deployment was not detected.'
