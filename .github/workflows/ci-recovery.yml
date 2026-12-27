@@ -1,0 +1,30 @@
+name: Market Pulse CI Recovery Controller
+
+on:
+  schedule:
+    - cron: '17,47 * * * *'
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: market-pulse-ci-recovery-controller
+  cancel-in-progress: false
+
+jobs:
+  recover:
+    if: github.event_name == 'schedule' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: Recheck same revision and retry just explicitly failed jobs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/ci-recovery-controller.mjs
