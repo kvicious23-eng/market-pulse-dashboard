@@ -6,6 +6,7 @@ $folder=Join-Path ([Environment]::GetFolderPath('UserProfile')) 'Downloads\Marke
 if(-not(Get-CommonProtocolId $Slot) -or $Slot -cne (Get-ScanRecoverySlot)){throw 'Common primary slot is not current'}
 $lock=New-Object Threading.Mutex($false,('Local\MarketPulse.CommonStart.'+(Get-ScanSlotKey $Slot)));$held=$false
 $log=Join-Path $RepoPath 'reports\scan-watchdog.log'
+$edgeHealthStarted=$false
 function Write-CommonLog([string]$Text){Write-MarketPulseOperationLog $log "[$([DateTimeOffset]::Now.ToString('o'))] Slot=$Slot; common primary: $Text"}
 try{
  try{$held=$lock.WaitOne(0)}catch [Threading.AbandonedMutexException]{$held=$true};if(-not $held){return}
@@ -25,8 +26,9 @@ try{
  # before starting any product request; recovery still uses the existing gate.
  try {
   . (Join-Path $PSScriptRoot 'browser-profile.ps1')
-  $edgeReadiness=Get-PriceEdgeRecoveryReadiness (Join-Path $env:LOCALAPPDATA 'Microsoft\Edge\User Data') (Join-Path $RepoPath 'chrome-extension')
-  Write-CommonLog ("Edge price fallback preflight: "+$edgeReadiness.status+"; eligible="+$edgeReadiness.count)
+  $edgeHealthStarted=$true
+  $edgeReadiness=Write-PriceEdgeReadinessObservation $RepoPath $Slot 'slot-start'
+  if($edgeReadiness){Write-CommonLog ("Edge price fallback preflight: "+$edgeReadiness.status+"; eligible="+$edgeReadiness.count)}else{Write-CommonLog 'Edge price fallback preflight: unavailable'}
  } catch {try{Write-CommonLog 'Edge price fallback preflight: unavailable'}catch{}}
  if([int]$q.launchAttempts -lt 2){
   $q.launchAttempts++;$q.lastLaunchAt=[DateTimeOffset]::UtcNow.ToString('o');$q.lastProbeAt=$q.lastLaunchAt
@@ -59,4 +61,4 @@ try{
  $failure=$_
  try{Write-CommonLog ('failed: '+$failure.Exception.Message)}catch{}
  throw $failure
-}finally{if($held){$lock.ReleaseMutex()};$lock.Dispose()}
+}finally{if($held){try{if($edgeHealthStarted){$null=Write-PriceEdgeReadinessObservation $RepoPath $Slot 'primary-end'}}catch{}; $lock.ReleaseMutex()};$lock.Dispose()}

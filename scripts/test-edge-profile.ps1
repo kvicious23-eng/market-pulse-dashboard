@@ -40,5 +40,23 @@ try {
   Save-Profile 'Preferences' @{path=$extension;state=1} (Join-Path $temp 'Profile 1')
   $ambiguous=Get-PriceEdgeRecoveryReadiness $temp $extension
   if($ambiguous.status -ne 'ambiguous-price-extension' -or $ambiguous.count -ne 2){throw 'Ambiguous registration was accepted'}
+
+  $diag=Get-PriceEdgeReadinessDiagnostic $temp $extension $id
+  if($diag.count -ne 2){throw 'Diagnostic changed eligibility'}
+  Remove-Item (Join-Path $temp 'Profile 1') -Recurse -Force
+  Save-Profile 'Secure Preferences' @{disable_reasons=@(16777216)}
+  $diag=Get-PriceEdgeReadinessDiagnostic $temp $extension $id
+  if($diag.count -ne 0 -or 'disabled' -notin $diag.profiles[0].reasons -or 'path-missing' -notin $diag.profiles[0].reasons){throw 'Disabled missing-path diagnostic not reported'}
+  $sandbox=Join-Path $temp 'repo'
+  $global:noticeCount=0
+  function Send-PriceEdgeReadinessNotice([string]$RepoPath){$global:noticeCount++;'mock-dispatched'}
+  $slot='2026-12-27T15:00+09:00'
+  $null=Write-PriceEdgeReadinessObservation $sandbox $slot 'slot-start' $temp
+  $null=Write-PriceEdgeReadinessObservation $sandbox $slot 'slot-start' $temp
+  $null=Write-PriceEdgeReadinessObservation $sandbox $slot 'primary-end' $temp
+  if($global:noticeCount -ne 2){throw 'Notice duplicated or omitted'}
+  $obs=Get-Content (Join-Path $sandbox 'reports\edge-readiness-202612271500-slot-start.json') -Raw|ConvertFrom-Json
+  if($obs.eligible -ne 0 -or $obs.notification -ne 'mock-dispatched'){throw 'Missing observation receipt'}
+  Remove-Variable noticeCount -Scope Global
   Write-Host 'Edge legacy/secure preferences, missing legacy state, explicit disable, path matching, deduplication and ambiguity passed.'
 } finally { Remove-Item $temp -Recurse -Force -ErrorAction SilentlyContinue }

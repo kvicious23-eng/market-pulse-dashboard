@@ -194,8 +194,10 @@ Write-ScanRecoveryJson $receiptPath $receipt
 try {
   Start-Process -FilePath $edge -ArgumentList @("--profile-directory=`"$($selected.Profile)`"",'--new-window',$triggerUrl)
   $deadline = [DateTime]::UtcNow.AddMinutes($TimeoutMinutes)
+  $edgeHealthAt=[DateTime]::UtcNow.AddSeconds(30);$edgeHealthObserved=$false
   while ([DateTime]::UtcNow -lt $deadline) {
     Start-Sleep -Seconds 15
+    if(!$edgeHealthObserved -and [DateTime]::UtcNow -ge $edgeHealthAt){$edgeHealthObserved=$true;try{$null=Write-PriceEdgeReadinessObservation $RepoPath $slot 'edge-post-launch'}catch{}}
     $path=Get-SavedEdgeRunPath $resultFolder $receipt.runId
     $candidateData=Read-ScanRecoveryJson $path
     if (-not $candidateData) { continue }
