@@ -1,6 +1,6 @@
 window.MARKET_DATA = {
   "meta": {
-    "snapshotAt": "2026-12-27T12:11:56+09:00",
+    "snapshotAt": "2026-12-27T20:11:16+09:00",
     "sourceFile": "product-catalog.json",
     "comparisonBasis": "사용자가 지정한 쿠팡 경쟁모델의 가격 구성과 실제 확인시각 비교",
     "exclusions": "품절·수집 오류·이전 회차 가격은 현재 순위와 차액에서 제외. 카드사별 조건은 개별 확인.",
@@ -9,7 +9,7 @@ window.MARKET_DATA = {
       "quickWatch": "매일 07:00 · 12:00 · 15:00 · 20:00 KST",
       "fullResearch": "Basic and precision scan",
       "dashboardSync": "GitHub Pages automatic deployment",
-      "lastAttemptAt": "2026-12-27T12:11:56+09:00",
+      "lastAttemptAt": "2026-12-27T20:11:16+09:00",
       "lastAttemptStatus": "success",
       "lastAttemptText": "HP 수집 결과: 검증 3, 품절 0, 일부 0 / 전체 3",
       "collectionRoute": "Windows PC · 일반 Whale 확장프로그램",
@@ -17,7 +17,7 @@ window.MARKET_DATA = {
       "alertEvaluation": ""
     },
     "competitorPhase": {
-      "scanSlot": "2026-12-27T12:00+09:00",
+      "scanSlot": "2026-12-27T20:00+09:00",
       "state": "scheduled-skip",
       "count": 4,
       "sourceRunId": null,
@@ -31,17 +31,17 @@ window.MARKET_DATA = {
     "collectionEvidence": {
       "browser": "whale",
       "extensionVersion": "1.9.91",
-      "scanSlot": "2026-12-27T12:00+09:00",
+      "scanSlot": "2026-12-27T20:00+09:00",
       "policyId": "chrome-07-15-whale-12-20-v1",
-      "runId": "eb20c84cbac942a59f4337ed4e10462e",
-      "sourceRunId": "eb20c84cbac942a59f4337ed4e10462e",
-      "startedAt": "2026-12-27T03:00:45.980Z",
-      "completedAt": "2026-12-27T03:11:56.362Z",
+      "runId": "301721507dc04418b4d6be79f53928a7",
+      "sourceRunId": "301721507dc04418b4d6be79f53928a7",
+      "startedAt": "2026-12-27T11:00:13.907Z",
+      "completedAt": "2026-12-27T11:11:16.072Z",
       "targetCount": 16,
       "resultCount": 16
     },
     "recoveryEvidence": null,
-    "publishedAt": "2026-12-27T12:11:56+09:00",
+    "publishedAt": "2026-12-27T20:11:16+09:00",
     "historyBrands": [
       "HP"
     ],
@@ -62,7 +62,7 @@ window.MARKET_DATA = {
           "shipping": 0,
           "sourceType": "관리화면 등록 URL",
           "url": "https://www.coupang.com/vp/products/9641812639?itemId=28810435903&vendorItemId=95745501474",
-          "checkedAt": "2026-12-27 12:04",
+          "checkedAt": "2026-12-27 20:04",
           "condition": "정확한 Item ID와 상품페이지·주문서 할인을 직접 확인.",
           "instantDiscount": 0,
           "finalPrice": 2209000,
@@ -74,10 +74,10 @@ window.MARKET_DATA = {
           "collectionEvidence": {
             "browser": "whale",
             "extensionVersion": "1.9.91",
-            "runId": "eb20c84cbac942a59f4337ed4e10462e",
-            "checkedAt": "2026-12-27T03:04:59.975Z"
+            "runId": "301721507dc04418b4d6be79f53928a7",
+            "checkedAt": "2026-12-27T11:04:16.236Z"
           },
-          "availabilityCheckedAt": "2026-12-27 12:05",
+          "availabilityCheckedAt": "2026-12-27 20:04",
           "srp": 2699000,
           "observedListPrice": 2699000,
           "productPagePrice": 2319000,
@@ -134,7 +134,7 @@ window.MARKET_DATA = {
           "wowCouponTreatment": "none",
           "excludedWowCouponDiscount": null,
           "wowCouponDiscount": 0,
-          "checkoutDiscountCheckedAt": "2026-12-27T03:05:14.961Z",
+          "checkoutDiscountCheckedAt": "2026-12-27T11:04:32.283Z",
           "checkoutUnparsedFields": [],
           "checkoutDiscountFieldStatus": null,
           "checkoutDiscountEvidence": [
@@ -145,10 +145,10 @@ window.MARKET_DATA = {
           "alertEligible": true,
           "priceChange": 0,
           "priceTrend": "same",
-          "priceComparisonAt": "2026-12-27 07:04",
+          "priceComparisonAt": "2026-12-27 12:04",
           "lastVerifiedFinalPrice": 2209000,
-          "lastVerifiedPriceCheckedAt": "2026-12-27 12:04",
-          "priceCheckedAt": "2026-12-27 12:04"
+          "lastVerifiedPriceCheckedAt": "2026-12-27 20:04",
+          "priceCheckedAt": "2026-12-27 20:04"
         }
       ],
       "competitorModels": [],
@@ -195,7 +195,7 @@ window.MARKET_DATA = {
           "shipping": 0,
           "sourceType": "관리화면 등록 URL",
           "url": "https://www.coupang.com/vp/products/9724920050?itemId=29102163402&vendorItemId=96027226300",
-          "checkedAt": "2026-12-27 12:04",
+          "checkedAt": "2026-12-27 20:03",
           "condition": "정확한 Item ID와 상품페이지·주문서 할인을 직접 확인.",
           "instantDiscount": 0,
           "finalPrice": 1269000,
@@ -207,10 +207,10 @@ window.MARKET_DATA = {
           "collectionEvidence": {
             "browser": "whale",
             "extensionVersion": "1.9.91",
-            "runId": "eb20c84cbac942a59f4337ed4e10462e",
-            "checkedAt": "2026-12-27T03:04:10.713Z"
+            "runId": "301721507dc04418b4d6be79f53928a7",
+            "checkedAt": "2026-12-27T11:03:26.833Z"
           },
-          "availabilityCheckedAt": "2026-12-27 12:04",
+          "availabilityCheckedAt": "2026-12-27 20:03",
           "srp": 1549000,
           "observedListPrice": 1549000,
           "productPagePrice": 1349000,
@@ -267,7 +267,7 @@ window.MARKET_DATA = {
           "wowCouponTreatment": "none",
           "excludedWowCouponDiscount": null,
           "wowCouponDiscount": 0,
-          "checkoutDiscountCheckedAt": "2026-12-27T03:04:25.663Z",
+          "checkoutDiscountCheckedAt": "2026-12-27T11:03:41.765Z",
           "checkoutUnparsedFields": [],
           "checkoutDiscountFieldStatus": null,
           "checkoutDiscountEvidence": [
@@ -279,10 +279,10 @@ window.MARKET_DATA = {
           "alertEligible": true,
           "priceChange": 0,
           "priceTrend": "same",
-          "priceComparisonAt": "2026-12-27 07:03",
+          "priceComparisonAt": "2026-12-27 12:04",
           "lastVerifiedFinalPrice": 1269000,
-          "lastVerifiedPriceCheckedAt": "2026-12-27 12:04",
-          "priceCheckedAt": "2026-12-27 12:04"
+          "lastVerifiedPriceCheckedAt": "2026-12-27 20:03",
+          "priceCheckedAt": "2026-12-27 20:03"
         }
       ],
       "competitorModels": [
@@ -420,7 +420,7 @@ window.MARKET_DATA = {
           "shipping": 0,
           "sourceType": "관리화면 등록 URL",
           "url": "https://www.coupang.com/vp/products/9743934264?itemId=29329320227&vendorItemId=96089390075",
-          "checkedAt": "2026-12-27 12:03",
+          "checkedAt": "2026-12-27 20:02",
           "condition": "정확한 Item ID와 상품페이지·주문서 할인을 직접 확인.",
           "instantDiscount": 2630,
           "finalPrice": 503809,
@@ -432,10 +432,10 @@ window.MARKET_DATA = {
           "collectionEvidence": {
             "browser": "whale",
             "extensionVersion": "1.9.91",
-            "runId": "eb20c84cbac942a59f4337ed4e10462e",
-            "checkedAt": "2026-12-27T03:03:19.978Z"
+            "runId": "301721507dc04418b4d6be79f53928a7",
+            "checkedAt": "2026-12-27T11:02:36.482Z"
           },
-          "availabilityCheckedAt": "2026-12-27 12:03",
+          "availabilityCheckedAt": "2026-12-27 20:02",
           "srp": 729000,
           "observedListPrice": 726370,
           "productPagePrice": 541730,
@@ -492,7 +492,7 @@ window.MARKET_DATA = {
           "wowCouponTreatment": "none",
           "excludedWowCouponDiscount": null,
           "wowCouponDiscount": 0,
-          "checkoutDiscountCheckedAt": "2026-12-27T03:03:35.904Z",
+          "checkoutDiscountCheckedAt": "2026-12-27T11:02:51.521Z",
           "checkoutUnparsedFields": [],
           "checkoutDiscountFieldStatus": null,
           "checkoutDiscountEvidence": [
@@ -506,10 +506,10 @@ window.MARKET_DATA = {
           "alertEligible": true,
           "priceChange": 0,
           "priceTrend": "same",
-          "priceComparisonAt": "2026-12-27 07:02",
+          "priceComparisonAt": "2026-12-27 12:03",
           "lastVerifiedFinalPrice": 503809,
-          "lastVerifiedPriceCheckedAt": "2026-12-27 12:03",
-          "priceCheckedAt": "2026-12-27 12:03"
+          "lastVerifiedPriceCheckedAt": "2026-12-27 20:02",
+          "priceCheckedAt": "2026-12-27 20:02"
         }
       ],
       "nickname": "2026 Laptop 15",

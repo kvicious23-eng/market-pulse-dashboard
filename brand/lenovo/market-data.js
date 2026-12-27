@@ -1,6 +1,6 @@
 window.MARKET_DATA = {
   "meta": {
-    "snapshotAt": "2026-12-27T12:11:56+09:00",
+    "snapshotAt": "2026-12-27T20:11:16+09:00",
     "sourceFile": "Lenovo_Slim3x_3MTM_온라인시장_가격조사_20260910_v4_마켓확장(1).xlsx",
     "comparisonBasis": "사용자가 지정한 쿠팡 경쟁모델의 가격 구성과 실제 확인시각 비교",
     "exclusions": "품절·수집 오류·이전 회차 가격은 현재 순위와 차액에서 제외. 카드사별 조건은 개별 확인.",
@@ -9,7 +9,7 @@ window.MARKET_DATA = {
       "quickWatch": "매일 07:00 · 12:00 · 15:00 · 20:00 KST",
       "fullResearch": "기본+정밀 동시 실행",
       "dashboardSync": "GitHub Pages 자동 반영",
-      "lastAttemptAt": "2026-12-27T12:11:56+09:00",
+      "lastAttemptAt": "2026-12-27T20:11:16+09:00",
       "lastAttemptStatus": "success",
       "lastAttemptText": "Lenovo 수집 결과: 검증 0, 품절 1, 일부 0 / 전체 1",
       "collectionRoute": "Windows PC · 일반 Whale 확장프로그램",
@@ -18,7 +18,7 @@ window.MARKET_DATA = {
     },
     "updatedAt": "2026-09-14T19:42:57+09:00",
     "competitorPhase": {
-      "scanSlot": "2026-12-27T12:00+09:00",
+      "scanSlot": "2026-12-27T20:00+09:00",
       "state": "scheduled-skip",
       "count": 0,
       "sourceRunId": null,
@@ -32,17 +32,17 @@ window.MARKET_DATA = {
     "collectionEvidence": {
       "browser": "whale",
       "extensionVersion": "1.9.91",
-      "scanSlot": "2026-12-27T12:00+09:00",
+      "scanSlot": "2026-12-27T20:00+09:00",
       "policyId": "chrome-07-15-whale-12-20-v1",
-      "runId": "eb20c84cbac942a59f4337ed4e10462e",
-      "sourceRunId": "eb20c84cbac942a59f4337ed4e10462e",
-      "startedAt": "2026-12-27T03:00:45.980Z",
-      "completedAt": "2026-12-27T03:11:56.362Z",
+      "runId": "301721507dc04418b4d6be79f53928a7",
+      "sourceRunId": "301721507dc04418b4d6be79f53928a7",
+      "startedAt": "2026-12-27T11:00:13.907Z",
+      "completedAt": "2026-12-27T11:11:16.072Z",
       "targetCount": 16,
       "resultCount": 16
     },
     "recoveryEvidence": null,
-    "publishedAt": "2026-12-27T12:11:56+09:00",
+    "publishedAt": "2026-12-27T20:11:16+09:00",
     "historyBrands": [
       "Lenovo"
     ],
@@ -65,7 +65,7 @@ window.MARKET_DATA = {
           "wowPrice": null,
           "wowStatus": "현재 미확인",
           "membershipCondition": "현재 공개 WOW 가격 미확인",
-          "checkedAt": "2026-12-27 12:09",
+          "checkedAt": "2026-12-27 20:09",
           "condition": "정확한 Item ID 확인. 품절 상품의 주문서 쿠폰은 미확인.",
           "instantDiscount": 0,
           "finalPrice": 861420,
@@ -77,12 +77,12 @@ window.MARKET_DATA = {
           "collectionEvidence": {
             "browser": "whale",
             "extensionVersion": "1.9.91",
-            "runId": "eb20c84cbac942a59f4337ed4e10462e",
-            "checkedAt": "2026-12-27T03:09:49.892Z"
+            "runId": "301721507dc04418b4d6be79f53928a7",
+            "checkedAt": "2026-12-27T11:09:11.172Z"
           },
           "lastVerifiedFinalPrice": 861420,
           "lastVerifiedPriceCheckedAt": "2026-12-21 15:09",
-          "availabilityCheckedAt": "2026-12-27 12:09",
+          "availabilityCheckedAt": "2026-12-27 20:09",
           "srp": 1199000,
           "observedListPrice": 1199000,
           "productPagePrice": 879000,
@@ -115,7 +115,7 @@ window.MARKET_DATA = {
           "priceChange": null,
           "priceTrend": "unavailable",
           "priceComparisonAt": "2026-12-21 15:09",
-          "priceCheckedAt": "2026-12-27 12:09"
+          "priceCheckedAt": "2026-12-27 20:09"
         }
       ],
       "sourceSellerCount": 6,
