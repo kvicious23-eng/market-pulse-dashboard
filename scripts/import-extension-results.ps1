@@ -871,8 +871,12 @@ foreach ($spec in $specs) {
       '상품 URL'=[string]$mine.url
     }
   }
-  $data.meta.monitoring.lastAttemptStatus=if($partialCount -eq 0){'success'}else{'partial'}
+  $data.meta.monitoring.lastAttemptStatus=if($partialCount -eq 0){'success'}elseif($verified -eq 0){'no-verified'}else{'partial'}
   $data.meta.monitoring.lastAttemptText="$($spec.Brand) 수집 결과: 검증 $verified, 품절 $soldOutCount, 일부 $partialCount / 전체 $(@($data.products).Count)"
+  if($data.meta.monitoring.lastAttemptStatus -ceq 'no-verified'){
+    $data.meta.monitoring.lastAttemptText+=' · 검증가 없음'
+    Write-Warning "$($spec.Brand): no verified price in this attempt; existing publication and recovery gates remain active."
+  }
   $data.meta.snapshotAt=$scanKst
   $data.meta | Add-Member -NotePropertyName collectionEvidence -NotePropertyValue (Get-ScanCollectionEvidence $payload) -Force
   $recoveryEvidence=$null

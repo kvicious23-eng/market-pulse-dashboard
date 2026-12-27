@@ -415,6 +415,7 @@
     $("#basisText").textContent = data.meta.comparisonBasis;
     $("#exclusionText").textContent = `${data.meta.exclusions || ''} · 해외구매 상품·현금 결제 전용가는 경쟁 비교에서 제외`;
     const monitoring = data.meta.monitoring;
+    const zeroVerified = monitoring?.lastAttemptStatus === "no-verified";
     const attempt = monitoring?.lastAttemptAt ? new Date(monitoring.lastAttemptAt) : null;
     const attemptTime = attempt && !Number.isNaN(attempt.getTime())
       ? new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(attempt)
@@ -427,7 +428,7 @@
       <span><i></i>경쟁 조사 <b>07·15시 내 상품 게시 후</b></span>
       <span><i></i><b>${escapeHtml(monitoring.dashboardSync)}</b></span>
       ${monitoring.competitionValidationStatus === 'awaiting-1.9.27-scan' ? '<span class="is-partial"><i></i>경쟁가 <b>새 수집으로 재검증 대기</b></span>' : monitoring.competitionValidationStatus === 'no-verified-listings' ? '<span class="is-partial"><i></i>경쟁가 <b>확인된 판매처 없음</b></span>' : ''}
-      ${attemptTime ? `<span class="is-partial" title="${escapeHtml(monitoring.lastAttemptText)}"><i></i>최근 자동 확인 <b>${attemptTime} · ${monitoring.lastAttemptStatus === "success" ? "완료" : "일부 제한"}</b></span>` : ""}` : "";
+      ${attemptTime ? `<span class="${zeroVerified ? "is-no-verified" : "is-partial"}" title="${escapeHtml(monitoring.lastAttemptText)}"><i></i>최근 자동 확인 <b>${attemptTime} · ${monitoring.lastAttemptStatus === "success" ? "완료" : zeroVerified ? "검증 0건" : "일부 제한"}</b></span>` : ""}` : "";
   }
 
   function watchForPublishedData() {

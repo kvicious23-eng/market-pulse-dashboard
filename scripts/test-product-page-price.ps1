@@ -32,3 +32,18 @@ Check-PagePrice 1909000 80000 3000 -Card
 Check-PagePrice 1829000 80000 3000 -Card
 Check-PagePrice 1909000 80000 0 -SamePolicy
 Write-Host 'Product-page policy: account coupon exclusion, embedded coupon, card caps, shipping, history and policy baseline passed.'
+# Exercise the actual status/text assignment without collecting or publishing.
+$metaStart=$source.IndexOf('  $data.meta.monitoring.lastAttemptStatus=')
+$metaEnd=$source.IndexOf('  $data.meta.snapshotAt=$scanKst',$metaStart)
+$metaBody=[scriptblock]::Create($source.Substring($metaStart,$metaEnd-$metaStart))
+foreach($case in @(
+  @{v=0;s=0;p=3;expected='no-verified'},@{v=0;s=1;p=2;expected='no-verified'},
+  @{v=0;s=3;p=0;expected='success'},@{v=2;s=0;p=1;expected='partial'},@{v=3;s=0;p=0;expected='success'}
+)){
+  $verified=$case.v;$soldOutCount=$case.s;$partialCount=$case.p;$spec=[pscustomobject]@{Brand='Test'}
+  $data=[pscustomobject]@{products=@(1,2,3);meta=[pscustomobject]@{monitoring=[pscustomobject]@{lastAttemptStatus='pending';lastAttemptText=''}}}
+  . $metaBody
+  if($data.meta.monitoring.lastAttemptStatus -cne $case.expected){throw 'Monitoring status mismatch'}
+  if(($data.meta.monitoring.lastAttemptText -match '검증가 없음') -ne ($case.expected -ceq 'no-verified')){throw 'Monitoring zero text mismatch'}
+}
+Write-Host 'Zero verified vs all soldout vs ordinary partial metadata passed.'

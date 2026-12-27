@@ -31,6 +31,18 @@ const first=makeRender('2026-11-01T01:00:00Z')({supplierMetrics:{...metrics,mont
 assert.match(first,/11월 누적/);assert.match(first,/<strong>0<\/strong>/);
 assert.ok(source.includes('${renderSupplierMetrics(product)}'),'Metrics must be in the existing product status cell');
 console.log('Supplier metric display: location, zero, periods, stale/missing/partial states and month rollover passed.');
+// Render the actual attempt status template for all three outcomes, independently of live data.
+{
+  const start=source.indexOf('    const monitoring = data.meta.monitoring;');
+  const end=source.indexOf('</span>` : ""}` : "";',start);
+  assert.ok(start>=0&&end>start);
+  const strip=source.slice(start,end+'</span>` : ""}` : "";'.length);
+  for(const [status,label,css] of [['success','완료','is-partial'],['partial','일부 제한','is-partial'],['no-verified','검증 0건','is-no-verified']]){
+    const el={innerHTML:''};
+    vm.runInNewContext(strip,{data:{meta:{monitoring:{enabled:true,lastAttemptAt:'2026-12-27T15:00:00+09:00',lastAttemptStatus:status,lastAttemptText:'Test'}}},$:()=>el,Date,Intl,escapeHtml:s=>String(s??'')});
+    assert.ok(el.innerHTML.includes(label));assert.ok(el.innerHTML.includes('class="'+css+'"'));
+  }
+}
 
 for (const state of ['csv-missing','csv-invalid','date-missing']) {
   const delayed=render({supplierMetrics:{...metrics,stock:null,dailySales:null,monthSales:null,stockStatus:state,dailySalesStatus:state,monthSalesStatus:state}});
