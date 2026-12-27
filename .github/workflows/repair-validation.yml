@@ -7,27 +7,23 @@ permissions:
 jobs:
   windows_history:
     runs-on: windows-2022
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: "22"
-      - name: Verify JavaScript with LF and CRLF sources
+      - name: Inspect internal Pages assertion
         shell: powershell
         run: |
           $ErrorActionPreference='Continue'
-          $out=@(& node scripts/test-line-endings.mjs 2>&1)
+          $out=@(& node scripts/test-internal-pages.mjs 2>&1)
           $code=$LASTEXITCODE
-          $out | ForEach-Object { Write-Host ([string]$_) }
-          $count=0
           foreach($entry in $out) {
             $line=[string]$entry
-            if($line -match '^(LF|CRLF): (FAIL test-[A-Za-z0-9_-]+\.mjs|[0-9]+/[0-9]+ JavaScript checks passed)' -or $line -match '^(AssertionError|Error|TypeError|RangeError|SyntaxError|ReferenceError)(?: \[[A-Z_]+\])?:') {
-              $safe=($line -replace '%','%25' -replace '\r','%0D' -replace '\n','%0A')
-              if($safe.Length -gt 350){$safe=$safe.Substring(0,350)}
-              if($count -lt 12) { Write-Host "::notice title=Repair diagnostic::$safe";$count++ }
-            }
+            Write-Host $line
+            if($line -match 'test-internal-pages\.mjs:(\d+):(\d+)') { Write-Host "::notice title=Assertion location::line=$($Matches[1]) column=$($Matches[2])" }
+            if($line -match '^AssertionError') { Write-Host "::notice title=Repair diagnostic::$line" }
           }
-          Write-Host "::notice title=Repair JavaScript result::exit=$code"
+          Write-Host "::notice title=Repair result::exit=$code"
           exit $code
