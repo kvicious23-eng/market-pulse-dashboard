@@ -464,6 +464,12 @@ jobs:
           exit 1
       # A page_url is proof of creation, not proof of success. Confirm the
       # Pages service state by the action's build SHA before retrying.
+      - name: Block stale Pages rerun
+        if: github.run_attempt > 1
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$(git ls-remote --exit-code origin refs/heads/main | cut -f1)"
       - name: Deploy dashboard
         id: deployment
         continue-on-error: true
@@ -480,6 +486,12 @@ jobs:
         run: |
           sleep 10
           node scripts/pages-deploy-guard.mjs retry
+      - name: Recheck current main before second rerun deployment
+        if: github.run_attempt > 1 && steps.retry_guard.outputs.retry == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$(git ls-remote --exit-code origin refs/heads/main | cut -f1)"
       - name: Deploy dashboard (second attempt)
         id: deployment_retry
         if: steps.retry_guard.outputs.retry == 'true'
@@ -497,6 +509,12 @@ jobs:
         run: |
           sleep 20
           node scripts/pages-deploy-guard.mjs retry
+      - name: Recheck current main before third rerun deployment
+        if: github.run_attempt > 1 && steps.final_guard.outputs.retry == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$(git ls-remote --exit-code origin refs/heads/main | cut -f1)"
       - name: Deploy dashboard (third attempt)
         id: deployment_final
         if: steps.final_guard.outputs.retry == 'true'
