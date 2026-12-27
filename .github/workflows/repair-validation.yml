@@ -234,3 +234,29 @@ jobs:
         run: node scripts/build-internal-pages.mjs "${{ runner.temp }}/market-pulse-pages"
       - name: Validate Redwolf offline output without publishing
         run: node scripts/build-redwolf-public.mjs "${{ runner.temp }}/redwolf-validated"
+
+  timeout_diagnostic:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - name: Capture isolated timeout fixture failure stage
+        shell: powershell
+        run: |
+          $ErrorActionPreference='Continue'
+          $output=@(& powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File scripts/test-upload-timeout.ps1 2>&1)
+          $code=$LASTEXITCODE
+          $count=0
+          foreach($item in $output){
+            $line=[string]$item
+            Write-Host $line
+            if($line -match '(?:[Ff]ail|[Mm]issing|[Ee]xpected|[Tt]imeout|[Ss]tatus|[Cc]hild|[Ww]orker|[Bb]udget|[Ee]xhaust|[Ll]ock|[Rr]equired|[Nn]ot|[Cc]ould)' -and $line -notmatch 'https?://|\\Users\\|[A-Za-z]:\\' -and $count -lt 24){
+              $safe=($line -replace '%','%25' -replace '\r','%0D' -replace '\n','%0A')
+              if($safe.Length -gt 350){$safe=$safe.Substring(0,350)}
+              Write-Host "::notice title=Timeout fixture diagnostic::$safe";$count++
+            }
+          }
+          Write-Host "::notice title=Timeout fixture result::exit=$code"
+          exit $code
