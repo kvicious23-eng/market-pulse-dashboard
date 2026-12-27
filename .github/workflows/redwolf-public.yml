@@ -32,7 +32,7 @@ jobs:
        github.event.workflow_run.conclusion == 'success' &&
        github.event.workflow_run.head_repository.full_name == github.repository &&
        github.event.workflow_run.head_branch == 'main' &&
-       github.event.workflow_run.event != 'pull_request')
+       (github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'workflow_dispatch'))
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:
@@ -53,7 +53,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          run_id=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$GITHUB_SHA&status=success&per_page=30" --jq '[.workflow_runs[] | select(.name=="Market Pulse Update" and .head_branch=="main" and .event!="pull_request" and .conclusion=="success") | .id][0] // empty')
+          run_id=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$GITHUB_SHA&status=success&per_page=30" --jq '[.workflow_runs[] | select(.name=="Market Pulse Update" and .head_branch=="main" and (.event=="push" or .event=="workflow_dispatch") and .conclusion=="success") | .id][0] // empty')
           test -n "$run_id"
           count=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id/jobs?per_page=100" --jq '[.jobs[] | select((.name=="update" or .name=="windows_history" or .name=="deploy") and .conclusion=="success")] | length')
           test "$count" = 3

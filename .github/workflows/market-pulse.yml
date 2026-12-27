@@ -9,6 +9,9 @@ on:
         default: precision
         type: choice
         options: [daily, precision]
+  # Nightly full validation only; never scans or publishes.
+  schedule:
+    - cron: '20 18 * * *'
   pull_request:
     branches: [main]
   push:
@@ -29,6 +32,9 @@ on:
       - "scripts/verify-public-dashboard.mjs"
       # All Windows entry points, shared helpers and PS regression tests are gates.
       - "scripts/*.ps1"
+      - "scripts/*.mjs"
+      - "config/**"
+      - ".github/workflows/**"
       - "scripts/wow-coupon-policy.mjs"
       - "scripts/competitor-*.mjs"
       - "scripts/completion-*.mjs"
@@ -107,11 +113,36 @@ permissions:
   id-token: write
 
 concurrency:
-  group: market-pulse
+  group: ${{ github.event_name == 'schedule' && 'market-pulse-nightly-validation' || 'market-pulse' }}
   cancel-in-progress: false
 
 jobs:
+  classify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      mode: ${{ steps.gate.outputs.mode }}
+      proof_sha: ${{ steps.gate.outputs.proof_sha }}
+      proof_run: ${{ steps.gate.outputs.proof_run }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - name: Classify exact data delta and trusted full validation
+        id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/data-publication-gate.mjs
+
   update:
+    needs: [classify]
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     outputs:
@@ -185,9 +216,13 @@ jobs:
           }
           if ($failed) { exit 1 }
       - name: Validate dashboard data
-        run: |
-          node scripts/validate-market-data.mjs
-          node scripts/test-line-endings.mjs
+        run: node scripts/validate-market-data.mjs
+      - name: Full JavaScript regression
+        if: needs.classify.outputs.mode != 'data'
+        run: node scripts/test-line-endings.mjs
+      - name: Build exact validated data snapshot (no publication)
+        if: needs.classify.outputs.mode == 'data'
+        run: node scripts/build-internal-pages.mjs "${{ runner.temp }}/market-pulse-data-gate"
       - name: Verify audited history correction
         shell: pwsh
         run: ./scripts/test-history-corrections.ps1
@@ -207,6 +242,7 @@ jobs:
         run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
   windows_history:
+    needs: [classify]
     runs-on: windows-2022
     timeout-minutes: 25
     steps:
@@ -215,9 +251,11 @@ jobs:
         with:
           node-version: "22"
       - name: Verify JavaScript with LF and CRLF sources
+        if: needs.classify.outputs.mode != 'data'
         shell: powershell
         run: node scripts/test-line-endings.mjs
       - name: Validate Windows PowerShell 5.1 and BOM
+        if: needs.classify.outputs.mode != 'data'
         shell: powershell
         run: |
           if ($PSVersionTable.PSVersion.Major -ne 5) { throw 'Windows PowerShell 5.1 is required.' }
@@ -233,104 +271,145 @@ jobs:
             if ($errors.Count) { throw ($errors | Out-String) }
           }
       - name: Windows competitor-publication
+        if: needs.classify.outputs.mode != 'data'
         shell: powershell
         run: powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ./scripts/test-competitor-publication.ps1
       - name: Windows competitor-phase
+        if: needs.classify.outputs.mode != 'data'
         shell: powershell
         run: powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ./scripts/test-competitor-phase.ps1
       - name: Windows deployment-observer
+        if: needs.classify.outputs.mode != 'data'
         shell: powershell
         run: powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ./scripts/test-deployment-observer.ps1
       - name: Windows completion-upload
+        if: needs.classify.outputs.mode != 'data'
         shell: powershell
         run: powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ./scripts/test-completion-upload.ps1
       - name: Windows price-publication
+        if: needs.classify.outputs.mode != 'data'
         shell: powershell
         run: powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ./scripts/test-price-publication.ps1
       - name: Windows publication-flow
+        if: needs.classify.outputs.mode != 'data'
         shell: powershell
         run: powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ./scripts/test-publication-flow.ps1
       - name: Windows common-primary
+        if: needs.classify.outputs.mode != 'data'
         shell: powershell
         run: powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ./scripts/test-common-primary.ps1
       - name: Windows worker-probe
+        if: needs.classify.outputs.mode != 'data'
         shell: powershell
         run: powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ./scripts/test-worker-probe.ps1
       - name: Windows access-stop
+        if: needs.classify.outputs.mode != 'data'
         shell: powershell
         run: powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ./scripts/test-access-stop.ps1
       - name: Windows local-schedule
+        if: needs.classify.outputs.mode != 'data'
         shell: powershell
         run: powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ./scripts/test-local-schedule.ps1
       - name: Windows schedule-transition
+        if: needs.classify.outputs.mode != 'data'
         shell: powershell
         run: powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ./scripts/test-schedule-transition.ps1
       - name: Windows whale-noon
+        if: needs.classify.outputs.mode != 'data'
         shell: powershell
         run: powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ./scripts/test-whale-noon.ps1
       - name: Windows whale-noon -FlowSlot 2026-10-26T20:00+09:00
+        if: needs.classify.outputs.mode != 'data'
         shell: powershell
         run: powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ./scripts/test-whale-noon.ps1 -FlowSlot "2026-10-26T20:00+09:00"
       - name: Windows git-diagnostics
+        if: needs.classify.outputs.mode != 'data'
         shell: powershell
         run: powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ./scripts/test-git-diagnostics.ps1
       - name: Windows upload-timeout
+        if: needs.classify.outputs.mode != 'data'
         shell: powershell
         run: powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ./scripts/test-upload-timeout.ps1
       - name: Windows upload-logging
+        if: needs.classify.outputs.mode != 'data'
         shell: powershell
         run: powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ./scripts/test-upload-logging.ps1
       - name: Windows operation-logging
+        if: needs.classify.outputs.mode != 'data'
         shell: powershell
         run: powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ./scripts/test-operation-logging.ps1
       - name: Windows model-edge
+        if: needs.classify.outputs.mode != 'data'
         shell: powershell
         run: powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ./scripts/test-model-edge.ps1
       - name: Windows model-edge -FlowSlot 2026-10-28T20:00+09:00
+        if: needs.classify.outputs.mode != 'data'
         shell: powershell
         run: powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ./scripts/test-model-edge.ps1 -FlowSlot "2026-10-28T20:00+09:00"
       - name: Windows edge-profile
+        if: needs.classify.outputs.mode != 'data'
         shell: powershell
         run: powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ./scripts/test-edge-profile.ps1
       - name: Windows scan-recovery -FlowSlot 2026-10-26T08:00+09:00
+        if: needs.classify.outputs.mode != 'data'
         shell: powershell
         run: powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ./scripts/test-scan-recovery.ps1 -FlowSlot "2026-10-26T08:00+09:00"
       - name: Windows scan-recovery -FlowSlot 2026-10-26T16:00+09:00
+        if: needs.classify.outputs.mode != 'data'
         shell: powershell
         run: powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ./scripts/test-scan-recovery.ps1 -FlowSlot "2026-10-26T16:00+09:00"
       - name: Windows scan-recovery -FlowSlot 2026-10-25T20:00+09:00
+        if: needs.classify.outputs.mode != 'data'
         shell: powershell
         run: powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ./scripts/test-scan-recovery.ps1 -FlowSlot "2026-10-25T20:00+09:00"
       - name: Windows brand-lifecycle
+        if: needs.classify.outputs.mode != 'data'
         shell: powershell
         run: powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ./scripts/test-brand-lifecycle.ps1
       - name: Windows history-corrections
+        if: needs.classify.outputs.mode != 'data'
         shell: powershell
         run: powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ./scripts/test-history-corrections.ps1
       - name: Windows competitor-import
+        if: needs.classify.outputs.mode != 'data'
         shell: powershell
         run: powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ./scripts/test-competitor-import.ps1
       - name: Windows product-page-price
+        if: needs.classify.outputs.mode != 'data'
         shell: powershell
         run: powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ./scripts/test-product-page-price.ps1
       - name: Windows supplier-native
+        if: needs.classify.outputs.mode != 'data'
         shell: powershell
         run: powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ./scripts/test-supplier-native.ps1
       - name: Windows supplier-metrics
+        if: needs.classify.outputs.mode != 'data'
         shell: powershell
         run: powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ./scripts/test-supplier-metrics.ps1
       - name: Windows supplier-batch-retry
+        if: needs.classify.outputs.mode != 'data'
         shell: powershell
         run: powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ./scripts/test-supplier-batch-retry.ps1
       - name: Windows supplier-daily
+        if: needs.classify.outputs.mode != 'data'
         shell: powershell
         run: powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ./scripts/test-supplier-daily.ps1
       - name: Windows morning-recovery
+        if: needs.classify.outputs.mode != 'data'
         shell: powershell
         run: powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ./scripts/test-morning-recovery.ps1
       - name: Windows common-morning
+        if: needs.classify.outputs.mode != 'data'
         shell: powershell
         run: powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ./scripts/test-common-morning.ps1
+      - name: Verify data-only snapshot on Windows
+        if: needs.classify.outputs.mode == 'data'
+        shell: powershell
+        run: node scripts/validate-market-data.mjs
+      - name: Full validation attested
+        if: needs.classify.outputs.mode != 'data'
+        shell: powershell
+        run: Write-Output 'All complete Windows regression steps passed for this exact revision.'
 
   deploy:
     needs: [update, windows_history]
@@ -339,7 +418,7 @@ jobs:
       actions: read
       pages: write
       id-token: write
-    if: always() && github.event_name != 'pull_request' && needs.update.result == 'success' && needs.windows_history.result == 'success'
+    if: always() && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && needs.update.result == 'success' && needs.windows_history.result == 'success'
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     environment:
