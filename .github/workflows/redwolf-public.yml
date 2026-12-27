@@ -70,6 +70,12 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ env.CLOUDFLARE_ACCOUNT_ID }}
           command: --version
+      - name: Block stale Redwolf rerun before publication
+        if: github.run_attempt > 1 && github.event_name != 'pull_request'
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$(git ls-remote --exit-code origin refs/heads/main | cut -f1)"
       - name: Publish and verify Redwolf Pages site
         if: github.event_name != 'pull_request'
         env:
