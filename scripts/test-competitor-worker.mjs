@@ -1,24 +1,26 @@
 import assert from 'node:assert/strict';import vm from 'node:vm';
 import {readTestFile} from './test-source.mjs';
+const background=readTestFile('chrome-extension/background.js','utf8');
+const edgeGuard=background.slice(background.indexOf('function createEdgeAccessGuard('),background.indexOf('async function saveAccessStopProof('));
 const source=readTestFile('chrome-extension/competitor-worker.js','utf8'),policy=readTestFile('chrome-extension/scan-policy.js','utf8'),models=readTestFile('chrome-extension/competitor-models.js','utf8');
 const start=Date.parse('2026-11-04T08:35:00+09:00'),slot='2026-11-04T08:00+09:00';
 const targets=[1,2].map(i=>({brand:'Competitor',mtm:'CP-'+i,productId:String(i),itemId:String(i+10),vendorItemId:String(i+20),url:`https://www.coupang.com/vp/products/${i}?itemId=${i+10}&vendorItemId=${i+20}`,competitorKey:`${i}-${i+10}-${i+20}`}));
-async function run(browser,{blocked=false,budget=false,failed=false,saveFails=false,latePrice=false,mismatch=false,manual=false}={}){
+async function run(browser,{blocked=false,budget=false,failed=false,saveFails=false,latePrice=false,mismatch=false,manual=false,edgeStatuses=null}={}){
  let clock=start,opens=0,clicks=0,resultWrites=0;const timers=new Map();let nextTimer=0,livenessCalls=0;const removed=[],files=[],writes=[],state={products:['untouched'],lastResult:{primary:true},lastRunSlot:slot};
  class Clock extends Date{constructor(...args){super(...(args.length?args:[clock]));}static now(){return clock;}}
- const q={version:1,firstPublishedAt:'2026-11-04T08:34:00+09:00',publicationDeadline:'2026-11-04T10:30:00+09:00',scope:'competitors',attempt:browser==='edge'?'edge':'primary',requestId:'b'.repeat(32),sourceRunId:'a'.repeat(32),initialCommit:'c'.repeat(40),sourceStartedAt:'2026-11-04T08:00:01+09:00',deadlineAt:new Date(budget?start+70000:Date.parse('2026-11-04T10:00:00+09:00')).toISOString(),scanSlot:slot,browser,targets:structuredClone(targets)};
+ const q={version:1,firstPublishedAt:'2026-11-04T08:34:00+09:00',publicationDeadline:'2026-11-04T10:30:00+09:00',scope:'competitors',attempt:browser==='edge'?'edge':'primary',requestId:'b'.repeat(32),sourceRunId:'a'.repeat(32),initialCommit:'c'.repeat(40),sourceStartedAt:'2026-11-04T08:00:01+09:00',deadlineAt:new Date(budget?start+70000:Date.parse('2026-11-04T10:00:00+09:00')).toISOString(),scanSlot:slot,browser,targets:structuredClone(edgeStatuses?[...targets,{...targets[1],mtm:'CP-3',productId:'3',itemId:'13',vendorItemId:'23',url:'https://www.coupang.com/vp/products/3?itemId=13&vendorItemId=23',competitorKey:'3-13-23'}]:targets)};
  if(manual){clock=Date.parse('2026-11-04T10:21:00+09:00');Object.assign(q,{mode:'manual',manualRequestedAt:new Date(clock).toISOString(),priorRequestId:'e'.repeat(32),deadlineAt:new Date(clock+15*60000).toISOString(),publicationDeadline:new Date(clock+25*60000).toISOString()});}
  const c={URL,Date:Clock,WORKER_INSTANCE_ID:'d'.repeat(32),navigator:{userAgent:browser==='edge'?'Edg/150':browser==='whale'?'Whale/5':'Chrome/150'},
   activeScanPromise:null,primaryPendingOperations:new Set(),fallbackCatalogPending:false,currentScheduledScanSlot:()=>slot,
   setInterval:(fn,ms)=>{assert.equal(ms,20000);timers.set(++nextTimer,fn);return nextTimer;},clearInterval:id=>timers.delete(id),
   withScanTimeout:async p=>p,waitForComplete:async()=>{for(let i=0;i<3;i++){clock+=20000;for(const tick of [...timers.values()])await tick();}},waitForScanDownload:async()=>{},wait:async ms=>{clock+=ms;},
-  openScanTab:async()=>({id:++opens}),scanCoupangTab:async()=>{if(latePrice)clock+=91*60000;return mismatch?{ok:false,reason:'product-identifiers-mismatch',accessDiagnostic:{initialIdentity:{pid:true,iid:true,vid:true},urlChanges:[{identityMatch:{pid:true,iid:false,vid:true}}]}}:blocked?{ok:false,reason:'access-check'}:{ok:true,price:10000};},
+  openScanTab:async()=>({id:++opens}),scanCoupangTab:async()=>{if(latePrice)clock+=91*60000;if(edgeStatuses){const status=edgeStatuses[opens-1]||200;return {ok:status===200,reason:status===200?'ok':'access-check',accessDiagnostic:{responses:[{route:'product',event:'complete',status,at:new Clock().toISOString()}],page:{marker:status===403?'access denied':''}}};}return mismatch?{ok:false,reason:'product-identifiers-mismatch',accessDiagnostic:{initialIdentity:{pid:true,iid:true,vid:true},urlChanges:[{identityMatch:{pid:true,iid:false,vid:true}}]}}:blocked?{ok:false,reason:'access-check'}:{ok:true,price:10000};},
   finishScan:()=>{c.activeScanPromise=null;},
   createCheckoutTrace:()=>({data:{}}),collectCheckoutDiscountsForTarget:async(t,w,tr,tab)=>{clicks++;assert.ok(tab.id);if(failed)throw Error('synthetic-entry-timeout');return {checkoutDiscountStatus:'captured'};},
   isConfirmedAccessDenied:r=>r.reason==='access-check',accessDiagnosticTabs:new Map(),
   chrome:{runtime:{getURL:p=>'extension://'+p,getManifest:()=>({version:'1.9.66'}),getPlatformInfo:async()=>{livenessCalls++;}},storage:{local:{get:async()=>state,set:async v=>{writes.push(v);Object.assign(state,v);}}},downloads:{download:async options=>{if(options.filename.endsWith('-result.json')&&saveFails&&resultWrites++===0)throw Error('synthetic-file-failure');files.push({filename:options.filename,value:JSON.parse(decodeURIComponent(options.url.split(',')[1]))});return files.length;}},tabs:{remove:async id=>removed.push(id)}},
   fetch:async()=>({ok:true,json:async()=>q})};
- vm.runInNewContext(models+'\n'+policy+'\n'+source+'\nthis.run=runCompetitorCollection;this.load=loadCompetitorRequest;',c);
+ vm.runInNewContext(models+'\n'+policy+'\n'+edgeGuard+'\n'+source+'\nthis.run=runCompetitorCollection;this.load=loadCompetitorRequest;',c);
  assert.equal((await c.load(q.requestId)).requestId,q.requestId);
  await c.run(q);
  assert.equal(timers.size,0,'Competitor liveness leaked after collection/save');
@@ -51,4 +53,6 @@ for(const browser of ['chrome','whale','edge']){
  Object.assign(r.q,manualQ,{priorRequestId:r.q.requestId});await assert.rejects(r.c.load(r.q.requestId),/window/);
  Object.assign(r.q,manualQ,{deadlineAt:new Date(Date.parse(manualQ.manualRequestedAt)+16*60000).toISOString()});await assert.rejects(r.c.load(r.q.requestId),/window/);
 }
+const deniedEdge=await run('edge',{edgeStatuses:[403,403,200]});
+assert.equal(deniedEdge.opens,2);assert.equal(deniedEdge.result.stoppedReason,'edge-confirmed-denial-limit');assert.equal(deniedEdge.result.results.length,2);
 console.log('Three-browser dedicated phase, primary file/catalogue/state isolation, one checkout per target, bounded budgets, direct access-stop and request identity passed.');

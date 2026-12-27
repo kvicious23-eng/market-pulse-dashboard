@@ -226,7 +226,7 @@
   }
 
   function collectionIssueText(offer) {
-    const reasons = {"access-check":"접근 제한", "tab-edit-busy":"브라우저 탭 일시 오류", "product-unavailable":"상품 가격 미확인", "checkout-unconfirmed":"주문 페이지·할인 미확인","competitor-pending":"경쟁모델 업데이트 대기"};
+    const reasons = {"access-check-not-attempted":"접근 제한으로 미시도", "access-check":"접근 제한", "tab-edit-busy":"브라우저 탭 일시 오류", "product-unavailable":"상품 가격 미확인", "checkout-unconfirmed":"주문 페이지·할인 미확인","competitor-pending":"경쟁모델 업데이트 대기"};
     return reasons[offer?.collectionIssue] || "수집 미확인";
   }
 
@@ -543,7 +543,7 @@
           <span class="overview-result" data-label="${collectionReviewRequired(mine) ? "마지막 검증 가격 · 참고" : cardReviewRequired(mine) ? "카드 적용 전 금액" : "최종 실구매가"}">
             <strong>${soldOut ? '<span class="unknown">구매 불가</span>' : formatWon(publishedPrice(mine))}</strong>
             ${cardReviewRequired(mine) ? '<small class="card-review-label">카드 적용 전 금액 · 카드할인 재확인 필요</small>' : ""}
-            ${collectionReviewRequired(mine) ? `<small class="card-review-label">마지막 검증 가격 · 현재가 미확인</small><small class="card-review-label">${escapeHtml(collectionIssueText(mine))} · 시도 ${escapeHtml(mine.collectionAttemptedAt)} KST</small>` : ""}
+            ${collectionReviewRequired(mine) ? `<small class="card-review-label">마지막 검증 가격 · 현재가 미확인</small><small class="card-review-label">${escapeHtml(collectionIssueText(mine))} · ${mine.collectionIssue==='access-check-not-attempted'?'중단 결정':'시도'} ${escapeHtml(mine.collectionAttemptedAt)} KST</small>` : ""}
             <small>확인 ${escapeHtml(checkedAt)}${checkedAt === "미확인" ? "" : " KST"}</small>
             ${trend.label ? `<small class="overview-trend ${trend.className ? `overview-trend--${mine.priceTrend}` : ""}">${escapeHtml(trend.label)}</small>` : ""}
           </span>

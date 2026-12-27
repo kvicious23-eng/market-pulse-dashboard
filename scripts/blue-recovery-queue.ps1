@@ -45,6 +45,7 @@ function Assert-BlueRecoveryQueue($Queue,$Base) {
   if([DateTimeOffset]::Parse($Queue.firstPublishedAt) -lt [DateTimeOffset]::Parse($Base.completedAt)){throw 'First deployment predates its full Edge source.'}
   $ids=@($Base.results|ForEach-Object {[string]$_.itemId})
   if(@($Queue.targetItemIds|Where-Object {$_ -cnotin $ids}).Count){throw 'Queued recovery targets outside the first full Edge scan.'}
+  if($Base.edgeAccessStop -or @($Base.results|Where-Object {$_.accessPolicyDeferred -eq $true -and [string]$_.itemId -cin @($Queue.targetItemIds)}).Count){throw 'Same-slot retry blocked by Edge access disposition.'}
 }
 function Add-BlueRecoveryQueue($Payload,[string]$SourcePath,[string]$RepoPath,[string]$Folder) {
   if(-not(Test-ModelEdgeEnabled $Payload)){return}
@@ -54,6 +55,11 @@ function Add-BlueRecoveryQueue($Payload,[string]$SourcePath,[string]$RepoPath,[s
   Assert-EdgeRecoveryResult $Payload $receipt @($receipt.targets)
   $path=Get-BlueRecoveryQueuePath $RepoPath $Payload
   $state=Get-BluePublicationState $Payload $catalog $RepoPath
+  # An explicit site stop is not a reason to switch route/browser or retry
+  # in the same slot. Preserve blue ledger status and the next normal slot.
+  if($Payload.edgeAccessStop){Write-Host 'Edge site-access stop: automatic same-slot Blue visits deferred.';return}
+  $deferredIds=@($Payload.results|Where-Object {$_.accessPolicyDeferred -eq $true -or $_.notAttempted -eq $true}|ForEach-Object {[string]$_.itemId})
+  $state.blueItemIds=@($state.blueItemIds|Where-Object {$_ -cnotin $deferredIds})
   if(-not $state.blueItemIds.Count){return}
   $prior=Read-ScanRecoveryJson $path
   if($prior){if($prior.sourceRunId -cne $Payload.runId){throw 'Blue queue source changed.'};return}
