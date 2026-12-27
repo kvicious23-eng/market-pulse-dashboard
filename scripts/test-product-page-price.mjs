@@ -25,6 +25,8 @@ assert.equal(card.finalPrice,1859000);assert.equal(card.cardDiscount,50000);asse
 const review=offerFor({...row,cardBenefitStatus:'unverified'},target);assert.equal(review.finalPrice,1909000);assert.equal(review.alertEligible,false);
 const root=fs.mkdtempSync(path.join(os.tmpdir(),'mp-page-price-'));const dir=path.join(root,'brand/fixture');fs.mkdirSync(dir,{recursive:true});
 try{
+ fs.mkdirSync(path.join(root,'dist'),{recursive:true});
+ for(const file of ['price-history.js','competitor-price-history.js'])fs.copyFileSync(path.resolve('dist',file),path.join(root,'dist',file));
  const validator=path.resolve('scripts/validate-market-data.mjs');
  const verify=(o,valid)=>{fs.writeFileSync(path.join(dir,'market-data.js'),'window.MARKET_DATA = '+JSON.stringify({products:[{mtm:'Fixture',itemId:'2',offers:[{...o,role:'mine'}]}]})+';');const r=spawnSync(process.execPath,[validator],{cwd:root,encoding:'utf8'});assert.equal(r.status===0,valid,r.stderr||r.stdout);};
  verify(normal,true);verify(included,true);verify(higher,true);verify({...included,wowCouponDiscount:0},false);verify({...higher,wowCouponDiscount:80000},false);verify({...normal,preCardPrice:1829000,finalPrice:1829000},false);verify({...normal,wowCouponDiscount:80000},false);verify({...normal,couponDiscount:320000},false);

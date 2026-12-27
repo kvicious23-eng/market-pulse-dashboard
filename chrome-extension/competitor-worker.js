@@ -44,13 +44,15 @@ async function runCompetitorCollection(q){
   const state={version:1,scope:'competitors',requestId:q.requestId,sourceRunId:q.sourceRunId,scanSlot:q.scanSlot,browser:q.browser,attempt:q.attempt,workerInstanceId:WORKER_INSTANCE_ID,
     ...(q.mode==='manual'?{mode:q.mode,manualRequestedAt:q.manualRequestedAt,priorRequestId:q.priorRequestId}:{}),extensionVersion:chrome.runtime.getManifest().version,deadlineAt:q.deadlineAt,startedAt:new Date().toISOString(),running:true,completed:0,total:q.targets.length};
   const results=[],windowState={windowId:null,anchorTabIds:[]};let stoppedReason=null;
+  const edgeGuard=q.browser==='edge'?createEdgeAccessGuard(Date.parse(q.deadlineAt)):null;
   const stopLiveness=startCompetitorLiveness(q);
   const expired=()=>Date.now()>=Date.parse(q.deadlineAt);
   try{
     await chrome.storage.local.set({competitorPhaseState:state});await saveCompetitorReceipt(q,'start',state);
     for(const t of q.targets){
+      if(edgeGuard&&!await edgeGuard.beforeNext()){stoppedReason=edgeGuard.stop.reason;break;}
       if(Date.now()+75000>=Date.parse(q.deadlineAt)){stoppedReason='budget';break;}
-      let tab;
+      let tab,edgeObserved=false;
       try{
         tab=await openScanTab(t.url,`competitor-open:${t.mtm}`,windowState);
         await withScanTimeout(waitForComplete(tab.id),60000,'competitor-load');await wait(7000);
@@ -59,7 +61,8 @@ async function runCompetitorCollection(q){
         if(expired()){stoppedReason='budget';break;}
         if(row.accessDiagnostic){row.accessDiagnostics=[{phase:'initial',reason:row.reason||'ok',diagnostic:row.accessDiagnostic}];delete row.accessDiagnostic;}
         if(q.browser!=='edge'&&isConfirmedAccessDenied(row)) {results.push(row);stoppedReason='access-check';break;}
-        if(row.ok&&!expired()){
+        if(edgeGuard){edgeGuard.observe(row);edgeObserved=true;}
+        if(row.ok&&!edgeGuard?.stop&&!expired()){
           const trace=createCheckoutTrace();row.checkoutDiagnostic=trace.data;
           Object.assign(row,await withScanTimeout(collectCheckoutDiscountsForTarget(t,windowState,trace,tab),90000,'competitor-checkout'));
         }
@@ -69,6 +72,7 @@ async function runCompetitorCollection(q){
       finally{
         if(tab?.id){accessDiagnosticTabs.delete(tab.id);await withScanTimeout(chrome.tabs.remove(tab.id),5000,'competitor-close').catch(()=>{});}
       }
+      if(edgeGuard&&(edgeGuard.stop||(!edgeObserved&&edgeGuard.observe(results.at(-1))))){stoppedReason=edgeGuard.stop.reason;break;}
       state.completed=results.length;state.updatedAt=new Date().toISOString();await chrome.storage.local.set({competitorPhaseState:{...state}});
       // Match the active primary browser's spacing; do not change its experiment.
       const delay=q.browser==='chrome'&&chromeCadencePolicy(q.scanSlot,'chrome').delayMs===40000?40000:20000;
@@ -76,7 +80,7 @@ async function runCompetitorCollection(q){
     }
   }catch(error){state.error=String(error);state.errorSource='worker';stoppedReason='worker-error';}
   try{
-    const value={...state,running:false,terminal:true,completed:results.length,completedAt:new Date().toISOString(),stoppedReason,results};
+    const value={...state,running:false,terminal:true,completed:results.length,completedAt:new Date().toISOString(),stoppedReason,...(edgeGuard?.stop?{edgeAccessStop:edgeGuard.stop}:{}),results};
     await persistCompetitorResult(q,value);
   }
   finally{

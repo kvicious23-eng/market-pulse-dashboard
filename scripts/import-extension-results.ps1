@@ -347,7 +347,8 @@ if($payload.browser -eq 'mixed'){$text.Route='Windows PC · Edge 전체 복구 +
 
 function Set-ModelCollectionFailure($Mine,$Result,[string]$AttemptedAt) {
   $reason=if ($Result.ok -ne $true) {'product-unavailable'} else {'checkout-unconfirmed'}
-  if ($Result.reason -eq 'access-check') {$reason='access-check'}
+  if ($Result.notAttempted -eq $true) {$reason='access-check-not-attempted'}
+  elseif ($Result.reason -eq 'access-check') {$reason='access-check'}
   elseif ([string]$Result.checkoutDiscountReason -match 'Tabs cannot be edited right now') {$reason='tab-edit-busy'}
   $previous=$Mine.lastVerifiedFinalPrice
   $values=@{
@@ -636,7 +637,7 @@ foreach ($spec in $specs) {
       continue
     }
     $rowSource=if($payload.browser -eq 'mixed'){$result.collectionSource}else{$payload}
-    $mine|Add-Member collectionEvidence ([pscustomobject]@{browser=$rowSource.browser;extensionVersion=$rowSource.extensionVersion;runId=$rowSource.runId;checkedAt=$result.checkedAt}) -Force
+    $mine|Add-Member collectionEvidence ([pscustomobject]@{browser=$rowSource.browser;extensionVersion=$rowSource.extensionVersion;runId=$rowSource.runId;checkedAt=$result.checkedAt;notAttemptedAt=$(if($result.notAttempted -eq $true){$result.notAttemptedAt}else{$null})}) -Force
     foreach ($key in @('collectionStatus','collectionIssue','collectionAttemptedAt')) {$mine.PSObject.Properties.Remove($key)}
     # A fresh scan replaces any operator report attached to an older snapshot.
     $mine.PSObject.Properties.Remove('availabilityReportAt')
@@ -832,7 +833,8 @@ foreach ($spec in $specs) {
       $partialCount++
     }
     if (-not $alertEligible -and -not $soldOut -and -not $cardReviewRequired) {
-      Set-ModelCollectionFailure $mine $result $kst
+      $dispositionKst=if($result.notAttempted -eq $true){([DateTimeOffset]::Parse($result.notAttemptedAt)).ToOffset([TimeSpan]::FromHours(9)).ToString('yyyy-MM-dd HH:mm')}else{$kst}
+      Set-ModelCollectionFailure $mine $result $dispositionKst
       $checkoutStatus='stale'
     }
     $product.offers=@($product.offers|Where-Object {$_.role -eq 'mine'})
