@@ -8,6 +8,8 @@ const validator=path.resolve("scripts/validate-market-data.mjs");
 const root=fs.mkdtempSync(path.join(os.tmpdir(),"market-pulse-sources-"));
 const brand=path.join(root,"brand","fixture");
 fs.mkdirSync(brand,{recursive:true});
+fs.mkdirSync(path.join(root,'dist'),{recursive:true});
+for(const file of ['price-history.js','competitor-price-history.js'])fs.copyFileSync(path.resolve('dist',file),path.join(root,'dist',file));
 const base={
   role:"mine",status:"현재가 직접 확인",alertEligible:true,shipping:0,
   observedListPrice:1_000_000,productPagePrice:950_000,
@@ -32,6 +34,9 @@ try {
     lastVerifiedPriceCheckedAt:"2026-10-16 12:13",priceCheckedAt:"2026-10-16 12:13",checkoutDiscountStatus:"stale",cardBenefitStatus:"unverified",
     preCardPrice:null,cardDiscount:null,checkoutCouponDiscount:null,wowInstantDiscount:null,wowCouponDiscount:null};
   verify(failed,true);
+  const skipped={...failed,collectionIssue:'access-check-not-attempted',collectionEvidence:{checkedAt:null,notAttemptedAt:'2026-10-16T07:42:00Z'}};
+  verify(skipped,true);verify({...skipped,collectionEvidence:{...skipped.collectionEvidence,checkedAt:'2026-10-16T07:42:00Z'}},false);
+  verify({...skipped,collectionEvidence:{checkedAt:null}},false);
   verify({...failed,alertEligible:true},false);
   verify({...failed,finalPrice:801000},false);
   verify({...failed,preCardPrice:800000},false);

@@ -267,6 +267,47 @@ function isConfirmedAccessDenied(row) {
   return status===403&&d?.page?.marker==='access denied';
 }
 
+// No request is made to test a restriction. Use the current product's
+// observed response only; keep the original collection/save deadline.
+function createEdgeAccessGuard(deadline, reserveMs=90000) {
+  let denied=[],resumeAt=0,trigger=null,stop=null;
+  const terminate=(reason,row)=>stop={version:1,reason,observedAt:new Date().toISOString(),
+    triggerItemId:String(row.itemId),confirmedItemIds:denied.slice(),retryNotBefore:resumeAt?new Date(resumeAt).toISOString():null};
+  const observe=row=>{
+    const diagnostic=row.accessDiagnostics?.at(-1)?.diagnostic;
+    const response=(diagnostic?.responses||[]).filter(r=>r.route==='product'&&r.event==='complete').at(-1);
+    // A price reader must not override a contradictory current HTTP restriction.
+    if(row.ok&&[403,429,503].includes(response?.status)){
+      row.ok=false;row.reason='access-check';row.accessCheckDetail='http-'+response.status;
+    }
+    const confirmed=isConfirmedAccessDenied(row);
+    denied=confirmed?[...denied,String(row.itemId)]:[];
+    if(confirmed)row.accessPolicyDeferred=true;
+    if([403,429,503].includes(response?.status)) {
+      const seconds=response.headers?.retryAfterSeconds,absolute=Date.parse(response.headers?.retryAfterDate);
+      const at=Date.parse(response.at);
+      const relative=Number.isSafeInteger(seconds)&&seconds>=0?(Number.isFinite(at)?at:Date.now())+seconds*1000:0;
+      const until=Math.max(relative,Number.isFinite(absolute)?absolute:0);
+      if(until>resumeAt){resumeAt=until;trigger=row;}
+      if(response.status===429&&!until){row.accessPolicyDeferred=true;terminate('edge-rate-limit-no-guidance',row);}
+      if(resumeAt+reserveMs>=deadline&&resumeAt>Date.now()){row.accessPolicyDeferred=true;terminate('edge-retry-after-budget',row);}
+    }
+    if(!stop&&denied.length>=2)terminate('edge-confirmed-denial-limit',row);
+    if(stop)row.accessPolicyDeferred=true;
+    return stop;
+  };
+  const beforeNext=async()=>{
+    if(stop)return false;
+    while(resumeAt>Date.now()) {
+      if(resumeAt+reserveMs>=deadline||Date.now()+reserveMs>=deadline){terminate('edge-retry-after-budget',trigger);trigger.accessPolicyDeferred=true;return false;}
+      await wait(Math.min(20000,resumeAt-Date.now()));
+      await withScanTimeout(chrome.runtime.getPlatformInfo(),10000,'edge-retry-after-liveness');
+    }
+    return true;
+  };
+  return {observe,beforeNext,get stop(){return stop;}};
+}
+
 async function saveAccessStopProof(proof) {
   const stem=`MarketPulse/access-stop-${proof.runId}`;
   // A retry never revisits Coupang. A unique path also survives a locked target.
@@ -282,7 +323,8 @@ async function saveAccessDiagnosticArchive(payload) {
     scanSlot:payload.scanSlot,startedAt:payload.startedAt,completedAt:payload.completedAt,
     chromeRunId:payload.recovery?.chromeRunId||null,primaryBrowser:payload.recovery?.primaryBrowser||null,primaryRequestId:payload.primaryRequestId||null,
     targetCount:payload.targetCount??payload.results.length,stopReason:payload.stopReason||null,
-    results:payload.results.map(row=>({mtm:row.mtm,ok:row.ok===true,attempts:row.accessDiagnostics||[]}))};
+    ...(payload.edgeAccessStop?{edgeAccessStop:payload.edgeAccessStop}:{}),
+    results:payload.results.map(row=>({mtm:row.mtm,ok:row.ok===true,...(row.notAttempted?{notAttempted:true,notAttemptedAt:row.notAttemptedAt}:{}),attempts:row.accessDiagnostics||[]}))};
   try {
     const filename=`MarketPulse/${payload.browser==='whale'?'whale-access-diagnostic':'access-diagnostic'}-${payload.runId}.json`;
     const id=await withScanTimeout(chrome.downloads.download({url:'data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(archive)),filename,conflictAction:'overwrite',saveAs:false}),10000,'access-archive-start');
@@ -1225,6 +1267,7 @@ async function scanAll(scanSlot, recovery=null, primaryRequestId=null, transient
   };
   let completionSaved=false;
   let accessStop=null;
+  const edgeGuard=isEdgeBrowser&&scanSlot&&recovery?createEdgeAccessGuard(recoveryDeadline):null;
   const canStopForAccess=Boolean(scanSlot&&!recovery&&(!/Whale\//.test(navigator.userAgent)||primaryRequestId)&&!isEdgeBrowser);
   const scanWindowState={windowId:null,anchorTabIds:[]};
   const progress=async (mtm,stage,total)=>{
@@ -1259,8 +1302,9 @@ async function scanAll(scanSlot, recovery=null, primaryRequestId=null, transient
       await waitForScanDownload(witnessDownload,primaryRequestId?primaryWitnessFilename(scanSlot,primaryRequestId,/Whale\//.test(navigator.userAgent)?'whale':'chrome'):'MarketPulse/scan-start.json');
     }
     for (const target of targets) {
+      if(edgeGuard&&!await edgeGuard.beforeNext())break;
       checkRecoveryBudget();
-      let tab;
+      let tab,edgeObserved=false;
       await progress(target.mtm,'coupang-load',targets.length);
       try {
         cadenceMetrics.productOperations++;
@@ -1275,7 +1319,8 @@ async function scanAll(scanSlot, recovery=null, primaryRequestId=null, transient
         if(canStopForAccess&&isConfirmedAccessDenied(result)) {
           results.push(result);accessStop=result;break;
         }
-        if(priceScan?.ok) {
+        if(edgeGuard){edgeGuard.observe(result);edgeObserved=true;}
+        if(result.ok&&!edgeGuard?.stop) {
           try {
             await progress(target.mtm,'checkout',targets.length);
             cadenceMetrics.checkoutOperations++;
@@ -1295,13 +1340,15 @@ async function scanAll(scanSlot, recovery=null, primaryRequestId=null, transient
         if (tab?.id) await withScanTimeout(closeChildTabs(tab.id),15000,`child-close:${target.mtm}`).catch(()=>{});
         if (tab?.id) await withScanTimeout(chrome.tabs.remove(tab.id),15000,`coupang-close:${target.mtm}`).catch(()=>{});
       }
+      if(edgeGuard&&(edgeGuard.stop||(!edgeObserved&&edgeGuard.observe(results.at(-1)))))break;
       await progress(target.mtm,'completed',targets.length);
       // Only the scheduled Chrome primary product cadence uses the fixed seven-day observation window.
       await cadenceWait();
     }
     // Retry blocked pages after the full pass. Processing the other targets
     // creates cooldown time without a long idle timer that Chrome may stop.
-    for (const result of results.filter(x=>!accessStop && !x.ok && x.reason==='access-check')) {
+    for (const result of results.filter(x=>!accessStop && !edgeGuard?.stop && !x.accessPolicyDeferred && !x.ok && x.reason==='access-check')) {
+      if(edgeGuard&&!await edgeGuard.beforeNext())break;
       checkRecoveryBudget();
       let retryTab;
       try {
@@ -1326,7 +1373,8 @@ async function scanAll(scanSlot, recovery=null, primaryRequestId=null, transient
          delete result.accessDiagnostic;
          note403(result,results.indexOf(result)+1);
          if(canStopForAccess&&isConfirmedAccessDenied(result)){accessStop=result;break;}
-         if (retryScan?.ok) {
+         if(edgeGuard)edgeGuard.observe(result);
+         if (result.ok&&!edgeGuard?.stop) {
            cadenceMetrics.checkoutOperations++;
            const trace=createCheckoutTrace();result.checkoutDiagnostic=trace.data;
            Object.assign(result,await withScanTimeout(collectCheckoutDiscountsForTarget(result,scanWindowState,trace,retryTab),90000,`retry-checkout:${result.mtm}`));
@@ -1341,7 +1389,13 @@ async function scanAll(scanSlot, recovery=null, primaryRequestId=null, transient
         if (retryTab?.id) await withScanTimeout(closeChildTabs(retryTab.id),15000,`retry-child-close:${result.mtm}`).catch(()=>{});
         if (retryTab?.id) await withScanTimeout(chrome.tabs.remove(retryTab.id),15000,`retry-close:${result.mtm}`).catch(()=>{});
       }
+      if(edgeGuard?.stop)break;
       await wait(20000);
+    }
+    if(edgeGuard?.stop) {
+      const attemptedIds=new Set(results.map(row=>String(row.itemId)));
+      for(const target of targets)if(!attemptedIds.has(String(target.itemId)))results.push({...target,ok:false,
+        reason:'access-check-not-attempted',notAttempted:true,notAttemptedAt:edgeGuard.stop.observedAt,checkedAt:null,accessPolicyDeferred:true});
     }
     checkRecoveryBudget();
     const completedAt=new Date().toISOString();
@@ -1380,6 +1434,7 @@ async function scanAll(scanSlot, recovery=null, primaryRequestId=null, transient
       targetCount:targets.length,
       resultCount:results.length,
       complete:results.length===targets.length&&new Set(itemIds).size===targets.length,
+      ...(edgeGuard?.stop?{edgeAccessStop:{...edgeGuard.stop,attemptedCount:results.filter(r=>!r.notAttempted).length,notAttemptedCount:results.filter(r=>r.notAttempted).length}}:{}),
       results
     };
     payload.diagnosticArchiveStatus=await saveAccessDiagnosticArchive(payload);
