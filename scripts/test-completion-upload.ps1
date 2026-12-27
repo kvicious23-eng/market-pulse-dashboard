@@ -127,5 +127,15 @@ if($LASTEXITCODE){throw 'fixture push failed'}
  Check ($LASTEXITCODE -eq 0) 'Scheduled fallback did not recover failed new source'
  Check ((Read-ScanRecoveryJson $bp).ownAttemptCount -eq 3) 'Retry count not preserved'
  $b=Read-ScanRecoveryJson $bp;Check ($b.publicationReceipt.runId -ceq $candidate.runId -and $b.deadlineAt -ceq $firstDeadline -and $b.startedAt -ceq $firstStart) 'Retry changed source receipt or extended first budget'
- Write-Host 'Completion admission, bound Chrome/Whale/full Edge routing, no partial/late primary, immediate upload, fallback dedupe, descendant competitor preservation, failure retry and unchanged first budget passed.'
+ # A Blue child shares the upload deadline but must not charge or reset
+ # the independent own retry lane or mint a new own receipt.
+ $blueWorker=Join-Path $scripts 'blue-recovery-worker.ps1'
+ Set-Content $blueWorker 'param([string]$RepoPath,[string]$QueuePath);throw "synthetic-blue-failure"' -Encoding UTF8
+ $blueQueue=Join-Path $repo 'reports\blue-fixture.json';Set-Content $blueQueue '{}' -Encoding UTF8
+ $beforeBlue=Read-ScanRecoveryJson $bp
+ & powershell.exe -NoProfile -File $runner -RepoPath $repo -ExpectedSlotStart $slot -BlueRecoveryQueue $blueQueue
+ Check ($LASTEXITCODE -ne 0) 'Blue fixture failure not propagated'
+ $afterBlue=Read-ScanRecoveryJson $bp
+ Check ($afterBlue.ownAttemptCount -eq $beforeBlue.ownAttemptCount -and $afterBlue.ownStatus -ceq $beforeBlue.ownStatus -and $afterBlue.publicationReceipt.runId -ceq $beforeBlue.publicationReceipt.runId -and $afterBlue.deadlineAt -ceq $beforeBlue.deadlineAt) 'Blue failure consumed own retry or changed receipt/deadline'
+ Write-Host 'Completion admission, bound Chrome/Whale/full Edge routing, no partial/late primary, immediate upload, fallback dedupe, descendant competitor preservation, failure retry, Blue isolation and unchanged first budget passed.'
 }finally{Remove-Item $root -Recurse -Force -ErrorAction SilentlyContinue}
