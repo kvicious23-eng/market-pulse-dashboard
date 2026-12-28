@@ -28,7 +28,19 @@ function hasExactPublishedProof(run,jobs,head,repo){
   return run&&matches(run,workflows[0],repo)&&run.head_sha===head&&run.conclusion==='success'&&run.status==='completed'&&
     ['update','windows_history','deploy'].every(n=>jobs.filter(j=>j.name===n&&j.status==='completed'&&j.conclusion==='success').length===1);
 }
-export async function chooseRecovery({head,repo,runs,loadJobs,now=Date.now()}){
+ // A startup conclusion alone can also conceal permission/configuration errors.
+ // Require a narrowly recognized hosted-runner infrastructure annotation for
+ // every failed job. Unknown, absent, truncated or conflicting evidence stops.
+ export function confirmedTransientStartup(messages){
+   if(!Array.isArray(messages)||!messages.length||messages.some(m=>typeof m!=='string'))return false;
+   const forbidden=/permission|unauthori[sz]ed|forbidden|access denied|authentication|credential|token|secret|invalid|configuration|quota|billing|not allowed|not found/i;
+   if(messages.some(m=>forbidden.test(m)))return false;
+   const transient=[/^The job was not acquired by Runner of type hosted even after multiple attempts\.?$/i,
+     /^The hosted runner could not be allocated due to a temporary service issue\.?$/i,
+     /^The runner was unable to connect to the service due to a transient network issue\.?$/i];
+   return messages.every(m=>transient.some(re=>re.test(m.trim())));
+ }
+ export async function chooseRecovery({head,repo,runs,loadJobs,loadStartupEvidence=async()=>[],now=Date.now()}){
   if(!validSha(head)||!Array.isArray(runs)||runs.length!==3||runs.some(a=>!Array.isArray(a)||a.some(active)))return null;
   const newest=workflows.map((s,i)=>latest(runs[i],s,repo));
   for(let i=0;i<newest.length;i++){
@@ -37,7 +49,12 @@ export async function chooseRecovery({head,repo,runs,loadJobs,now=Date.now()}){
     if(i>0){
       const parent=newest[0];if(!parent||!hasExactPublishedProof(parent,await loadJobs(parent.id),head,repo))continue;
     }
-    if(!provedStartupFailure(r,await loadJobs(r.id)))continue;
+    const jobs=await loadJobs(r.id);
+    if(!provedStartupFailure(r,jobs))continue;
+    const failed=jobs.filter(j=>!['success','skipped','neutral'].includes(j.conclusion));
+    let confirmed=true;
+    for(const job of failed){if(!confirmedTransientStartup(await loadStartupEvidence(job))){confirmed=false;break;}}
+    if(!confirmed)continue;
     return {runId:r.id,attempt:r.run_attempt,sha:head,workflow:s.file,reason:'explicit-runner-startup-failure'};
   }
   return null;
@@ -58,13 +75,24 @@ async function main(){
   const head=async()=> (await api('/git/ref/heads/main')).object.sha;
   const loadRuns=async()=>Promise.all(workflows.map(async s=>(await api('/actions/workflows/'+s.file+'/runs?branch=main&per_page=30')).workflow_runs));
   const loadJobs=async id=>{const j=await api('/actions/runs/'+id+'/jobs?filter=latest&per_page=100');requireOk(j.total_count<=100,'job evidence truncated');return j.jobs;};
-  const first=await head(),runs=await loadRuns(),plan=await chooseRecovery({head:first,repo,runs,loadJobs});
+  const loadStartupEvidence=async job=>{
+    const u=new URL(job.check_run_url||'https://invalid.invalid/');
+    const apiRoot=new URL(process.env.GITHUB_API_URL);
+    const prefix=apiRoot.pathname.replace(/\/$/,'')+'/repos/'+repo+'/check-runs/';
+    if(u.origin!==apiRoot.origin||!u.pathname.startsWith(prefix)||u.search||u.hash)return [];
+    const id=u.pathname.slice(prefix.length);if(!/^[0-9]+$/.test(id))return [];
+    const annotations=await api('/check-runs/'+id+'/annotations?per_page=100');
+    if(!Array.isArray(annotations)||annotations.length>=100)return [];
+    return annotations.filter(a=>a.annotation_level==='failure'||a.annotation_level==='warning').map(a=>a.message);
+  };
+  const first=await head(),runs=await loadRuns(),plan=await chooseRecovery({head:first,repo,runs,loadJobs,loadStartupEvidence});
   if(!plan){console.log('No explicitly eligible same-SHA startup failure; no rerun.');return;}
   // Recheck the remote ref, newest workflow attempts and all active jobs immediately
   // before the only side effect. The platform run_attempt is the durable retry cap.
   const finalHead=await head();if(finalHead!==first){console.log('Main advanced; no rerun.');return;}
-  const fresh=await chooseRecovery({head:finalHead,repo,runs:await loadRuns(),loadJobs});
+  const fresh=await chooseRecovery({head:finalHead,repo,runs:await loadRuns(),loadJobs,loadStartupEvidence});
   if(!fresh||JSON.stringify(fresh)!==JSON.stringify(plan)){console.log('Run state changed; no rerun.');return;}
+  if(await head()!==first){console.log('Main advanced during evidence check; no rerun.');return;}
   console.log('Requesting one failed-jobs rerun:',JSON.stringify(plan));
   await api('/actions/runs/'+plan.runId+'/rerun-failed-jobs','POST');
   console.log('GitHub accepted the rerun request; success is not yet verified.');

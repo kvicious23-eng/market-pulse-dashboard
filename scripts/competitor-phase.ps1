@@ -8,6 +8,30 @@ function Invoke-CompetitorData([string]$RepoPath,[string]$Mode,[string]$CatalogP
  if($code){if($Mode -eq 'verify-source' -and ($output -join "`n") -match 'Competitor publication superseded'){throw 'Competitor publication superseded'};throw 'Competitor data validation/update failed'}
  if($Mode -eq 'plan'){return ($output -join "`n"|ConvertFrom-Json)}
 }
+# Only a complete, exact active-catalog set of actually attempted access-check
+# results may block the competitor Edge lane. Archived and unattempted rows are
+# never counted; do not infer this condition from a number or partial result.
+function Test-AllOwnAccessCheck($Payload,$Catalog){
+ if(-not $Payload -or -not $Catalog -or $Payload.complete -ne $true){return $false}
+ $active=@($Catalog.products|Where-Object {$_.enabled -ne $false})
+ $rows=@($Payload.results)
+ if(-not $active.Count -or $rows.Count -ne $active.Count -or $Payload.targetCount -ne $active.Count -or $Payload.resultCount -ne $active.Count){return $false}
+ $seen=@{}
+ foreach($target in $active){
+  $id=[string]$target.itemId
+  if($id -cnotmatch '^\d+$' -or $seen.ContainsKey($id)){return $false};$seen[$id]=$true
+  $matches=@($rows|Where-Object {[string]$_.itemId -ceq $id})
+  if($matches.Count -ne 1){return $false}
+  $r=$matches[0]
+  if($r.ok -ne $false -or $r.reason -cne 'access-check' -or $r.notAttempted -eq $true -or -not $r.checkedAt){return $false}
+  foreach($k in @('brand','mtm','productId','itemId','vendorItemId','url')){
+   if(-not [string]$target.$k -or [string]$r.$k -cne [string]$target.$k){return $false}
+  }
+  $at=[DateTimeOffset]::MinValue
+  if(-not [DateTimeOffset]::TryParse([string]$r.checkedAt,[ref]$at)){return $false}
+ }
+ return $true
+}
 function Add-CompetitorPhase($Payload,[string]$RepoPath,[string]$Folder){
  if(-not $Payload.scanSlot -or [version]$Payload.extensionVersion -lt [version]'1.9.66'){return}
  if(-not (Test-CompetitorScanDue $Payload.scanSlot)){return}
@@ -34,6 +58,9 @@ function Add-CompetitorPhase($Payload,[string]$RepoPath,[string]$Folder){
    initialCommit=([string]@($r.Output)[0]);deadlineAt=$deadline.ToString('o');publicationDeadline=$pub.ToString('o');targets=@($plan.targets);
    requestId=[guid]::NewGuid().ToString('N');browser=$competitorBrowser;attempt=$(if($competitorBrowser -ceq 'edge'){'edge'}else{'primary'});firstPublishedAt=$null;nextCheckAt=$null;lastError=$null;finalCommit=$null}
  if($Payload.edgeAccessStop){$q|Add-Member accessDeferredReason ([string]$Payload.edgeAccessStop.reason) -Force}
+ if(Test-AllOwnAccessCheck $Payload (Read-ScanRecoveryJson $catalogPath)){
+  $q|Add-Member allOwnAccessCheck ([pscustomobject]@{targetCount=[int]$Payload.targetCount;sourceRunId=$sourceRunId}) -Force
+ }
  if($prior){Copy-Item -LiteralPath $path -Destination (Join-Path $RepoPath ('reports\competitor-superseded-'+$prior.requestId+'.json')) -ErrorAction Stop}
  Write-ScanRecoveryJson $path $q
 }
@@ -190,6 +217,13 @@ function Invoke-CompetitorPhase([string]$RepoPath,[string]$Folder){
     # The stopped worker must be idle before a different browser takes ownership.
     $ack=Read-ScanRecoveryJson (Join-Path $Folder ('competitor-'+$q.requestId+'-status-ack.json'))
     if(-not (Test-CompetitorIdleAck $ack $q)){Start-CompetitorPage $q $RepoPath 'status';return}
+    # Keep actual primary competitor results rather than replacing them by an
+    # empty Edge result when the complete own access-check gate blocks Edge.
+    if($q.allOwnAccessCheck -and $q.allOwnAccessCheck.sourceRunId -ceq $q.sourceRunId){
+     $q|Add-Member accessDeferredReason 'all-own-access-check' -Force
+     $q.state='publishing';Write-ScanRecoveryJson $path $q
+     Publish-CompetitorResult $q $path $resultPath $RepoPath $Folder;$q.state='uploaded';return
+    }
     $q.requestId=[guid]::NewGuid().ToString('N');$q.browser='edge';$q.attempt='edge';$q|Add-Member saveAttempts 0 -Force;$q.state='ready';return
    }
    $q.state='publishing';Write-ScanRecoveryJson $path $q
@@ -199,6 +233,9 @@ function Invoke-CompetitorPhase([string]$RepoPath,[string]$Folder){
   if($q.state -in @('starting','collecting') -and (Test-CompetitorIdleAck $ack $q) -and $ack.state.resultAvailable -eq $true){
    $attempts=if($q.saveAttempts){[int]$q.saveAttempts}else{0}
    if($attempts -lt 2){$q|Add-Member saveAttempts ($attempts+1) -Force;Write-ScanRecoveryJson $path $q;Start-CompetitorPage $q $RepoPath 'save-result';return}
+  }
+  if($q.state -eq 'ready' -and $q.browser -ceq 'edge' -and $q.allOwnAccessCheck -and $q.allOwnAccessCheck.sourceRunId -ceq $q.sourceRunId){
+   $q|Add-Member accessDeferredReason 'all-own-access-check' -Force
   }
   if($q.state -eq 'ready' -and -not $q.accessDeferredReason){
    $deferred=Get-CompetitorOwnAccessDeferredReason $RepoPath $slot
