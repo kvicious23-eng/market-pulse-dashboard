@@ -60,6 +60,30 @@ try{
  Check ($script:published -eq $beforePublish+1 -and (Read-ScanRecoveryJson $path).state -eq 'uploaded') 'Interrupted Edge remained collecting until deadline'
  Check ($script:starts.Count -eq $beforeStarts) 'Interrupted Edge launched another collection'
  Tick;Tick;Check ($script:published -eq $beforePublish+1) 'Interrupted Edge published twice'
+ # Dynamic count regression: 15 current, 16 historical, new catalogue,
+ # missing/duplicate/archived/partial/mixed/unattempted rows never qualify.
+ foreach($count in @(15,16,17)){
+  $active=@(1..$count|ForEach-Object{[pscustomobject]@{brand='Test';mtm="M$_";productId="1$_";itemId="2$_";vendorItemId="3$_";url="https://www.coupang.com/vp/products/1$_";enabled=$true}})
+  $archived=[pscustomobject]@{brand='Lenovo';mtm='83N30046KR';productId='999';itemId='999';vendorItemId='999';url='archived';enabled=$false}
+  $cat=[pscustomobject]@{products=@($active)+@($archived)}
+  $rows=@($active|ForEach-Object{$_|Select-Object *,@{n='ok';e={$false}},@{n='reason';e={'access-check'}},@{n='checkedAt';e={[DateTimeOffset]::UtcNow.ToString('o')}}})
+  $p=[pscustomobject]@{complete=$true;targetCount=$count;resultCount=$count;results=$rows}
+  Check (Test-AllOwnAccessCheck $p $cat) "Complete $count active access-check rows rejected"
+  $rows[0].reason='access-check-not-attempted';Check (-not(Test-AllOwnAccessCheck $p $cat)) 'Unattempted counted as an attempted access-check';$rows[0].reason='access-check'
+  $rows[0].ok=$true;Check (-not(Test-AllOwnAccessCheck $p $cat)) 'Mixed success triggered all-access gate';$rows[0].ok=$false
+  $p.results=@($rows|Select-Object -Skip 1);Check (-not(Test-AllOwnAccessCheck $p $cat)) 'Partial target set accepted'
+  $p.results=@($rows|Select-Object -Skip 1)+@($rows[1]);Check (-not(Test-AllOwnAccessCheck $p $cat)) 'Duplicate target accepted'
+  $p.results=@($rows|Select-Object -Skip 1)+@($archived);Check (-not(Test-AllOwnAccessCheck $p $cat)) 'Archived target accepted'
+ }
+ Check (-not(Test-AllOwnAccessCheck ([pscustomobject]@{complete=$true;targetCount=0;resultCount=0;results=@()}) ([pscustomobject]@{products=@()}))) 'Empty catalogue triggered all-access gate'
+ $q.state='ready';$q.browser='edge';$q.attempt='edge';$q.requestId=('7'*32);$q.deadlineAt=[DateTimeOffset]::UtcNow.AddMinutes(5).ToString('o');$q.nextCheckAt=$null
+ $q|Add-Member allOwnAccessCheck ([pscustomobject]@{targetCount=15;sourceRunId=$q.sourceRunId}) -Force
+ Write-ScanRecoveryJson $path $q
+ $beforeStarts=$script:starts.Count;$beforePublish=$script:published;Tick
+ Check ($script:starts.Count -eq $beforeStarts -and $script:published -eq $beforePublish+1) 'All-own access-check Edge gate did not skip and publish'
+ $terminal=Read-ScanRecoveryJson (Join-Path $root ('reports\competitor-expired-'+$q.requestId+'.json'))
+ Check ($terminal.stoppedReason -eq 'edge-access-deferred' -and $terminal.results.Count -eq 0) 'Deferred rows contain invented prices'
+ Write-Host 'Dynamic 15/16/17 active target access-check gate, archived/partial/mixed/duplicate/empty exclusions and no Edge start passed.'
  # Real uploader budget uses seconds while extension slots omit them.
  function Invoke-MarketPulseGit {return [pscustomobject]@{Code=0;Output=@(('d'*40))}}
  $addRoot=Join-Path $root 'add';New-Item -ItemType Directory (Join-Path $addRoot 'reports') -Force|Out-Null

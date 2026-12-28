@@ -270,10 +270,10 @@ function isConfirmedAccessDenied(row) {
 // No request is made to test a restriction. Use the current product's
 // observed response only; keep the original collection/save deadline.
 function createEdgeAccessGuard(deadline, reserveMs=90000) {
-  let denied=[],resumeAt=0,trigger=null,stop=null;
+  let denied=[],resumeAt=0,trigger=null,stop=null,persistenceFailed=false;
   const terminate=(reason,row)=>stop={version:1,reason,observedAt:new Date().toISOString(),
     triggerItemId:String(row.itemId),confirmedItemIds:denied.slice(),retryNotBefore:resumeAt?new Date(resumeAt).toISOString():null};
-  const observe=row=>{
+  const observe=async row=>{
     const diagnostic=row.accessDiagnostics?.at(-1)?.diagnostic;
     const response=(diagnostic?.responses||[]).filter(r=>r.route==='product'&&r.event==='complete').at(-1);
     // A price reader must not override a contradictory current HTTP restriction.
@@ -288,7 +288,13 @@ function createEdgeAccessGuard(deadline, reserveMs=90000) {
       const at=Date.parse(response.at);
       const relative=Number.isSafeInteger(seconds)&&seconds>=0?(Number.isFinite(at)?at:Date.now())+seconds*1000:0;
       const until=Math.max(relative,Number.isFinite(absolute)?absolute:0);
-      if(until>resumeAt){resumeAt=until;trigger=row;}
+      if(until>resumeAt){
+        resumeAt=until;trigger=row;
+        if(resumeAt>Date.now()){
+          try{await persistEdgePriceRetryAfter(resumeAt);}
+          catch(error){persistenceFailed=true;throw error;}
+        }
+      }
       if(response.status===429&&!until){row.accessPolicyDeferred=true;terminate('edge-rate-limit-no-guidance',row);}
       if(resumeAt+reserveMs>=deadline&&resumeAt>Date.now()){row.accessPolicyDeferred=true;terminate('edge-retry-after-budget',row);}
     }
@@ -297,6 +303,7 @@ function createEdgeAccessGuard(deadline, reserveMs=90000) {
     return stop;
   };
   const beforeNext=async()=>{
+    if(persistenceFailed)throw Error('edge-retry-after-persistence-unavailable');
     if(stop)return false;
     while(resumeAt>Date.now()) {
       if(resumeAt+reserveMs>=deadline||Date.now()+reserveMs>=deadline){terminate('edge-retry-after-budget',trigger);trigger.accessPolicyDeferred=true;return false;}
@@ -308,6 +315,27 @@ function createEdgeAccessGuard(deadline, reserveMs=90000) {
   return {observe,beforeNext,get stop(){return stop;}};
 }
 
+ // Price worker only, not Supplier. Persist an observed future Retry-After
+ // before any later visit, so Edge restart or a new slot cannot reset it.
+ // A new scan never inherits an old slot deadline or resumes its requests.
+ async function readEdgePriceRetryAfter(){
+   const key='edgePriceRetryAfter';
+   const record=(await chrome.storage.local.get(key))[key];
+   if(record===undefined||record===null)return 0;
+   const until=Date.parse(record.retryNotBefore),observed=Date.parse(record.observedAt);
+   if(record.version!==1||!Number.isFinite(until)||!Number.isFinite(observed)||until<=observed)throw Error('edge-retry-after-state-invalid');
+   return until;
+ }
+ async function persistEdgePriceRetryAfter(until){
+   const previous=await readEdgePriceRetryAfter();
+   if(previous>=until)return;
+   if(until<=Date.now())return;
+   await chrome.storage.local.set({edgePriceRetryAfter:{version:1,retryNotBefore:new Date(until).toISOString(),observedAt:new Date().toISOString()}});
+   if((await readEdgePriceRetryAfter())!==until)throw Error('edge-retry-after-readback-failed');
+ }
+ async function assertEdgePriceRetryAfter(){
+   if(await readEdgePriceRetryAfter()>Date.now())throw Error('edge-retry-after-active');
+ }
 async function saveAccessStopProof(proof) {
   const stem=`MarketPulse/access-stop-${proof.runId}`;
   // A retry never revisits Coupang. A unique path also survives a locked target.
@@ -1282,6 +1310,7 @@ async function scanAll(scanSlot, recovery=null, primaryRequestId=null, transient
     if (childIds.length) await chrome.tabs.remove(childIds).catch(()=>{});
   };
   try {
+    if(isEdgeBrowser)await assertEdgePriceRetryAfter();
     checkRecoveryBudget();
     const commonPrimary=Boolean(primaryRequestId&&windowsPrimaryProtocol(scanSlot));
     if(commonPrimary&&(primaryState?.requestId!==primaryRequestId||primaryState?.scanSlot!==scanSlot||!Array.isArray(primaryState?.targets)))throw Error('common-primary-targets-unavailable');
@@ -1319,7 +1348,7 @@ async function scanAll(scanSlot, recovery=null, primaryRequestId=null, transient
         if(canStopForAccess&&isConfirmedAccessDenied(result)) {
           results.push(result);accessStop=result;break;
         }
-        if(edgeGuard){edgeGuard.observe(result);edgeObserved=true;}
+        if(edgeGuard){await edgeGuard.observe(result);edgeObserved=true;}
         if(result.ok&&!edgeGuard?.stop) {
           try {
             await progress(target.mtm,'checkout',targets.length);
@@ -1340,7 +1369,7 @@ async function scanAll(scanSlot, recovery=null, primaryRequestId=null, transient
         if (tab?.id) await withScanTimeout(closeChildTabs(tab.id),15000,`child-close:${target.mtm}`).catch(()=>{});
         if (tab?.id) await withScanTimeout(chrome.tabs.remove(tab.id),15000,`coupang-close:${target.mtm}`).catch(()=>{});
       }
-      if(edgeGuard&&(edgeGuard.stop||(!edgeObserved&&edgeGuard.observe(results.at(-1)))))break;
+      if(edgeGuard&&(edgeGuard.stop||(!edgeObserved&&await edgeGuard.observe(results.at(-1)))))break;
       await progress(target.mtm,'completed',targets.length);
       // Only the scheduled Chrome primary product cadence uses the fixed seven-day observation window.
       await cadenceWait();
@@ -1373,7 +1402,7 @@ async function scanAll(scanSlot, recovery=null, primaryRequestId=null, transient
          delete result.accessDiagnostic;
          note403(result,results.indexOf(result)+1);
          if(canStopForAccess&&isConfirmedAccessDenied(result)){accessStop=result;break;}
-         if(edgeGuard)edgeGuard.observe(result);
+         if(edgeGuard)await edgeGuard.observe(result);
          if (result.ok&&!edgeGuard?.stop) {
            cadenceMetrics.checkoutOperations++;
            const trace=createCheckoutTrace();result.checkoutDiagnostic=trace.data;

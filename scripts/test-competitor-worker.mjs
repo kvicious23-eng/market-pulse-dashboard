@@ -5,9 +5,10 @@ const edgeGuard=background.slice(background.indexOf('function createEdgeAccessGu
 const source=readTestFile('chrome-extension/competitor-worker.js','utf8'),policy=readTestFile('chrome-extension/scan-policy.js','utf8'),models=readTestFile('chrome-extension/competitor-models.js','utf8');
 const start=Date.parse('2026-11-04T08:35:00+09:00'),slot='2026-11-04T08:00+09:00';
 const targets=[1,2].map(i=>({brand:'Competitor',mtm:'CP-'+i,productId:String(i),itemId:String(i+10),vendorItemId:String(i+20),url:`https://www.coupang.com/vp/products/${i}?itemId=${i+10}&vendorItemId=${i+20}`,competitorKey:`${i}-${i+10}-${i+20}`}));
-async function run(browser,{blocked=false,budget=false,failed=false,saveFails=false,latePrice=false,mismatch=false,manual=false,edgeStatuses=null}={}){
+async function run(browser,{blocked=false,budget=false,failed=false,saveFails=false,latePrice=false,mismatch=false,manual=false,edgeStatuses=null,priorRetryAfter=null}={}){
  let clock=start,opens=0,clicks=0,resultWrites=0;const timers=new Map();let nextTimer=0,livenessCalls=0;const removed=[],files=[],writes=[],state={products:['untouched'],lastResult:{primary:true},lastRunSlot:slot};
  class Clock extends Date{constructor(...args){super(...(args.length?args:[clock]));}static now(){return clock;}}
+  if(priorRetryAfter)state.edgePriceRetryAfter=priorRetryAfter;
  const q={version:1,firstPublishedAt:'2026-11-04T08:34:00+09:00',publicationDeadline:'2026-11-04T10:30:00+09:00',scope:'competitors',attempt:browser==='edge'?'edge':'primary',requestId:'b'.repeat(32),sourceRunId:'a'.repeat(32),initialCommit:'c'.repeat(40),sourceStartedAt:'2026-11-04T08:00:01+09:00',deadlineAt:new Date(budget?start+70000:Date.parse('2026-11-04T10:00:00+09:00')).toISOString(),scanSlot:slot,browser,targets:structuredClone(edgeStatuses?[...targets,{...targets[1],mtm:'CP-3',productId:'3',itemId:'13',vendorItemId:'23',url:'https://www.coupang.com/vp/products/3?itemId=13&vendorItemId=23',competitorKey:'3-13-23'}]:targets)};
  if(manual){clock=Date.parse('2026-11-04T10:21:00+09:00');Object.assign(q,{mode:'manual',manualRequestedAt:new Date(clock).toISOString(),priorRequestId:'e'.repeat(32),deadlineAt:new Date(clock+15*60000).toISOString(),publicationDeadline:new Date(clock+25*60000).toISOString()});}
  const c={URL,Date:Clock,WORKER_INSTANCE_ID:'d'.repeat(32),navigator:{userAgent:browser==='edge'?'Edg/150':browser==='whale'?'Whale/5':'Chrome/150'},
@@ -53,6 +54,10 @@ for(const browser of ['chrome','whale','edge']){
  Object.assign(r.q,manualQ,{priorRequestId:r.q.requestId});await assert.rejects(r.c.load(r.q.requestId),/window/);
  Object.assign(r.q,manualQ,{deadlineAt:new Date(Date.parse(manualQ.manualRequestedAt)+16*60000).toISOString()});await assert.rejects(r.c.load(r.q.requestId),/window/);
 }
+const deferred=await run('edge',{priorRetryAfter:{version:1,observedAt:new Date(start-1000).toISOString(),retryNotBefore:new Date(start+3600000).toISOString()}});
+assert.equal(deferred.opens,0);assert.equal(deferred.result.stoppedReason,'edge-retry-after-active');
+const expired=await run('edge',{priorRetryAfter:{version:1,observedAt:new Date(start-3600000).toISOString(),retryNotBefore:new Date(start-1000).toISOString()}});
+assert.equal(expired.opens,2);
 const deniedEdge=await run('edge',{edgeStatuses:[403,403,200]});
 assert.equal(deniedEdge.opens,2);assert.equal(deniedEdge.result.stoppedReason,'edge-confirmed-denial-limit');assert.equal(deniedEdge.result.results.length,2);
 console.log('Three-browser dedicated phase, primary file/catalogue/state isolation, one checkout per target, bounded budgets, direct access-stop and request identity passed.');
