@@ -1,6 +1,6 @@
 window.MARKET_DATA = {
     "meta":  {
-                 "snapshotAt":  "2026-12-28T20:10:59+09:00",
+                 "snapshotAt":  "2026-12-29T07:10:29+09:00",
                  "sourceFile":  "Lenovo_Slim3x_3MTM_온라인시장_가격조사_20260910_v4_마켓확장(1).xlsx",
                  "comparisonBasis":  "사용자가 지정한 쿠팡 경쟁모델의 가격 구성과 실제 확인시각 비교",
                  "exclusions":  "품절·수집 오류·이전 회차 가격은 현재 순위와 차액에서 제외. 카드사별 조건은 개별 확인.",
@@ -9,10 +9,10 @@ window.MARKET_DATA = {
                                     "quickWatch":  "매일 07:00 · 12:00 · 15:00 · 20:00 KST",
                                     "fullResearch":  "기본+정밀 동시 실행",
                                     "dashboardSync":  "GitHub Pages 자동 반영",
-                                    "lastAttemptAt":  "2026-12-28T20:10:59+09:00",
+                                    "lastAttemptAt":  "2026-12-29T07:10:29+09:00",
                                     "lastAttemptStatus":  "success",
                                     "lastAttemptText":  "Lenovo 수집 결과: 검증 0, 품절 0, 일부 0 / 전체 0",
-                                    "collectionRoute":  "Windows PC · 일반 Whale 확장프로그램",
+                                    "collectionRoute":  "Windows PC · 일반 Chrome 확장프로그램",
                                     "competitionValidationStatus":  "coupang-models",
                                     "alertEvaluation":  ""
                                 },
@@ -30,19 +30,19 @@ window.MARKET_DATA = {
                  "wowCouponPolicyAppliedAt":  "2026-11-16T06:41:54.182Z",
                  "brand":  "Lenovo",
                  "collectionEvidence":  {
-                                            "browser":  "whale",
+                                            "browser":  "chrome",
                                             "extensionVersion":  "1.9.91",
-                                            "scanSlot":  "2026-12-28T20:00+09:00",
+                                            "scanSlot":  "2026-12-29T07:00+09:00",
                                             "policyId":  "chrome-07-15-whale-12-20-v1",
-                                            "runId":  "d919d90d885249bfa727838ba10d5d44",
-                                            "sourceRunId":  "d919d90d885249bfa727838ba10d5d44",
-                                            "startedAt":  "2026-12-28T11:00:30.469Z",
-                                            "completedAt":  "2026-12-28T11:10:59.839Z",
+                                            "runId":  "cd3e54faedbc476cac2c332f4e265d62",
+                                            "sourceRunId":  "cd3e54faedbc476cac2c332f4e265d62",
+                                            "startedAt":  "2026-12-28T22:00:06.106Z",
+                                            "completedAt":  "2026-12-28T22:10:29.452Z",
                                             "targetCount":  15,
                                             "resultCount":  15
                                         },
                  "recoveryEvidence":  null,
-                 "publishedAt":  "2026-12-28T20:10:59+09:00",
+                 "publishedAt":  "2026-12-29T07:10:29+09:00",
                  "historyBrands":  [
                                        "Lenovo"
                                    ],
