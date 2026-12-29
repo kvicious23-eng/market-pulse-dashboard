@@ -34,7 +34,7 @@ try{
  Write-ScanRecoveryJson $script:edge @{complete=$false;runId=('d'*32);scanSlot=$slot;results=@()};$denied=$false;try{Get-CompletedUploadCandidate $root $folder $slot|Out-Null}catch{$denied=$true};Check $denied 'Partial source launched early publication'
  # Dispatch never waits on the supervisor while holding the shared minute poll.
  $script:owner=$null;$script:dispatches=0
- function Start-Process {$script:dispatches++;$p=[pscustomobject]@{Id=1234};$p|Add-Member ScriptMethod Dispose {};return $p}
+ function Start-MarketPulseHiddenPowerShell {$script:dispatches++;$p=[pscustomobject]@{Id=1234};$p|Add-Member ScriptMethod Dispose {};return $p}
  Check (Invoke-CompletionUpload $root $folder $slot) 'First completion not dispatched'
  Check (-not(Invoke-CompletionUpload $root $folder $slot)) 'Pending dispatch launched a duplicate before budget creation'
  Check ($script:dispatches -eq 1) 'Dispatch count not bounded'
@@ -51,7 +51,8 @@ try{
  $mockBudget.ownAttemptCount=2;$mockBudget.ownStatus='running';Check (-not(Test-OwnUploadRetryDue $mockBudget $clock)) 'Unconfirmed running attempt replayed'
  $mockBudget.ownStatus='failed';$mockBudget.exhausted=$true;Check (-not(Test-OwnUploadRetryDue $mockBudget $clock)) 'Exhausted budget replayed'
  Check (-not(Test-OwnUploadRetryDue ([pscustomobject]@{status='failed'}) $clock)) 'Legacy failure automatically replayed'
- Remove-Item Function:\Start-Process
+ Remove-Item Function:\Start-MarketPulseHiddenPowerShell
+. (Join-Path $PSScriptRoot 'hidden-powershell.ps1')
  # Real supervisor/child/Git proof, isolated from browser and network.
  $repo=Join-Path $root 'repo';$scripts=Join-Path $repo 'scripts'
  New-Item -ItemType Directory $scripts,(Join-Path $repo 'chrome-extension') -Force|Out-Null

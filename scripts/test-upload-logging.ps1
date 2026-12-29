@@ -8,6 +8,7 @@ try {
     $reports=Join-Path $fixture 'reports'
     New-Item -ItemType Directory $scripts,$reports -Force|Out-Null
     Copy-Item (Join-Path $PSScriptRoot 'run-scheduled-upload.ps1') $scripts
+    Copy-Item (Join-Path $PSScriptRoot 'hidden-powershell.ps1') $scripts
     [IO.File]::WriteAllText((Join-Path $scripts 'supplier-daily.ps1'),'# isolated stub')
     [IO.File]::WriteAllText((Join-Path $scripts 'completion-upload.ps1'),"function Get-ScanRecoverySlot {return '2026-12-26T15:00+09:00'}")
     $importer=@'

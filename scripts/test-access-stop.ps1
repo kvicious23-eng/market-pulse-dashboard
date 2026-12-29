@@ -24,7 +24,7 @@ try {
    $start=[DateTimeOffset]::Parse($slot);$now=$start.AddMinutes(2)
    New-Item -ItemType Directory (Join-Path $temp 'scripts'),(Join-Path $temp 'chrome-extension'),$global:AccessStopFolder -Force|Out-Null
    Copy-Item (Join-Path $PSScriptRoot '..\chrome-extension\scan-policy.js') (Join-Path $temp 'chrome-extension\scan-policy.js')
-   foreach($name in @('scan-recovery.ps1','edge-fallback.ps1','brand-lifecycle.ps1','browser-profile.ps1')) {
+   foreach($name in @('scan-recovery.ps1','edge-fallback.ps1','brand-lifecycle.ps1','browser-profile.ps1','hidden-powershell.ps1')) {
     $source=Get-Content (Join-Path $PSScriptRoot $name) -Raw -Encoding UTF8
     $source=$source.Replace('[DateTimeOffset]::UtcNow',"([DateTimeOffset]::Parse('$($now.ToString('o'))'))")
     if($name -eq 'edge-fallback.ps1') {

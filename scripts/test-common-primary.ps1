@@ -38,7 +38,7 @@ try{
   $start=[DateTimeOffset]::Parse($slot);$global:CommonNow=$start.AddMinutes(3)
   New-Item -ItemType Directory (Join-Path $temp 'scripts'),(Join-Path $temp 'chrome-extension'),$global:CommonFolder -Force|Out-Null
   Copy-Item (Join-Path $PSScriptRoot '..\chrome-extension\scan-policy.js') (Join-Path $temp 'chrome-extension\scan-policy.js')
-  foreach($name in @('scan-recovery.ps1','common-primary.ps1','run-common-primary.ps1','edge-fallback.ps1','brand-lifecycle.ps1','browser-profile.ps1')){
+  foreach($name in @('scan-recovery.ps1','common-primary.ps1','run-common-primary.ps1','edge-fallback.ps1','brand-lifecycle.ps1','browser-profile.ps1','hidden-powershell.ps1')){
    $text=Get-Content (Join-Path $PSScriptRoot $name) -Raw -Encoding UTF8
    # Test slots include today's production slot. Never share its named mutexes.
    $text=$text.Replace('Local\MarketPulse',('Local\MPFixture.'+(Split-Path $temp -Leaf)))

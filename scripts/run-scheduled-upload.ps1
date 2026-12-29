@@ -28,6 +28,7 @@ try {
   $bootstrapStage='supplier-helpers'
   . (Join-Path $PSScriptRoot 'supplier-daily.ps1')
   $bootstrapStage='completion-helpers'
+  . (Join-Path $PSScriptRoot 'hidden-powershell.ps1')
   . (Join-Path $PSScriptRoot 'completion-upload.ps1')
   $bootstrapStage='resolve-slot'
   $kstZone=[TimeZoneInfo]::FindSystemTimeZoneById('Korea Standard Time')
@@ -131,7 +132,7 @@ try {
     $env:MARKET_PULSE_UPLOAD_DEADLINE=$cutoff.ToString('o')
     $arguments=@('-NoProfile','-NonInteractive','-WindowStyle','Hidden','-ExecutionPolicy','Bypass','-File',$PSCommandPath,'-RepoPath',$RepoPath,'-Worker','-ExpectedSlotStart',$ExpectedSlotStart)
     if($BlueRecoveryQueue){$arguments+=@('-BlueRecoveryQueue',$BlueRecoveryQueue)}
-    $child=Start-Process -FilePath (Join-Path $PSHOME 'powershell.exe') -ArgumentList (($arguments | ForEach-Object {ConvertTo-MarketPulseArgument $_}) -join ' ') -WindowStyle Hidden -PassThru
+    $child=Start-MarketPulseHiddenPowerShell -FilePath (Join-Path $PSHOME 'powershell.exe') -Arguments (($arguments | ForEach-Object {ConvertTo-MarketPulseArgument $_}) -join ' ')
   } finally { $env:MARKET_PULSE_UPLOAD_DEADLINE=$oldDeadline }
   $budget.status='running';Save-SupplierLocalState $budgetPath $budget
   $waitMilliseconds=[int][math]::Max(1,($cutoff-[DateTimeOffset]::UtcNow).TotalMilliseconds)

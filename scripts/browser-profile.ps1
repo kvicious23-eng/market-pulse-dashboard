@@ -1,4 +1,5 @@
 # Only extension path/enable metadata is read; no credentials or browser session data.
+. (Join-Path $PSScriptRoot 'hidden-powershell.ps1')
 function Get-BrowserExtensionInstallations {
   param([string]$UserDataPath,[string]$ExtensionPath)
   $expectedPath=[IO.Path]::GetFullPath($ExtensionPath).TrimEnd('\')
@@ -96,7 +97,7 @@ try {
 } catch {exit 1}
 '@
   $encoded=[Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($notice))
-  Start-Process -FilePath "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -ArgumentList @('-NoProfile','-NonInteractive','-STA','-WindowStyle','Hidden','-EncodedCommand',$encoded) -WindowStyle Hidden -ErrorAction Stop
+  $child=Start-MarketPulseHiddenPowerShell -FilePath "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -Arguments ('-NoProfile -NonInteractive -STA -WindowStyle Hidden -EncodedCommand '+$encoded);$child.Dispose()
   return 'dispatched'
 }
 function Write-PriceEdgeReadinessObservation {

@@ -174,7 +174,7 @@ try {
   New-Item -ItemType Directory (Join-Path $temp 'chrome-extension') -Force|Out-Null
   Copy-Item (Join-Path $PSScriptRoot '..\chrome-extension\scan-policy.js') (Join-Path $temp 'chrome-extension\scan-policy.js')
  $scripts=Join-Path $temp 'scripts';$global:WhaleFlowScripts=$scripts;New-Item -ItemType Directory $scripts -Force|Out-Null
- foreach($name in @('scan-recovery.ps1','brand-lifecycle.ps1','browser-profile.ps1','run-scheduled-scan.ps1','edge-fallback.ps1')) {
+ foreach($name in @('scan-recovery.ps1','brand-lifecycle.ps1','browser-profile.ps1','hidden-powershell.ps1','run-scheduled-scan.ps1','edge-fallback.ps1')) {
    $s=Get-Content -Raw -Encoding UTF8 (Join-Path $PSScriptRoot $name)
    $s=$s.Replace("(Join-Path `$PSScriptRoot 'edge-fallback.ps1')","(Join-Path `$global:WhaleFlowScripts 'edge-fallback.ps1')")
    $s=$s.Replace('[DateTimeOffset]::UtcNow',"([DateTimeOffset]::Parse('$global:WhaleFlowStart'))")

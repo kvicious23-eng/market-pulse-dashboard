@@ -1,4 +1,5 @@
 # Shares the production source selector and uploader; never publishes raw/partial files.
+. (Join-Path $PSScriptRoot 'hidden-powershell.ps1')
 function Get-CompletedUploadCandidate([string]$RepoPath,[string]$Folder,[string]$Slot) {
  $Slot=([DateTimeOffset]::Parse($Slot)).ToOffset([TimeSpan]::FromHours(9)).ToString('yyyy-MM-ddTHH:mmzzz')
  $owner=Read-EdgeOwnership $RepoPath $Slot
@@ -70,7 +71,7 @@ function Invoke-CompletionUpload([string]$RepoPath,[string]$Folder,[string]$Slot
  Write-ScanRecoveryJson $dispatchPath $dispatch
  $p=$null
  try{
-  $p=Start-Process -FilePath (Join-Path $PSHOME 'powershell.exe') -ArgumentList (($args|ForEach-Object {ConvertTo-MarketPulseArgument $_}) -join ' ') -WindowStyle Hidden -PassThru
+  $p=Start-MarketPulseHiddenPowerShell -FilePath (Join-Path $PSHOME 'powershell.exe') -Arguments (($args|ForEach-Object {ConvertTo-MarketPulseArgument $_}) -join ' ')
   $dispatch.state='dispatched';$dispatch|Add-Member pid $p.Id -Force;Write-ScanRecoveryJson $dispatchPath $dispatch
  }catch{$dispatch.state='launch-failed';Write-ScanRecoveryJson $dispatchPath $dispatch;throw}
  finally{if($p){$p.Dispose()}}

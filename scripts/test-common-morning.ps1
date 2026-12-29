@@ -5,7 +5,7 @@ $global:CommonMorningNow=[DateTimeOffset]'2026-11-04T08:45:00+09:00'
 try{
  New-Item -ItemType Directory $folder,$scripts,(Join-Path $root 'chrome-extension') -Force|Out-Null
  Copy-Item (Join-Path $PSScriptRoot '..\chrome-extension\scan-policy.js') (Join-Path $root 'chrome-extension\scan-policy.js')
- foreach($name in @('scan-recovery.ps1','common-primary.ps1','brand-lifecycle.ps1','supplier-daily.ps1','supplier-metrics.ps1','git-timeout.ps1','browser-profile.ps1','supplier-after-edge.ps1')){
+ foreach($name in @('scan-recovery.ps1','common-primary.ps1','brand-lifecycle.ps1','supplier-daily.ps1','supplier-metrics.ps1','git-timeout.ps1','browser-profile.ps1','hidden-powershell.ps1','supplier-after-edge.ps1')){
   $text=Get-Content (Join-Path $PSScriptRoot $name) -Raw -Encoding UTF8
   $text=$text.Replace('[DateTimeOffset]::UtcNow','$global:CommonMorningNow')
   $text|Set-Content (Join-Path $scripts $name) -Encoding UTF8
