@@ -47,6 +47,15 @@ try {
  Assert-That ('registration-missing' -in (Get-MpExtensionRegistration $target).reasons) 'missing registration'
  [IO.File]::WriteAllText((Join-Path $profile 'Secure Preferences'),'{bad')
  Assert-That ('metadata-unreadable' -in (Get-MpExtensionRegistration $target).reasons) 'corrupt metadata'
+ $w=[pscustomobject]@{browser='whale';exe=(Join-Path $root 'Application\whale.exe');root=$root;profile='Default'}
+ Assert-That (Test-MpApprovedLiveExecutable $w (Join-Path $root 'Application\5.41.429.7\whale.exe')) 'Whale installed version executable'
+ Assert-That (!(Test-MpApprovedLiveExecutable $w (Join-Path $root 'Other\5.41.429.7\whale.exe'))) 'reject unrelated parent'
+ Assert-That (!(Test-MpApprovedLiveExecutable $w (Join-Path $root 'Application\fake\whale.exe'))) 'reject unversioned directory'
+ Assert-That (!(Test-MpApprovedLiveExecutable $w (Join-Path $root 'Application\5.41.429.7\other.exe'))) 'reject unrelated executable'
+ [IO.File]::WriteAllText((Join-Path $root 'Local State'),'{"profile":{"last_used":"Default","profiles_order":["Default"]},"Other":1,"other":2}')
+ Assert-That (Test-MpDefaultProfile $w) 'Whale case-sensitive profile JSON'
+ [IO.File]::WriteAllText((Join-Path $root 'Local State'),'{"profile":{"last_used":"Default","profiles_order":["Default","Profile 1"]}}')
+ Assert-That (!(Test-MpDefaultProfile $w)) 'reject ambiguous Whale profile'
  # Mock maintenance only: no browser launch, login, or real profile operation.
  $script:called=@();$script:responses=@();$script:live=$true;$script:idle=$true
  function Test-MpExistingBrowser($Target){$script:live}

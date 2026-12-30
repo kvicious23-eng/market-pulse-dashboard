@@ -42,7 +42,13 @@ try {
       const result=spawnSync(process.execPath,[path.join('scripts',test)],{cwd:fixture,encoding:'utf8',timeout:120_000});
       if(result.status!==0||result.error) {
         failures++;
-        if(process.env.GITHUB_ACTIONS==='true')console.error('::error title=JavaScript fixture failed::'+name+' '+test);
+        if(process.env.GITHUB_ACTIONS==='true'){
+          console.error('::error title=JavaScript fixture failed::'+name+' '+test);
+          if(test==='test-price-cooldown-native.mjs'){
+            const detail=[result.error?.code||'',...(result.stderr||'').split(/\r?\n/).filter(x=>/AssertionError|ERR_ASSERTION|Error:|test-price-cooldown-native\.mjs:\d+:\d+|actual:|expected:/.test(x))].join(' | ').slice(0,1000).replaceAll('%','%25').replaceAll('\r','%0D').replaceAll('\n','%0A');
+            console.error('::error title=Native cooldown fixture diagnostic::'+name+' '+detail);
+          }
+        }
         console.error(`${name}: FAIL ${test}\n${result.error?.message||''}\n${result.stdout||''}${result.stderr||''}`);
       } else passed++;
     }

@@ -73,17 +73,37 @@ function Test-MpPreflightIdle {
   return $true
  }catch{return $false}
 }
-function Test-MpExistingBrowser($Target) {
- try{
-  if(!$Target.exe -or (Get-Process -Id $PID).SessionId -eq 0){return $false}
-  $state=Get-Content -LiteralPath (Join-Path $Target.root 'Local State') -Raw -Encoding UTF8 -ErrorAction Stop|ConvertFrom-Json -ErrorAction Stop
-  if($state.profile.last_used -cne $Target.profile -or @($state.profile.last_active_profiles|Where-Object {$_ -cne $Target.profile}).Count){return $false}
-  $session=(Get-Process -Id $PID).SessionId
-  $main=@(Get-CimInstance Win32_Process -Filter ("Name='"+$Target.process+".exe'") -ErrorAction Stop|Where-Object {$_.SessionId -eq $session -and $_.CommandLine -notmatch '(?:^|\s)--type='})
-  if($main.Count -ne 1 -or !$main[0].CommandLine -or $main[0].CommandLine -match '(?i)--user-data-dir(?:=|\s)' -or $main[0].ExecutablePath -ine $Target.exe){return $false}
-  return @(Get-Process -Name $Target.process -ErrorAction Stop|Where-Object {$_.SessionId -eq $session -and $_.MainWindowHandle -ne 0}).Count -gt 0
+function Test-MpApprovedLiveExecutable($Target,[string]$Actual) {
+ if(!$Target.exe -or !$Actual){return $false}
+ if($Actual -ieq $Target.exe){return $true}
+ if($Target.browser -cne 'whale'){return $false}
+ $parent=[IO.Path]::GetDirectoryName($Target.exe)
+ $versionDir=[IO.Path]::GetDirectoryName($Actual)
+ return ([IO.Path]::GetDirectoryName($versionDir) -ieq $parent -and [IO.Path]::GetFileName($versionDir) -match '^\d+\.\d+\.\d+\.\d+$' -and [IO.Path]::GetFileName($Actual) -ieq 'whale.exe')
+}
+function Test-MpDefaultProfile($Target) {
+ try {
+  $path=Join-Path $Target.root 'Local State'
+  if($Target.browser -ceq 'whale'){
+   # Whale may use case-sensitive JSON keys that PS5.1 cannot decode; return only a boolean, never raw profile data.
+   $check=& node -e "try{const q=JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')).profile;console.log(q.last_used==='Default'&&Array.isArray(q.profiles_order)&&q.profiles_order.length===1&&q.profiles_order[0]==='Default'&&!(q.last_active_profiles||[]).some(x=>x!=='Default')?'ok':'bad')}catch{console.log('bad')}" $path 2>$null
+   return ($LASTEXITCODE -eq 0 -and $check -ceq 'ok' -and $Target.profile -ceq 'Default')
+  }
+  $state=Get-Content -LiteralPath $path -Raw -Encoding UTF8 -ErrorAction Stop|ConvertFrom-Json -ErrorAction Stop
+  return ($state.profile.last_used -ceq $Target.profile -and !@($state.profile.last_active_profiles|Where-Object {$_ -cne $Target.profile}).Count)
  }catch{return $false}
 }
+function Get-MpExistingBrowserExecutable($Target) {
+ try{
+  if(!$Target.exe -or (Get-Process -Id $PID).SessionId -eq 0 -or !(Test-MpDefaultProfile $Target)){return $null}
+  $session=(Get-Process -Id $PID).SessionId
+  $main=@(Get-CimInstance Win32_Process -Filter ("Name='"+$Target.process+".exe'") -ErrorAction Stop|Where-Object {$_.SessionId -eq $session -and $_.CommandLine -notmatch '(?:^|\s)--type='})
+  if($main.Count -ne 1 -or !$main[0].CommandLine -or $main[0].CommandLine -match '(?i)--user-data-dir(?:=|\s)' -or !(Test-MpApprovedLiveExecutable $Target $main[0].ExecutablePath)){return $null}
+  if(!@(Get-Process -Name $Target.process -ErrorAction Stop|Where-Object {$_.SessionId -eq $session -and $_.MainWindowHandle -ne 0}).Count){return $null}
+  return $main[0].ExecutablePath
+ }catch{return $null}
+}
+function Test-MpExistingBrowser($Target) {return [bool](Get-MpExistingBrowserExecutable $Target)}
 function Invoke-MpPreflightMaintenance($Target,[string]$Expected,[ValidateSet('verify','reload')][string]$Mode,[DateTimeOffset]$Slot,[string]$DownloadFolder) {
  if(($Slot-[DateTimeOffset]::Now).TotalSeconds -lt 90 -or !(Test-MpPreflightIdle) -or !(Test-MpExistingBrowser $Target)){return $null}
  $nonce=[guid]::NewGuid().ToString('N')
@@ -91,7 +111,8 @@ function Invoke-MpPreflightMaintenance($Target,[string]$Expected,[ValidateSet('v
  $path=Join-Path $DownloadFolder $filename
  $url='chrome-extension://'+$Target.id+'/maintenance.html?mode='+$Mode+'&version='+$Expected+'&nonce='+$nonce
  $start=[DateTimeOffset]::Now
- Start-Process -FilePath $Target.exe -ArgumentList @('--profile-directory=Default',$url)
+ $liveExe=Get-MpExistingBrowserExecutable $Target; if(!$liveExe){return $null}
+ Start-Process -FilePath $liveExe -ArgumentList @('--profile-directory=Default',$url)
  for($i=0;$i -lt 18;$i++){
   Start-Sleep -Milliseconds 500
   try{$r=Get-Content -LiteralPath $path -Raw -Encoding UTF8 -ErrorAction Stop|ConvertFrom-Json -ErrorAction Stop
