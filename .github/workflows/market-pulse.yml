@@ -283,6 +283,10 @@ jobs:
         if: needs.classify.outputs.mode != 'data'
         shell: powershell
         run: powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ./scripts/test-deployment-observer.ps1
+      - name: Windows owned-window observation
+        if: needs.classify.outputs.mode != 'data'
+        shell: powershell
+        run: powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ./scripts/test-owned-window-observation.ps1
       - name: Windows completion-upload
         if: needs.classify.outputs.mode != 'data'
         shell: powershell

@@ -23,7 +23,7 @@ function Publish-SupplierDailyMetrics($RepoPath,$Queue,$DownloadRoot,$Day){[IO.F
    $entry='run-blue-recovery.ps1';$log='blue-recovery.log'
    $source=[IO.File]::ReadAllText((Join-Path $PSScriptRoot $entry)).Replace('Local\MarketPulse.BlueRecoveryPoll',('Local\Fixture.'+[guid]::NewGuid()))
    [IO.File]::WriteAllText((Join-Path $scripts $entry),$source)
-   foreach($f in @('brand-lifecycle','git-timeout','model-edge-recovery','blue-recovery-queue','competitor-phase','completion-upload')){[IO.File]::WriteAllText((Join-Path $scripts ($f+'.ps1')),'# isolated fixture')}
+   foreach($f in @('brand-lifecycle','git-timeout','model-edge-recovery','blue-recovery-queue','competitor-phase','completion-upload','owned-window-observation')){[IO.File]::WriteAllText((Join-Path $scripts ($f+'.ps1')),'# isolated fixture')}
    $stub=@'
 function Invoke-CompletionUpload {throw 'synthetic completion failure'}
 function Get-ScanRecoverySlot {return $null}

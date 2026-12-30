@@ -204,6 +204,15 @@ chrome.downloads.onChanged.addListener(async delta=>{
 // Recreate alarms here; persisted jobs resume on the next daily alarm (one minute),
 // actual browser startup, or existing download/resume events. Never start a tick on import.
 const alarmInitialization=schedule().then(()=>true,()=>false);
+chrome.runtime.onMessageExternal.addListener((message,sender,reply)=>{
+  if(sender.id!=='kdamefecpbfjnhlflnophplopmhkkeab'||message?.type!=='MP_PRICE_CLOSURE_IDLE'||!/^[a-f0-9]{32}$/.test(message.nonce||'')||sender.url!=='chrome-extension://'+sender.id+'/owned-anchor.html?lease='+message.nonce)return false;
+  (async()=>{
+    if(!await alarmInitialization)return {idle:false,nonce:message.nonce};
+    const job=await daily.read();
+    const busy=maintenanceBusyReasons({dailyRunning:daily.running,connectorRunning:connector.running,premiumRunning:premium.running,csvClickRunning,edgeWatchRunning,watchProbePending:!!watchProbe.pending,stage:job.stage});
+    return {idle:busy.length===0,nonce:message.nonce};
+  })().then(reply).catch(()=>reply({idle:false}));return true;
+});
 chrome.runtime.onMessage.addListener((message,sender,reply)=>{
   if(sender.id===chrome.runtime.id&&sender.url?.split('?')[0]===chrome.runtime.getURL('maintenance.html')&&message?.type==='SUPPLIER_MAINTENANCE_HEALTH') {
     (async()=>{if(!await alarmInitialization)throw Error('alarm-initialization-failed');const job=await daily.read();const busyReasons=maintenanceBusyReasons({dailyRunning:daily.running,connectorRunning:connector.running,premiumRunning:premium.running,csvClickRunning,edgeWatchRunning,watchProbePending:!!watchProbe.pending,stage:job.stage});return {version:chrome.runtime.getManifest().version,busy:busyReasons.length>0,busyReasons,dailyDay:job.day||null,dailyStage:job.stage||null,dailyPhase:daily.activePhase,dailyAgeMs:daily.runningSince===null?null:Math.max(0,Date.now()-daily.runningSince),watchProbeStatus:watchProbe.lastStatus,watchProbePending:!!watchProbe.pending};})().then(reply).catch(()=>reply({error:'health-unavailable'}));return true;

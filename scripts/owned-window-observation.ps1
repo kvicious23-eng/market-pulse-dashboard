@@ -42,6 +42,7 @@ function Observe-OwnedWindowPublication([string]$RepoPath,[string]$Folder){
  if(!$leases.Count){return}
  $tasks=@(Get-ScheduledTask -ErrorAction Stop|Where-Object {$_.TaskName -in @('Market Pulse Chrome Start','Market Pulse Result Upload','Market Pulse Supplier Batch Retry','Market Pulse Supplier Edge Standby','Market Pulse Supplier Metrics')})
  if($tasks.Count -ne 5 -or @($tasks|Where-Object {$_.State -ne 'Ready'}).Count){return}
+ if(@($tasks|ForEach-Object {Get-ScheduledTaskInfo -InputObject $_}|Where-Object {$_.NextRunTime -gt (Get-Date) -and $_.NextRunTime -lt (Get-Date).AddMinutes(2)}).Count){return}
  $q=Read-ScanRecoveryJson (Join-Path $RepoPath 'reports\scheduled-upload-budget.json')
  $supplier=Read-ScanRecoveryJson (Join-Path $RepoPath 'reports\supplier-daily-queue.json')
  if(!$q -or [DateTimeOffset]::Parse($q.scanSlot) -ne [DateTimeOffset]::Parse($slot) -or $q.status -cne 'completed' -or $q.ownStatus -cne 'completed' -or !$supplier -or $supplier.status -cne 'published' -or $supplier.day -cne $slot.Substring(0,10)){return}
@@ -65,6 +66,13 @@ function Observe-OwnedWindowPublication([string]$RepoPath,[string]$Folder){
  }
  $deployments=@(foreach($commit in $commits){$p=Read-ScanRecoveryJson (Join-Path $RepoPath ('reports\deployment-observation-'+$commit+'.json'));if($p){Get-OwnedWindowDownstreamProof $commit $p $cache.runs}})
  if($deployments.Count -ne $commits.Count){return}
+ # Recheck exact snapshots after bounded API call, before emitting any proof.
+ if((Get-ScanRecoverySlot) -cne $slot){return}
+ $freshTasks=@(Get-ScheduledTask -ErrorAction Stop|Where-Object {$_.TaskName -in $tasks.TaskName})
+ if($freshTasks.Count -ne 5 -or @($freshTasks|Where-Object {$_.State -ne 'Ready'}).Count){return}
+ if((ConvertTo-Json (Read-ScanRecoveryJson (Join-Path $RepoPath 'reports\scheduled-upload-budget.json')) -Depth 20 -Compress) -cne (ConvertTo-Json $q -Depth 20 -Compress)){return}
+ if((ConvertTo-Json (Read-ScanRecoveryJson (Join-Path $RepoPath 'reports\supplier-daily-queue.json')) -Depth 20 -Compress) -cne (ConvertTo-Json $supplier -Depth 20 -Compress)){return}
+ if($due -and (ConvertTo-Json (Read-ScanRecoveryJson (Get-CompetitorQueuePath $RepoPath $slot)) -Depth 20 -Compress) -cne (ConvertTo-Json $comp -Depth 20 -Compress)){return}
  # Production proof is computed by a separate Node module from exact snapshots.
  $proofScript=Join-Path $RepoPath 'scripts\owned-window-proof-cli.mjs'
  foreach($l in $leases){
