@@ -9,6 +9,7 @@ async function fallbackTimeout(promise) {
   if(!response.ok)throw Error('edge-request-unavailable');
   const request=await fallbackTimeout(response.json());
   if(request.version!==1||request.browser!=='edge'||request.scanSlot!==p.get('slot')||request.runId!==p.get('runId')||!Array.isArray(request.products)||(models&&(request.scope!=='models'||request.recovery?.scope!=='models')))throw Error('edge-request-mismatch');
+  const ownedLease=!verify&&typeof MPCreateOwnedWindow==='function'?await MPCreateOwnedWindow({browser:'edge',kind:'recovery',requestId:request.runId,slot:request.scanSlot},request.runId):null;
   const result=await fallbackTimeout(chrome.runtime.sendMessage({type:verify?'CHECK_FALLBACK_TRANSPORT':'RUN_FALLBACK',products:request.products,scanSlot:request.scanSlot,recovery:request.recovery}));
   status.textContent=result?.ok?'Edge transport accepted':'Edge recovery rejected: '+(result?.reason||'unknown');
   if(models&&!verify) {
@@ -16,6 +17,7 @@ async function fallbackTimeout(promise) {
     const filename='MarketPulse/model-edge-acceptance-'+request.runId+'.json';
     await fallbackTimeout(chrome.downloads.download({url:'data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(receipt)),filename,conflictAction:'overwrite',saveAs:false}));
   }
+  if(!verify&&result?.ok&&ownedLease){try{const own=await chrome.tabs.getCurrent();const anchor=await chrome.tabs.get(ownedLease.tabId);if(own?.id&&anchor.id!==own.id&&anchor.windowId===ownedLease.windowId&&anchor.url===ownedLease.anchorUrl)await chrome.tabs.remove(own.id);}catch{}}
   if(verify) {    const receipt={browser:'edge',at:new Date().toISOString(),scanSlot:request.scanSlot,runId:request.runId,status:result?.ok?'transport-verified':'rejected',workerVersion:result?.version||null,targetCount:request.products.length};
     const filename=models?'MarketPulse/model-edge-transport-check-'+request.runId+'.json':'MarketPulse/edge-fallback-transport-check.json';
     const id=await fallbackTimeout(chrome.downloads.download({url:'data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(receipt)),filename,conflictAction:'overwrite',saveAs:false}));

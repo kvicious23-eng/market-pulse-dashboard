@@ -1,5 +1,6 @@
 // No collection, login or navigation is performed here.
-import {createBrowserIO,closeOwnedAnchor,leaseKey} from './owned-window-browser.mjs';
+import {createBrowserIO,closeOwnedAnchor,leaseKey,observeAdoption} from './owned-window-browser.mjs';
+observeAdoption(chrome);
 const nonce=new URL(location.href).searchParams.get('lease');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function main(){

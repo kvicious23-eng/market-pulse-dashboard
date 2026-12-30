@@ -43,7 +43,7 @@ function startCompetitorLiveness(q){
 async function runCompetitorCollection(q){
   const state={version:1,scope:'competitors',requestId:q.requestId,sourceRunId:q.sourceRunId,scanSlot:q.scanSlot,browser:q.browser,attempt:q.attempt,workerInstanceId:WORKER_INSTANCE_ID,
     ...(q.mode==='manual'?{mode:q.mode,manualRequestedAt:q.manualRequestedAt,priorRequestId:q.priorRequestId}:{}),extensionVersion:chrome.runtime.getManifest().version,deadlineAt:q.deadlineAt,startedAt:new Date().toISOString(),running:true,completed:0,total:q.targets.length};
-  const results=[],windowState={windowId:null,anchorTabIds:[]};let stoppedReason=null;
+  const results=[],windowState={windowId:typeof getOwnedScanWindow==='function'?await getOwnedScanWindow(q.scanSlot,q.requestId,'competitor'):null,anchorTabIds:[]};let stoppedReason=null;
   const edgeGuard=q.browser==='edge'?createEdgeAccessGuard(Date.parse(q.deadlineAt)):null;
   const stopLiveness=startCompetitorLiveness(q);
   const expired=()=>Date.now()>=Date.parse(q.deadlineAt);

@@ -3,7 +3,7 @@ export function validLeaseInput(scope) {
   return scope && ['chrome','edge','whale'].includes(scope.browser) &&
     ['primary','competitor','recovery','supplier'].includes(scope.kind) &&
     /^[a-f0-9]{32}$/.test(scope.requestId||'') &&
-    /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\+09:00$/.test(scope.slot||'');
+    /^\d{4}-\d\d-\d\dT\d\d:\d\d(?::00)?\+09:00$/.test(scope.slot||'');
 }
 export function leaseKey(nonce) {return 'mpOwnedAnchor:'+nonce;}
 function exactTab(t,lease) {
@@ -14,7 +14,7 @@ export async function createOwnedAnchor(io,scope) {
   const nonce=io.randomNonce(),epoch=await io.epoch(),createdAt=io.now();
   if(!/^[a-f0-9]{32}$/.test(nonce)||!epoch)throw Error('owned-session-unavailable');
   const anchorUrl=io.extensionURL('owned-anchor.html?lease='+nonce);
-  const w=await io.createWindow({url:anchorUrl,type:'normal',focused:false});
+  const w=await io.createWindow({url:anchorUrl,type:'normal',focused:true});
   if(!Number.isInteger(w?.id)||w.tabs?.length!==1||!Number.isInteger(w.tabs[0].id)||
     (w.tabs[0].pendingUrl||w.tabs[0].url)!==anchorUrl)throw Error('owned-window-creation-unconfirmed');
   const lease={...scope,nonce,epoch,createdAt,anchorUrl,windowId:w.id,tabId:w.tabs[0].id,extensionId:io.extensionId,created:true,adopted:false};

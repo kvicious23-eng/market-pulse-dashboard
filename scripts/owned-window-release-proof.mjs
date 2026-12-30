@@ -3,6 +3,7 @@
 const sha=v=>typeof v==='string'&&/^[a-f0-9]{40}$/.test(v);
 const id=v=>typeof v==='string'&&/^[a-f0-9]{32}$/.test(v);
 const time=v=>typeof v==='string'?Date.parse(v):NaN;
+const sameSlot=(a,b)=>Number.isFinite(time(a))&&time(a)===time(b);
 const success=(record,commit,after,now)=>record?.commit===commit&&record.state==='success'&&
   /^\d+$/.test(String(record.runId||''))&&Number.isFinite(time(record.confirmedAt))&&
   time(record.confirmedAt)>=after&&time(record.confirmedAt)<=now;
@@ -15,14 +16,14 @@ export function issueOwnedWindowProof({lease,now,activeSlot,activeTasks,queue,co
     !Array.isArray(activeTasks)||activeTasks.length||!Array.isArray(blue)||!Array.isArray(deployments))return null;
   const commits=new Map();
   const add=(commit,at)=>{if(!sha(commit)||!Number.isFinite(at)||at>now)return false;commits.set(commit,Math.max(commits.get(commit)||0,at));return true;};
-  if(!queue||queue.scanSlot!==lease.slot||queue.status!=='completed'||queue.ownStatus!=='completed'||
-    !id(queue.publicationReceipt?.runId)||queue.publicationReceipt?.scanSlot!==lease.slot||
+  if(!queue||!sameSlot(queue.scanSlot,lease.slot)||queue.status!=='completed'||queue.ownStatus!=='completed'||
+    !id(queue.publicationReceipt?.runId)||!sameSlot(queue.publicationReceipt?.scanSlot,lease.slot)||
     !add(queue.publicationReceipt.commit,time(queue.publicationReceipt.pushedAt)))return null;
   if(competitorDue!==true&&competitorDue!==false)return null;
-  if(competitorDue&&(!competitor||competitor.scanSlot!==lease.slot||competitor.state!=='complete'||
+  if(competitorDue&&(!competitor||!sameSlot(competitor.scanSlot,lease.slot)||competitor.state!=='complete'||
     !add(competitor.finalCommit,time(competitor.firstPublishedAt))))return null;
   for(const item of blue) {
-    if(!item||item.scanSlot!==lease.slot||!['complete','partial','unresolved','deferred'].includes(item.state))return null;
+    if(!item||!sameSlot(item.scanSlot,lease.slot)||!['complete','partial','unresolved','deferred'].includes(item.state))return null;
     if(item.finalCommit&&!add(item.finalCommit,time(item.finalPublishedAt)))return null;
     if(!item.finalCommit&&item.state!=='deferred')return null;
   }
