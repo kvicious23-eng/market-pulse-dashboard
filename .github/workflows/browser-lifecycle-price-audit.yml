@@ -96,7 +96,17 @@ jobs:
           node-version: "22"
       - name: Verify JavaScript with LF and CRLF sources
         shell: powershell
-        run: node scripts/test-line-endings.mjs
+        run: |
+          $ErrorActionPreference='Continue'
+          & node scripts/test-line-endings.mjs 2>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP\mp-window-fixture.log"
+          $code=$LASTEXITCODE
+          if($code -ne 0){
+            $detail=(Get-Content "$env:RUNNER_TEMP\mp-window-fixture.log" -Tail 75 -Raw)
+            if($detail.Length -gt 5500){$detail=$detail.Substring($detail.Length-5500)}
+            $detail=$detail.Replace('%','%25').Replace([string][char]13,'%0D').Replace([string][char]10,'%0A')
+            Write-Output "::error title=Runner fixture details::$detail"
+            exit $code
+          }
       - name: Validate Windows PowerShell 5.1 and BOM
         shell: powershell
         run: |
