@@ -32,6 +32,7 @@ on:
       - "scripts/verify-public-dashboard.mjs"
       # All Windows entry points, shared helpers and PS regression tests are gates.
       - "scripts/*.ps1"
+      - "scripts/*.cs"
       - "scripts/*.mjs"
       - "config/**"
       - ".github/workflows/**"

@@ -8,12 +8,13 @@ const start=source.indexOf('async function collectCheckoutDiscountsForTarget(');
 const end=source.indexOf('\n\nasync function diagnoseCheckoutDiscounts(',start);
 assert.ok(start>=0&&end>start);
 
-async function scan({child,confirmed,busyFailures=0,createError,entryTimeout=false,reuse=false,userAgent='Chrome/150',prepareError=null,entryError=null,tabClosed=false}) {
+async function scan({child,confirmed,busyFailures=0,createError,entryTimeout=false,reuse=false,userAgent='Chrome/150',prepareError=null,entryError=null,tabClosed=false,sharedBlocked=false}) {
   let createAttempts=0,entryCalls=0,loadCalls=0,preparedCalls=0;
   const removed=[],waits=[],updates=[];
   const original={id:10,status:'complete',url:'https://www.coupang.com/vp/products/1?itemId=2&vendorItemId=3'};
   const checkout={id:11,status:'complete',openerTabId:10,url:'https://order.coupang.com/order/orderSheet.pang'};
   const context={
+    SharedPriceCooldown:{assert:async()=>{if(sharedBlocked)throw Error('shared-price-cooldown-active');}},
     navigator:{userAgent},
     crypto:{randomUUID:()=> 'a'.repeat(32)},
     URL,
@@ -127,3 +128,8 @@ for(const userAgent of ['Chrome/150','Edg/150','Whale/5']) {
 const closed=await scan({reuse:true,tabClosed:true});
 assert.equal(closed.result.checkoutDiscountStatus,'missing');assert.equal(closed.createAttempts,0);assert.equal(closed.entryCalls,0);
 console.log('Three-browser same/child checkout, single entry, borrowed ownership, no duplicate load, closed tab, preparation/identity/sold-out/care/quantity failures and timeout without replay passed.');
+
+const sharedBlockedCheckout=await scan({child:false,confirmed:true,sharedBlocked:true});
+assert.equal(sharedBlockedCheckout.createAttempts,0);assert.equal(sharedBlockedCheckout.entryCalls,0);
+assert.equal(sharedBlockedCheckout.result.checkoutDiscountStatus,'missing');
+console.log('Checkout refuses to create or enter a product while shared cooldown is active.');

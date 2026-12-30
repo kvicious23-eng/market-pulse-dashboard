@@ -17,6 +17,8 @@ try {
     $s|Set-Content (Join-Path $temp ('scripts\'+$name)) -Encoding UTF8
   }
   'function Get-BrowserExtensionInstallations {param($UserDataPath,$ExtensionPath);[pscustomobject]@{Id=("a"*32);Profile="Default"}}'|Set-Content (Join-Path $temp 'scripts\browser-profile.ps1') -Encoding UTF8
+  $global:ModelTestCooldownBlocked=$false
+  'function Assert-SharedPriceCooldown {if($global:ModelTestCooldownBlocked){throw "shared-price-cooldown-active"}}'|Set-Content (Join-Path $temp 'scripts\price-cooldown.ps1') -Encoding UTF8
   . (Join-Path $temp 'scripts\scan-recovery.ps1')
   . (Join-Path $temp 'scripts\brand-lifecycle.ps1')
   . (Join-Path $temp 'scripts\model-edge-recovery.ps1')
@@ -79,6 +81,10 @@ try {
   Write-ModelEdgeJson (Get-BlueRecoveryQueuePath $temp $base) $queue
   $global:ModelTestNow=$slotAt.AddMinutes(56);Must-Fail {Invoke-ModelEdgeRecovery $sourcePath $FlowSlot $global:ModelTestFolder $temp $queue};$global:ModelTestNow=$slotAt.AddMinutes(60)
   Check ($global:ModelTestLaunches -eq 0) 'Collected before deployment plus ten minutes.'
+  $global:ModelTestCooldownBlocked=$true
+  Must-Fail {Invoke-ModelEdgeRecovery $sourcePath $FlowSlot $global:ModelTestFolder $temp $queue}
+  Check ($global:ModelTestLaunches -eq 0 -and -not (Test-Path ((Get-ModelEdgePaths $temp $base).receipt))) 'Shared cooldown launched or reserved an Edge model collection.'
+  $global:ModelTestCooldownBlocked=$false
   $hash=(Get-FileHash $sourcePath).Hash
   $pubRows=@($rows|ConvertTo-Json -Depth 12|ConvertFrom-Json|ForEach-Object {$_})
   foreach($row in $pubRows){$row.PSObject.Properties.Remove('brand');$offer=[pscustomobject]@{role='mine';collectionStatus=if($row.itemId -eq '2'){'review-needed'}else{'verified'};cardBenefitStatus='none'};$row|Add-Member offers @($offer)}
