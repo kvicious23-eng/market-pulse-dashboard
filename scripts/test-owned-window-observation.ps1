@@ -4,14 +4,15 @@ function Check($value,$message){if(!$value){throw $message}}
 $sha='a'*40
 $pages=[pscustomobject]@{state='pages-verified-by-workflow';commit=$sha;conclusion='success';runId='123';confirmedAt='2026-12-30T09:59:00Z'}
 function New-Runs {
- @([pscustomobject]@{name='Market Pulse External Dashboard';display_title="MP-CF:$($sha):123";event='workflow_run';status='completed';conclusion='success';head_repository=@{full_name='kvicious23-eng/market-pulse-dashboard'};head_sha=$sha;head_branch='main';publishVerified=$true;id=456;updated_at='2026-12-30T10:00:00Z'},[pscustomobject]@{name='Redwolf Consumer Catalog';display_title="MP-REDWOLF:$($sha):123";event='workflow_run';status='completed';conclusion='success';head_repository=@{full_name='kvicious23-eng/market-pulse-dashboard'};head_sha=$sha;head_branch='main';publishVerified=$true;id=789;updated_at='2026-12-30T10:00:00Z'})
+ @([pscustomobject]@{name="MP-CF:$($sha):123";path='.github/workflows/public-dashboard.yml';display_title="MP-CF:$($sha):123";event='workflow_run';status='completed';conclusion='success';head_repository=@{full_name='kvicious23-eng/market-pulse-dashboard'};head_sha=$sha;head_branch='main';publishVerified=$true;id=456;updated_at='2026-12-30T10:00:00Z'},[pscustomobject]@{name="MP-REDWOLF:$($sha):123";path='.github/workflows/redwolf-public.yml';display_title="MP-REDWOLF:$($sha):123";event='workflow_run';status='completed';conclusion='success';head_repository=@{full_name='kvicious23-eng/market-pulse-dashboard'};head_sha=$sha;head_branch='main';publishVerified=$true;id=789;updated_at='2026-12-30T10:00:00Z'})
 }
 $r=New-Runs;$proof=Get-OwnedWindowDownstreamProof $sha $pages $r
 Check ($proof.cloudflare.runId -eq '456' -and $proof.redwolf.runId -eq '789') 'Exact downstream proof unavailable'
-foreach($case in @('wrong-title','failed','pending','manual','wrong-repo','duplicate','missing','skipped-job','wrong-head')){
+foreach($case in @('wrong-title','wrong-path','failed','pending','manual','wrong-repo','duplicate','missing','skipped-job','wrong-head')){
  $r=New-Runs
  switch($case){
   'wrong-title'{$r[0].display_title='wrong'}
+  'wrong-path'{$r[0].path='.github/workflows/other.yml'}
   'failed'{$r[0].conclusion='failure'}
   'pending'{$r[0].status='in_progress'}
   'manual'{$r[0].event='workflow_dispatch'}
