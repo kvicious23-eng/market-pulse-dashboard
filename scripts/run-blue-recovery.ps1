@@ -1,4 +1,4 @@
-﻿param([string]$RepoPath='C:\MarketPulse')
+param([string]$RepoPath='C:\MarketPulse')
 $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot 'scan-recovery.ps1')
 . (Join-Path $PSScriptRoot 'brand-lifecycle.ps1')
@@ -8,6 +8,7 @@ $ErrorActionPreference='Stop'
 $folder=Join-Path ([Environment]::GetFolderPath('UserProfile')) 'Downloads\MarketPulse'
 . (Join-Path $PSScriptRoot 'competitor-phase.ps1')
 . (Join-Path $PSScriptRoot 'completion-upload.ps1')
+. (Join-Path $PSScriptRoot 'owned-window-observation.ps1')
 $log=Join-Path $RepoPath 'reports\blue-recovery.log'
 $mutex=New-Object Threading.Mutex($false,'Local\MarketPulse.BlueRecoveryPoll');$held=$false
 try {
@@ -88,5 +89,6 @@ try {
   }
   Invoke-CompetitorPhase $RepoPath $folder
   try{Observe-ScheduledPublication $RepoPath}catch{Write-MarketPulseOperationLog $log 'Publication observation unavailable; existing push receipts retained.'}
+  try{Observe-OwnedWindowPublication $RepoPath $folder}catch{Write-MarketPulseOperationLog $log "Owned-window proof unavailable; windows retained."}
 } finally {if($held){$mutex.ReleaseMutex()};$mutex.Dispose()}
 

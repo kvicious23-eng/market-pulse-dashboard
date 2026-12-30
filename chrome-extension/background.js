@@ -1305,7 +1305,7 @@ async function scanAll(scanSlot, recovery=null, primaryRequestId=null, transient
   let accessStop=null;
   const edgeGuard=isEdgeBrowser&&scanSlot&&recovery?createEdgeAccessGuard(recoveryDeadline):null;
   const canStopForAccess=Boolean(scanSlot&&!recovery&&(!/Whale\//.test(navigator.userAgent)||primaryRequestId)&&!isEdgeBrowser);
-  const scanWindowState={windowId:null,anchorTabIds:[]};
+  const scanWindowState={windowId:typeof getOwnedScanWindow==='function'?await getOwnedScanWindow(scanSlot,primaryRequestId||recovery?.runId, recovery?'recovery':'primary'):null,anchorTabIds:[]};
   const progress=async (mtm,stage,total)=>{
     checkRecoveryBudget();
     await withScanTimeout(chrome.storage.local.set({scanProgress:{mtm,stage,completed:results.length,total,startedAt:scanStartedAt,updatedAt:new Date().toISOString()}}),10000,'scan-progress').catch(()=>{});
@@ -2188,9 +2188,30 @@ async function primaryRecoveryState(message) {
     attemptStartedAt:exists?(q.attemptStartedAt||null):null,
     progress:exists?state.scanProgress:null,lastError:exists?state.lastScanError:null};
 }
+async function getOwnedScanWindow(slot,requestId,kind) {
+ try {
+  if(!slot||!/^[a-f0-9]{32}$/.test(requestId||''))return null;
+  const browser=/Whale\//.test(navigator.userAgent)?'whale':isEdgeBrowser?'edge':'chrome';
+  const rows=Object.values(await chrome.storage.session.get(null)).filter(l=>l?.created===true&&!l.adopted&&l.slot===slot&&l.requestId===requestId&&l.kind===kind&&l.browser===browser&&l.extensionId===chrome.runtime.id);
+  if(rows.length!==1)return null;
+  const l=rows[0],t=await chrome.tabs.get(l.tabId);
+  return t.windowId===l.windowId&&t.url===l.anchorUrl&&!t.pendingUrl?l.windowId:null;
+ }catch{return null;}
+}
 let fallbackCatalogPending=false;
 let catalogWriter=null;
 chrome.runtime.onMessage.addListener((message,_sender,sendResponse)=>{
+  if(message?.type==='MP_OWNED_WINDOW_IDLE'){
+    (async()=>{
+      const nonce=message.nonce;
+      if(!/^[a-f0-9]{32}$/.test(nonce||''))return {idle:false};
+      const l=(await chrome.storage.session.get('mpOwnedAnchor:'+nonce))['mpOwnedAnchor:'+nonce];
+      if(!l||l.adopted||l.anchorUrl!==_sender.url||l.tabId!==_sender.tab?.id||l.windowId!==_sender.tab?.windowId||l.slot!==currentScheduledScanSlot())return {idle:false};
+      const s=await chrome.storage.local.get(['running','catalogCommit','competitorPhaseState']);
+      const idle=!activeScanPromise&&!fallbackCatalogPending&&!primaryPendingOperations.size&&!pendingScanSlot&&!queuedSaveRetry&&!catalogWriter?.isBusy()&&!s.running&&!s.catalogCommit&&!s.competitorPhaseState?.running;
+      return {idle,nonce};
+    })().then(sendResponse).catch(()=>sendResponse({idle:false}));return true;
+  }
   if (message?.type==='GET_EXTENSION_HEALTH') {
     sendResponse({competitorSchedule:SCAN_ROUTING_POLICY.competitorSchedule,scanSlots:SCHEDULED_SCAN_TIMES.map(e=>e.slot),catalogSavePolicy:'serialized-commit-v1',competitorResultPolicy:'durable-save-v1',competitorPhasePolicy:'own-pages-then-competitors-v1',productVisitPolicy:'single-pass-v1',workerFailurePolicy:'edge-direct',windowsPrimaryFrom:SCAN_ROUTING_POLICY.windowsPrimary?.from||null,primaryProtocolId:windowsPrimaryProtocol(currentScheduledScanSlot()),workerInstanceId:WORKER_INSTANCE_ID,cadenceExperimentId:'chrome-cadence-week-20261103',version:chrome.runtime.getManifest().version,observerStatus:accessObserverStatus,checkoutObserverStatus,policyId:scanPolicyForSlot(currentScheduledScanSlot()||morningScanSlot()).id,slotOwners:Object.fromEntries(SCHEDULED_SCAN_TIMES.map(entry=>[entry.slot,scanPolicyForSlot(new Date(Date.now()+86400000+9*3600000).toISOString().slice(0,10)+'T'+entry.slot+'+09:00').browser]))});
     return;

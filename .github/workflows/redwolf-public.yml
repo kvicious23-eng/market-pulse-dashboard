@@ -1,4 +1,5 @@
 name: Redwolf Consumer Catalog
+run-name: "MP-REDWOLF:${{ github.event.workflow_run.head_sha || github.sha }}:${{ github.event.workflow_run.id || github.run_id }}"
 
 on:
   workflow_dispatch:
