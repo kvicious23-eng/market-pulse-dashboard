@@ -72,6 +72,10 @@ on:
       - "scripts/supplier-after-edge.ps1"
       - "scripts/test-morning-recovery.*"
       - "scripts/test-edge-profile.ps1"
+      - "scripts/extension-preflight.ps1"
+      - "scripts/run-extension-preflight.ps1"
+      - "scripts/register-extension-preflight.ps1"
+      - "scripts/test-extension-preflight.ps1"
       - "scripts/test-whale-noon.ps1"
       - "scripts/scan-recovery.ps1"
       - "scripts/run-scheduled-scan.ps1"
@@ -347,6 +351,10 @@ jobs:
         if: needs.classify.outputs.mode != 'data'
         shell: powershell
         run: powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ./scripts/test-model-edge.ps1 -FlowSlot "2026-10-28T20:00+09:00"
+      - name: Windows extension preflight
+        if: needs.classify.outputs.mode != 'data'
+        shell: powershell
+        run: powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ./scripts/test-extension-preflight.ps1
       - name: Windows edge-profile
         if: needs.classify.outputs.mode != 'data'
         shell: powershell
