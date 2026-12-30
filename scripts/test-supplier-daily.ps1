@@ -283,3 +283,39 @@ try {
     Write-Output 'Supplier auth diagnostic bridge checks passed.'
   }finally{if(Test-Path $sandbox){Remove-Item -LiteralPath $sandbox -Force -Recurse}}
 }
+
+# Verify the post-publication gate without scheduled tasks or site access.
+& {
+  $sandbox=Join-Path ([IO.Path]::GetTempPath()) ('SupplierPublicationProof-'+[guid]::NewGuid().ToString('N'))
+  $now=[DateTimeOffset]::UtcNow
+  $day=[TimeZoneInfo]::ConvertTime($now,[TimeZoneInfo]::FindSystemTimeZoneById('Korea Standard Time')).ToString('yyyy-MM-dd')
+  $commit='a'*40
+  $queuePath=Join-Path $sandbox 'reports\supplier-daily-queue.json'
+  $receiptPath=Join-Path $sandbox ('reports\deployment-observation-'+$commit+'.json')
+  $queue=[pscustomobject]@{day=$day;status='published';publicationCommit=$commit;requestedAt=$now.AddMinutes(-20).ToString('o')}
+  $receipt=[pscustomobject]@{version=1;commit=$commit;state='pages-verified-by-workflow';conclusion='success';runId='123';confirmedAt=$now.AddMinutes(-10).ToString('o');checkedAt=$now.AddMinutes(-5).ToString('o')}
+  try {
+    Save-SupplierLocalState $queuePath $queue
+    Check (!(Get-SupplierPublicationProof $sandbox $day $now).deploymentVerified) 'Push alone is not deployment'
+    Save-SupplierLocalState $receiptPath $receipt
+    Check ((Get-SupplierPublicationProof $sandbox $day $now).deploymentVerified) 'Valid proof rejected'
+    Check (!(Get-SupplierPublicationProof $sandbox '1999-01-01' $now).deploymentVerified) 'Stale day accepted'
+    $queue.status='pending';Save-SupplierLocalState $queuePath $queue
+    Check (!(Get-SupplierPublicationProof $sandbox $day $now).deploymentVerified) 'Pending accepted'
+    $queue.status='published';Save-SupplierLocalState $queuePath $queue
+    foreach($field in @('commit','state','conclusion','runId','version','confirmedAt','checkedAt')){
+      $old=$receipt.$field;$receipt.$field='invalid';Save-SupplierLocalState $receiptPath $receipt
+      Check (!(Get-SupplierPublicationProof $sandbox $day $now).deploymentVerified) "Bad $field accepted"
+      $receipt.$field=$old
+    }
+    $receipt.checkedAt=$now.AddMinutes(3).ToString('o');Save-SupplierLocalState $receiptPath $receipt
+    Check (!(Get-SupplierPublicationProof $sandbox $day $now).deploymentVerified) 'Future proof accepted'
+    $receipt.checkedAt=$now.AddMinutes(-5).ToString('o');Save-SupplierLocalState $receiptPath $receipt
+    $hash=(Get-FileHash $queuePath).Hash
+    $req=[Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes('{"operation":"daily_status","publicationProofOnly":true}'))
+    $reply=(& (Join-Path $PSScriptRoot 'supplier-daily-bridge.ps1') -RequestBase64 $req -RepoPath $sandbox)|ConvertFrom-Json
+    Check ($reply.deploymentVerified -and $reply.publicationCommit -ceq $commit) 'Native bridge proof failed'
+    Check ((Get-FileHash $queuePath).Hash -eq $hash) 'Proof mutated queue'
+    Write-Output 'Supplier post-publication proof checks passed.'
+  } finally {if(Test-Path $sandbox){Remove-Item -LiteralPath $sandbox -Recurse -Force}}
+}

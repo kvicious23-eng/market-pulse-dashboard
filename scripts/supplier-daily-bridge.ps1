@@ -19,6 +19,11 @@ function Start-PendingSupplierPublication($Queue) {
 try {
   $request=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($RequestBase64)) | ConvertFrom-Json
   $result=@{ok=$false;reason='invalid_operation'}
+  if ($request.operation -eq 'daily_status' -and $request.publicationProofOnly -eq $true) {
+    if($request.handoff -or $request.PSObject.Properties['authDiagnostic']){throw 'Mixed proof request'}
+    Get-SupplierPublicationProof $RepoPath $date $now | ConvertTo-Json -Compress
+    return
+  }
   if ($request.operation -eq 'daily_status' -and $request.PSObject.Properties['authDiagnostic']) {
     $saved=Save-SupplierAuthDiagnostic $RepoPath $request $now
     $result=if($saved){@{ok=$true;status='auth_diagnostic_saved'}}else{@{ok=$false;reason='auth_diagnostic_rejected'}}
