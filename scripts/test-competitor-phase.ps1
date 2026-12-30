@@ -7,6 +7,7 @@ New-Item -ItemType Directory $root -Force|Out-Null
 . (Join-Path $PSScriptRoot 'competitor-phase.ps1')
 $slot='2026-11-04T08:00+09:00';$script:deployed=$false;$script:starts=@();$script:published=0
 function Get-ScanRecoverySlot {return $slot}
+function Get-CompetitorSharedCooldownReason {return $script:sharedCooldownReason}
 function Start-CompetitorPage($Queue,[string]$RepoPath,[string]$Action){$script:starts+=@($Action+'|'+$Queue.browser+'|'+$Queue.requestId)}
 function Get-CompetitorSuccessfulCandidates { @() }
 function Get-BlueDeploymentSuccess([string]$Commit){if($script:deployed){return [pscustomobject]@{at=[DateTimeOffset]::UtcNow.AddMinutes(-5).ToString('o')}};return $null}

@@ -1,4 +1,4 @@
-﻿# Competitor queues share the original slot budget. No primary price file is consumed or overwritten here.
+# Competitor queues share the original slot budget. No primary price file is consumed or overwritten here.
 function Get-CompetitorQueuePath([string]$RepoPath,[string]$Slot){Join-Path $RepoPath ('reports\competitor-phase-'+(Get-ScanSlotKey $Slot)+'.json')}
 function Invoke-CompetitorData([string]$RepoPath,[string]$Mode,[string]$CatalogPath,[string]$QueuePath='',[string]$ResultPath=''){
  $args=@((Join-Path $RepoPath 'scripts\competitor-data.mjs'),$Mode,$RepoPath,$CatalogPath)
@@ -129,7 +129,12 @@ function Get-CompetitorDeploymentSuccess($Queue,[string]$RepoPath,[string]$Folde
  }finally{$lock.ReleaseMutex();$lock.Dispose()}
 }
 
+function Get-CompetitorSharedCooldownReason {
+ . (Join-Path $PSScriptRoot 'price-cooldown.ps1')
+ try {Assert-SharedPriceCooldown;return $null} catch {return $(if($_.Exception.Message -match 'shared-price-cooldown-active'){'shared-price-cooldown-active'}else{'shared-price-cooldown-unavailable'})}
+}
 function Start-CompetitorPage($Queue,[string]$RepoPath,[string]$Action){
+ if($Action -eq 'start'){ $reason=Get-CompetitorSharedCooldownReason;if($reason){throw $reason} }
  . (Join-Path $PSScriptRoot 'browser-profile.ps1')
  $config=switch($Queue.browser){
   'chrome' {@{data='Google\Chrome\User Data';exe='C:\Program Files\Google\Chrome\Application\chrome.exe'}}
@@ -219,8 +224,9 @@ function Invoke-CompetitorPhase([string]$RepoPath,[string]$Folder){
     if(-not (Test-CompetitorIdleAck $ack $q)){Start-CompetitorPage $q $RepoPath 'status';return}
     # Keep actual primary competitor results rather than replacing them by an
     # empty Edge result when the complete own access-check gate blocks Edge.
-    if($q.allOwnAccessCheck -and $q.allOwnAccessCheck.sourceRunId -ceq $q.sourceRunId){
-     $q|Add-Member accessDeferredReason 'all-own-access-check' -Force
+    $sharedReason=Get-CompetitorSharedCooldownReason
+    if($sharedReason -or ($q.allOwnAccessCheck -and $q.allOwnAccessCheck.sourceRunId -ceq $q.sourceRunId)){
+     $q|Add-Member accessDeferredReason $(if($sharedReason){$sharedReason}else{'all-own-access-check'}) -Force
      $q.state='publishing';Write-ScanRecoveryJson $path $q
      Publish-CompetitorResult $q $path $resultPath $RepoPath $Folder;$q.state='uploaded';return
     }
@@ -238,7 +244,8 @@ function Invoke-CompetitorPhase([string]$RepoPath,[string]$Folder){
    $q|Add-Member accessDeferredReason 'all-own-access-check' -Force
   }
   if($q.state -eq 'ready' -and -not $q.accessDeferredReason){
-   $deferred=Get-CompetitorOwnAccessDeferredReason $RepoPath $slot
+   $deferred=Get-CompetitorSharedCooldownReason
+   if(-not $deferred){$deferred=Get-CompetitorOwnAccessDeferredReason $RepoPath $slot}
    if($deferred){$q|Add-Member accessDeferredReason $deferred -Force}
   }
   if(($q.state -eq 'ready' -and $q.accessDeferredReason) -or $q.noTargets -eq $true -or $now -ge [DateTimeOffset]::Parse($q.deadlineAt) -or ($q.state -eq 'ready' -and $now.AddSeconds(75) -ge [DateTimeOffset]::Parse($q.deadlineAt))){
@@ -258,7 +265,7 @@ function Invoke-CompetitorPhase([string]$RepoPath,[string]$Folder){
   }
   if($q.state -in @('starting','collecting')){
    if((Test-CompetitorIdleAck $ack $q) -and $ack.workerRestarted -eq $true){
-    if($q.attempt -eq 'primary'){
+    if($q.attempt -eq 'primary' -and -not (Get-CompetitorSharedCooldownReason)){
      $q.requestId=[guid]::NewGuid().ToString('N');$q.browser='edge';$q.attempt='edge';$q|Add-Member saveAttempts 0 -Force;$q.state='ready';return
     }
     # Edge is the final attempt. Its bound idle/restarted proof is terminal,

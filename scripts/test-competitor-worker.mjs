@@ -5,7 +5,7 @@ const edgeGuard=background.slice(background.indexOf('function createEdgeAccessGu
 const source=readTestFile('chrome-extension/competitor-worker.js','utf8'),policy=readTestFile('chrome-extension/scan-policy.js','utf8'),models=readTestFile('chrome-extension/competitor-models.js','utf8');
 const start=Date.parse('2026-11-04T08:35:00+09:00'),slot='2026-11-04T08:00+09:00';
 const targets=[1,2].map(i=>({brand:'Competitor',mtm:'CP-'+i,productId:String(i),itemId:String(i+10),vendorItemId:String(i+20),url:`https://www.coupang.com/vp/products/${i}?itemId=${i+10}&vendorItemId=${i+20}`,competitorKey:`${i}-${i+10}-${i+20}`}));
-async function run(browser,{blocked=false,budget=false,failed=false,saveFails=false,latePrice=false,mismatch=false,manual=false,edgeStatuses=null,priorRetryAfter=null}={}){
+async function run(browser,{blocked=false,budget=false,failed=false,saveFails=false,latePrice=false,mismatch=false,manual=false,edgeStatuses=null,priorRetryAfter=null,sharedStore=null}={}){
  let clock=start,opens=0,clicks=0,resultWrites=0;const timers=new Map();let nextTimer=0,livenessCalls=0;const removed=[],files=[],writes=[],state={products:['untouched'],lastResult:{primary:true},lastRunSlot:slot};
  class Clock extends Date{constructor(...args){super(...(args.length?args:[clock]));}static now(){return clock;}}
   if(priorRetryAfter)state.edgePriceRetryAfter=priorRetryAfter;
@@ -21,6 +21,8 @@ async function run(browser,{blocked=false,budget=false,failed=false,saveFails=fa
   isConfirmedAccessDenied:r=>r.reason==='access-check',accessDiagnosticTabs:new Map(),
   chrome:{runtime:{getURL:p=>'extension://'+p,getManifest:()=>({version:'1.9.66'}),getPlatformInfo:async()=>{livenessCalls++;}},storage:{local:{get:async()=>state,set:async v=>{writes.push(v);Object.assign(state,v);}}},downloads:{download:async options=>{if(options.filename.endsWith('-result.json')&&saveFails&&resultWrites++===0)throw Error('synthetic-file-failure');files.push({filename:options.filename,value:JSON.parse(decodeURIComponent(options.url.split(',')[1]))});return files.length;}},tabs:{remove:async id=>removed.push(id)}},
   fetch:async()=>({ok:true,json:async()=>q})};
+ if(sharedStore){c.chrome.runtime.sendNativeMessage=async(_host,q)=>{if(sharedStore.fail)throw Error('unavailable');if(q.op==='extend')sharedStore.until=Math.max(sharedStore.until||0,q.untilMs);return {version:1,ok:true,untilMs:sharedStore.until||0,nowMs:clock};};vm.runInNewContext(readTestFile('chrome-extension/shared-price-cooldown.js','utf8'),c);}
+ else {c.SharedPriceCooldown={assert:async()=>{},observe:async()=>0};c.isSharedPriceCooldownError=error=>/shared-price-cooldown-(active|unavailable)/.test(String(error));}
  vm.runInNewContext(models+'\n'+policy+'\n'+edgeGuard+'\n'+source+'\nthis.run=runCompetitorCollection;this.load=loadCompetitorRequest;',c);
  assert.equal((await c.load(q.requestId)).requestId,q.requestId);
  await c.run(q);
@@ -61,3 +63,17 @@ assert.equal(expired.opens,2);
 const deniedEdge=await run('edge',{edgeStatuses:[403,403,200]});
 assert.equal(deniedEdge.opens,2);assert.equal(deniedEdge.result.stoppedReason,'edge-confirmed-denial-limit');assert.equal(deniedEdge.result.results.length,2);
 console.log('Three-browser dedicated phase, primary file/catalogue/state isolation, one checkout per target, bounded budgets, direct access-stop and request identity passed.');
+
+for(const writer of ['chrome','whale','edge']){
+ const sharedStore={until:0};
+ const hit=await run(writer,{sharedStore,edgeStatuses:[429,200,200]});
+ assert.equal(hit.opens,1);assert.equal(hit.clicks,0);
+ assert.equal(hit.result.stoppedReason,'shared-price-cooldown-active');assert.equal(hit.result.unattemptedKeys.length,2);
+ for(const reader of ['chrome','whale','edge']){
+   const stopped=await run(reader,{sharedStore});
+   assert.equal(stopped.opens,0);assert.equal(stopped.result.unattemptedKeys.length,2);assert.equal(stopped.result.completed,0);
+ }
+}
+const bad=await run('chrome',{sharedStore:{fail:true}});
+assert.equal(bad.opens,0);assert.equal(bad.result.stoppedReason,'shared-price-cooldown-unavailable');
+console.log('Actual competitor collector: all browser permutations, no opens/checkout on active or unavailable, unattempted separation passed.');

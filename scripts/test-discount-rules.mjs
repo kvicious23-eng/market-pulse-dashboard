@@ -16,7 +16,7 @@ const scheduleScript=readTestFile("scripts/set-local-schedule.ps1","utf8");
 const dashboard=readTestFile("dist/app.js","utf8");
 const lenovoRefresh=readTestFile("scripts/update-market-data.mjs","utf8");
 const acerRefresh=readTestFile("scripts/update-acer-data.mjs","utf8");
-assert.equal(manifest.version,"1.9.92");
+assert.equal(manifest.version,"1.9.93");
 // DOM string tables include attributes/CSS/URLs; only rendered text is evidence.
 const debugContext={};
 vm.runInNewContext(source.slice(source.indexOf('function debuggerSnapshotStrings('),source.indexOf('\nasync function captureDebuggerText('))+';this.snapshot=debuggerSnapshotStrings;',debugContext);
@@ -84,7 +84,7 @@ assert.ok(openTabStart>=0&&openTabEnd>openTabStart,"window recovery helper was n
 const createdTabs=[];
 const windowState={windowId:null,anchorTabIds:[]};
 let openedWindows=0;
-const tabContext={Number,Error,withTabEditRetry:operation=>operation(),withScanTimeout:promise=>promise,
+const tabContext={SharedPriceCooldown:{assert:async()=>{}},Number,Error,withTabEditRetry:operation=>operation(),withScanTimeout:promise=>promise,
   chrome:{tabs:{
     create:async spec=>{createdTabs.push(spec);if(createdTabs.length===1) throw new Error('No current window');return {id:20+createdTabs.length};},
     query:async()=>[{id:15}]

@@ -1,4 +1,4 @@
-importScripts('scan-policy.js','checkout-diagnostics.js','competitor-models.js','competitor-worker.js','catalog-commit.js','catalog-sync.js');
+importScripts('shared-price-cooldown.js','scan-policy.js','checkout-diagnostics.js','competitor-models.js','competitor-worker.js','catalog-commit.js','catalog-sync.js');
 const WORKER_INSTANCE_ID=(globalThis.crypto?.randomUUID?.()||String(Date.now())+'-'+Math.random()).replaceAll('-','');
 const TARGETS = [
   {brand:'Lenovo',category:'Notebook',mtm:'83N30037KR',productId:'9235110727',itemId:'27303279355',vendorItemId:'95415897534',srp:1109000,enabled:true,url:'https://www.coupang.com/vp/products/9235110727?itemId=27303279355&vendorItemId=95415897534'},
@@ -136,6 +136,7 @@ async function ensureWhaleTabViewport(tabId) {
 async function openScanTab(url,stage,windowState) {
   if(/Whale\//.test(globalThis.navigator?.userAgent||''))await prepareWhaleScanWindow(windowState);
   const create=async()=>{
+    await SharedPriceCooldown.assert();
     const tab=await withScanTimeout(withTabEditRetry(()=>chrome.tabs.create({
     url,active:true,...(Number.isInteger(windowState.windowId)?{windowId:windowState.windowId}:{})
   })),15000,stage);
@@ -193,7 +194,7 @@ function safeAccessHeaders(headers) {
     const name=String(header.name||'').toLowerCase(),value=String(header.value||'').trim();
     if(name==='server'&&/^(?:AkamaiGHost|nginx|cloudfront|cloudflare|envoy|Apache)(?:\/[\d.]+)?$/i.test(value))safe.server=value;
     if(name==='retry-after') {
-      if(/^\d{1,6}$/.test(value))safe.retryAfterSeconds=Number(value);
+      if(/^\d+$/.test(value)){const n=Number(value);if(Number.isSafeInteger(n))safe.retryAfterSeconds=n;else safe.retryAfterInvalid=true;}
       else if(/^(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun), \d{2} [A-Za-z]{3} \d{4} \d{2}:\d{2}:\d{2} GMT$/.test(value)&&Number.isFinite(Date.parse(value)))safe.retryAfterDate=new Date(value).toISOString();
     }
     if(name==='x-cache'&&/^(?:Hit|Miss|Error|RefreshHit) from cloudfront$/i.test(value))safe.cache=value;
@@ -345,7 +346,7 @@ async function saveAccessStopProof(proof) {
 
 async function saveAccessDiagnosticArchive(payload) {
   const relevant=payload.results.some(row=>row.accessDiagnostics?.some(attempt=>attempt.reason==='access-check'||attempt.reason==='product-identifiers-mismatch'||attempt.diagnostic?.page?.marker||attempt.diagnostic?.responses?.some(response=>response.event==='error'||response.status===403||response.status===429||response.status>=500)))
-    ||payload.recovery?.reason==='access-check';
+    ||payload.recovery?.reason==='access-check'||/shared-price-cooldown-(active|unavailable)/.test(String(payload.stopReason));
   if(!relevant)return 'not-needed';
   const archive={version:1,browser:payload.browser,extensionVersion:payload.extensionVersion,runId:payload.runId,
     scanSlot:payload.scanSlot,startedAt:payload.startedAt,completedAt:payload.completedAt,
@@ -1201,12 +1202,17 @@ async function scanCoupangTab(tabId,target) {
   if(viewport)scan.viewport=viewport;
   if(accessDiagnosticTabs.has(tabId))scan.accessDiagnostic=await captureAccessDiagnostic(tabId);
   classifyAccessFailure(scan);
+  if(scan.accessDiagnostic&&await SharedPriceCooldown.observe(scan.accessDiagnostic)>Date.now()){
+    if(scan.ok){scan.ok=false;scan.reason='access-check';scan.accessCheckDetail='shared-cooldown-observed';}
+    return scan;
+  }
   if (!scan.ok||scan.cardBenefitStatus!=='partial') return scan;
   const beforePopup=await chrome.scripting.executeScript({
     target:{tabId,allFrames:true},func:snapshotCardDetailText,args:[target.productId,target.itemId,target.vendorItemId]
   });
   const beforeTexts=[...new Set((beforePopup||[]).flatMap(frame=>frame?.result?.texts||[]))];
   const beforeUrl=(await chrome.tabs.get(tabId)).url;
+  await SharedPriceCooldown.assert();
   const click=await dispatchTrustedClickAndCapture(tabId,target);
   scan.cardTargetDiagnostic=click.targetDiagnostic||null;
   if(click.point)scan.cardClickPoint=click.point;
@@ -1220,6 +1226,7 @@ async function scanCoupangTab(tabId,target) {
     &&beforeLocation.searchParams.get('vendorItemId')===afterLocation.searchParams.get('vendorItemId');
   if (!sameProduct) {
     scan.cardInteractionStatus='navigation-blocked';
+    await SharedPriceCooldown.assert();
     await withTabEditRetry(()=>chrome.tabs.update(tabId,{url:beforeUrl}));
     await waitForComplete(tabId);
     return scan;
@@ -1277,6 +1284,7 @@ async function scanAll(scanSlot, recovery=null, primaryRequestId=null, transient
   const scanStartedAt = new Date().toISOString();
   const runId=recovery?.runId||crypto.randomUUID().replaceAll('-','');
   const results = [];
+  let cooldownTargets=[];
   const cadence=chromeCadencePolicy(scanSlot,isEdgeBrowser?'edge':/Whale\//.test(navigator.userAgent)?'whale':'chrome',recovery,primaryRequestId,transientTargets);
   const cadenceMetrics={productOperations:0,checkoutOperations:0,waits:[],first403:null};
   const cadenceWait=async()=>{
@@ -1318,6 +1326,8 @@ async function scanAll(scanSlot, recovery=null, primaryRequestId=null, transient
     const catalogErrors=validateProductCatalog(configuredTargets);
     if(catalogErrors.length) throw new Error(`product-catalog-invalid:${catalogErrors.join(',')}`);
     const targets=configuredTargets.filter(x=>x.enabled!==false).map(product=>Object.fromEntries(Object.entries(product).filter(([key])=>!['skuid','productcode','상품코드'].includes(key.replace(/[\s_]/g,'').toLowerCase()))));
+    cooldownTargets=targets;
+    await SharedPriceCooldown.assert();
     // A start witness contains the pinned catalogue, never partial prices or SKUIDs.
     // Download completion precedes the first product so the Windows watchdog can
     // distinguish a started collection from an absent/disabled extension.
@@ -1331,6 +1341,7 @@ async function scanAll(scanSlot, recovery=null, primaryRequestId=null, transient
       await waitForScanDownload(witnessDownload,primaryRequestId?primaryWitnessFilename(scanSlot,primaryRequestId,/Whale\//.test(navigator.userAgent)?'whale':'chrome'):'MarketPulse/scan-start.json');
     }
     for (const target of targets) {
+      await SharedPriceCooldown.assert();
       if(edgeGuard&&!await edgeGuard.beforeNext())break;
       checkRecoveryBudget();
       let tab,edgeObserved=false;
@@ -1345,9 +1356,11 @@ async function scanAll(scanSlot, recovery=null, primaryRequestId=null, transient
         const result={...target, ...priceScan, checkedAt:new Date().toISOString()};
         if(priceScan.accessDiagnostic){result.accessDiagnostics=[{phase:'initial',reason:priceScan.reason||'ok',diagnostic:priceScan.accessDiagnostic}];delete result.accessDiagnostic;}
         note403(result,results.length+1);
+        const sharedUntil=await SharedPriceCooldown.observe(result.accessDiagnostics?.at(-1)?.diagnostic);
         if(canStopForAccess&&isConfirmedAccessDenied(result)) {
           results.push(result);accessStop=result;break;
         }
+        if(sharedUntil>Date.now()){results.push(result);throw Error('shared-price-cooldown-active');}
         if(edgeGuard){await edgeGuard.observe(result);edgeObserved=true;}
         if(result.ok&&!edgeGuard?.stop) {
           try {
@@ -1356,14 +1369,20 @@ async function scanAll(scanSlot, recovery=null, primaryRequestId=null, transient
             const trace=createCheckoutTrace();result.checkoutDiagnostic=trace.data;
             Object.assign(result,await withScanTimeout(collectCheckoutDiscountsForTarget(target,scanWindowState,trace,tab),90000,`checkout:${target.mtm}`));
           } catch(error) {
+            if(isSharedPriceCooldownError(error)){results.push(result);throw error;}
             Object.assign(result,{checkoutDiscountStatus:'missing',checkoutDiscountReason:String(error),checkoutCouponDiscount:null,checkoutCouponSource:null,wowInstantDiscount:null,wowCouponDiscount:null});
           }
         }
         results.push(result);
       } catch (error) {
+        if(isSharedPriceCooldownError(error)){
+          if(tab?.id&&!results.some(r=>String(r.itemId)===String(target.itemId)))results.push({...target,ok:false,reason:String(error),checkedAt:new Date().toISOString(),accessDiagnostics:[{phase:'initial',reason:'access-check',diagnostic:await captureAccessDiagnostic(tab.id)}]});
+          throw error;
+        }
         const failed={...target,ok:false,reason:String(error),checkedAt:new Date().toISOString()};
         if(tab?.id&&accessDiagnosticTabs.has(tab.id))failed.accessDiagnostics=[{phase:'initial',reason:'browser-error',diagnostic:await captureAccessDiagnostic(tab.id)}];
         results.push(failed);
+        if(await SharedPriceCooldown.observe(failed.accessDiagnostics?.at(-1)?.diagnostic)>Date.now())throw Error('shared-price-cooldown-active');
       } finally {
         if (tab?.id) accessDiagnosticTabs.delete(tab.id);
         if (tab?.id) await withScanTimeout(closeChildTabs(tab.id),15000,`child-close:${target.mtm}`).catch(()=>{});
@@ -1377,6 +1396,7 @@ async function scanAll(scanSlot, recovery=null, primaryRequestId=null, transient
     // Retry blocked pages after the full pass. Processing the other targets
     // creates cooldown time without a long idle timer that Chrome may stop.
     for (const result of results.filter(x=>!accessStop && !edgeGuard?.stop && !x.accessPolicyDeferred && !x.ok && x.reason==='access-check')) {
+      await SharedPriceCooldown.assert();
       if(edgeGuard&&!await edgeGuard.beforeNext())break;
       checkRecoveryBudget();
       let retryTab;
@@ -1401,7 +1421,9 @@ async function scanAll(scanSlot, recovery=null, primaryRequestId=null, transient
          if(attempts.length)result.accessDiagnostics=attempts.slice(-2);
          delete result.accessDiagnostic;
          note403(result,results.indexOf(result)+1);
+         const sharedUntil=await SharedPriceCooldown.observe(result.accessDiagnostics?.at(-1)?.diagnostic);
          if(canStopForAccess&&isConfirmedAccessDenied(result)){accessStop=result;break;}
+         if(sharedUntil>Date.now())throw Error('shared-price-cooldown-active');
          if(edgeGuard)await edgeGuard.observe(result);
          if (result.ok&&!edgeGuard?.stop) {
            cadenceMetrics.checkoutOperations++;
@@ -1409,10 +1431,12 @@ async function scanAll(scanSlot, recovery=null, primaryRequestId=null, transient
            Object.assign(result,await withScanTimeout(collectCheckoutDiscountsForTarget(result,scanWindowState,trace,retryTab),90000,`retry-checkout:${result.mtm}`));
          }
        } catch (error) {
+         if(isSharedPriceCooldownError(error))throw error;
          if(retryTab?.id&&accessDiagnosticTabs.has(retryTab.id))result.accessDiagnostics=[...(result.accessDiagnostics||[]),{phase:'retry',reason:'browser-error',diagnostic:await captureAccessDiagnostic(retryTab.id)}].slice(-2);
          result.retryStatus='browser-error';
          result.retryCheckedAt=new Date().toISOString();
          result.retryError=error?.name||'unknown';
+         if(await SharedPriceCooldown.observe(result.accessDiagnostics?.at(-1)?.diagnostic)>Date.now())throw Error('shared-price-cooldown-active');
       } finally {
         if (retryTab?.id) accessDiagnosticTabs.delete(retryTab.id);
         if (retryTab?.id) await withScanTimeout(closeChildTabs(retryTab.id),15000,`retry-child-close:${result.mtm}`).catch(()=>{});
@@ -1478,6 +1502,11 @@ async function scanAll(scanSlot, recovery=null, primaryRequestId=null, transient
       scanProgress:{mtm:null,stage:'complete',completed:targets.length,total:targets.length,startedAt:scanStartedAt,updatedAt:new Date().toISOString()}
     });
   } catch(error) {
+    if(isSharedPriceCooldownError(error)){
+      const at=new Date().toISOString(),seen=new Set(results.map(row=>String(row.itemId)));
+      const notAttempted=cooldownTargets.filter(row=>!seen.has(String(row.itemId))).map(row=>({...row,ok:false,notAttempted:true,notAttemptedAt:at}));
+      await saveAccessDiagnosticArchive({browser:isEdgeBrowser?'edge':/Whale\//.test(navigator.userAgent)?'whale':'chrome',extensionVersion:chrome.runtime.getManifest().version,runId,scanSlot,primaryRequestId,startedAt:scanStartedAt,completedAt:at,targetCount:cooldownTargets.length,stopReason:String(error),results:[...results,...notAttempted]});
+    }
     await chrome.storage.local.set({lastScanError:String(error),lastScanErrorAt:new Date().toISOString()});
     throw error;
   } finally {
@@ -1850,6 +1879,7 @@ async function collectCheckoutDiscountsForTarget(target,windowState=null,trace=c
   try {
     // Normal and access-retry scans lend their already scanned product tab.
     // Standalone diagnostics alone create/own a tab. Never reopen on failure.
+    await SharedPriceCooldown.assert();
     if(ownsProductTab) {
       if(/Whale\//.test(globalThis.navigator?.userAgent||''))await prepareWhaleScanWindow(windowState);
       tab=await checkoutDiagnosticStep(trace,'open',()=>withTabEditRetry(()=>chrome.tabs.create({url:target.url,active:true,...(Number.isInteger(windowState.windowId)?{windowId:windowState.windowId}:{})})),15000);
@@ -1871,6 +1901,7 @@ async function collectCheckoutDiscountsForTarget(target,windowState=null,trace=c
     const settleState=settled?.[0]?.result;
     checkoutViewport=settleState?.viewport||null;
     if(!settleState?.ok)return {checkoutDiscountStatus:'missing',checkoutDiscountReason:settleState?.reason||'buy-now-layout-unconfirmed',checkoutCouponDiscount:null,checkoutCouponSource:null,wowInstantDiscount:null,wowCouponDiscount:null,...checkoutTabEvidence(),checkoutViewport:settleState?.viewport||null};
+    await SharedPriceCooldown.assert();
     const entered=await checkoutDiagnosticStep(trace,'entry',()=>chrome.scripting.executeScript({
       target:{tabId:tab.id},func:enterCheckoutDiagnostic,args:[target.productId,target.itemId,target.vendorItemId,true,trace.data.attemptId]
     }),30000);
@@ -1990,6 +2021,9 @@ async function collectCheckoutDiscountsForTarget(target,windowState=null,trace=c
     if(checkoutTab?.id&&checkoutTab.id!==tab?.id) await withScanTimeout(chrome.tabs.remove(checkoutTab.id),15000,`checkout-child-close:${target.mtm}`).catch(()=>{});
     if(ownsProductTab&&tab?.id) await withScanTimeout(chrome.tabs.remove(tab.id),15000,`checkout-close:${target.mtm}`).catch(()=>{});
     trace.finish();
+    const restrictions=await Promise.all(trace.cooldownWrites||[]);
+    if(restrictions.some(r=>r.error))throw Error('shared-price-cooldown-unavailable');
+    if(restrictions.some(r=>r.until>Date.now()))throw Error('shared-price-cooldown-active');
   }
 }
 

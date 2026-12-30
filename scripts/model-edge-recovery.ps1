@@ -168,6 +168,8 @@ function Invoke-ModelEdgeRecovery([string]$SourcePath,[string]$Slot,[string]$Fol
       if(-not (Test-Path $paths.source) -or (Get-FileHash $paths.source -Algorithm SHA256).Hash.ToLowerInvariant() -cne $hash){throw 'Model recovery source archive changed.'}
       Assert-ScanCatalog ([pscustomobject]@{products=$eligible}) @($receipt.targets)
     } else {
+      . (Join-Path $PSScriptRoot 'price-cooldown.ps1')
+      Assert-SharedPriceCooldown
       if([IO.Path]::GetFullPath($SourcePath) -cne [IO.Path]::GetFullPath($paths.source)){
         $tmp=$paths.source+'.tmp';New-Item -ItemType Directory (Split-Path $tmp) -Force|Out-Null
         Copy-Item -LiteralPath $SourcePath -Destination $tmp;Move-Item -LiteralPath $tmp -Destination $paths.source -Force
@@ -190,11 +192,15 @@ function Invoke-ModelEdgeRecovery([string]$SourcePath,[string]$Slot,[string]$Fol
         $request=[pscustomobject]@{version=1;browser='edge';scope='models';scanSlot=$Slot;runId=$receipt.runId;products=$targets;recovery=$receipt}
         Write-ModelEdgeJson (Join-Path $RepoPath ('chrome-extension\runtime\model-edge-'+$receipt.runId+'.json')) $request
         $url="chrome-extension://$($profiles[0].Id)/fallback.html?scope=models&slot=$([uri]::EscapeDataString($Slot))&runId=$($receipt.runId)"
+        Assert-SharedPriceCooldown
         Start-Process -FilePath $exe -ArgumentList @("--profile-directory=`"$($profiles[0].Profile)`"",'--new-window',$url)
         Write-Host "Model Edge recovery started: $($targets.Count) of $(@($base.results).Count); source=$($base.browser)/$($base.runId); edge=$($receipt.runId)."
       } catch {
-        $receipt.state='failed';$receipt|Add-Member failureKind 'launch-or-budget-failed' -Force
+        $blocked=$_.Exception.Message -match '^shared-price-cooldown-(active|unavailable)$'
+        $receipt.state='failed';$receipt|Add-Member failureKind $(if($blocked){$_.Exception.Message}else{'launch-or-budget-failed'}) -Force
+        if($blocked){$receipt|Add-Member unattemptedItemIds @($targets|ForEach-Object {[string]$_.itemId}) -Force}
         Write-ModelEdgeJson $paths.receipt $receipt
+        if($blocked){throw}
       }
     }
     while($receipt.state -eq 'started') {

@@ -49,11 +49,13 @@ async function runCompetitorCollection(q){
   const expired=()=>Date.now()>=Date.parse(q.deadlineAt);
   try{
     await chrome.storage.local.set({competitorPhaseState:state});await saveCompetitorReceipt(q,'start',state);
+    await SharedPriceCooldown.assert();
     if(q.browser==='edge'){
       try{await assertEdgePriceRetryAfter();}
       catch(error){stoppedReason='edge-retry-after-active';throw error;}
     }
     for(const t of q.targets){
+      await SharedPriceCooldown.assert();
       if(edgeGuard&&!await edgeGuard.beforeNext()){stoppedReason=edgeGuard.stop.reason;break;}
       if(Date.now()+75000>=Date.parse(q.deadlineAt)){stoppedReason='budget';break;}
       let tab,edgeObserved=false;
@@ -64,6 +66,8 @@ async function runCompetitorCollection(q){
         const row={...t,...await withScanTimeout(scanCoupangTab(tab.id,t),90000,'competitor-price'),checkedAt:new Date().toISOString()};
         if(expired()){stoppedReason='budget';break;}
         if(row.accessDiagnostic){row.accessDiagnostics=[{phase:'initial',reason:row.reason||'ok',diagnostic:row.accessDiagnostic}];delete row.accessDiagnostic;}
+        const sharedUntil=await SharedPriceCooldown.observe(row.accessDiagnostics?.at(-1)?.diagnostic);
+        if(sharedUntil>Date.now()){results.push(row);stoppedReason='shared-price-cooldown-active';break;}
         if(q.browser!=='edge'&&isConfirmedAccessDenied(row)) {results.push(row);stoppedReason='access-check';break;}
         if(edgeGuard){await edgeGuard.observe(row);edgeObserved=true;}
         if(row.ok&&!edgeGuard?.stop&&!expired()){
@@ -72,7 +76,7 @@ async function runCompetitorCollection(q){
         }
         if(expired()){stoppedReason='budget';break;}
         row.checkedAt=new Date().toISOString();results.push(row);
-      }catch(error){if(expired()){stoppedReason='budget';break;}results.push({...t,ok:false,reason:String(error),checkedAt:new Date().toISOString()});}
+      }catch(error){if(isSharedPriceCooldownError(error)){stoppedReason=String(error).includes('active')?'shared-price-cooldown-active':'shared-price-cooldown-unavailable';if(tab?.id)results.push({...t,ok:false,reason:stoppedReason,checkedAt:new Date().toISOString(),accessDiagnostics:[{phase:'initial',reason:'access-check',diagnostic:await captureAccessDiagnostic(tab.id)}]});break;}if(expired()){stoppedReason='budget';break;}const failed={...t,ok:false,reason:String(error),checkedAt:new Date().toISOString()};if(tab?.id&&accessDiagnosticTabs.has(tab.id))failed.accessDiagnostics=[{phase:'initial',reason:'browser-error',diagnostic:await captureAccessDiagnostic(tab.id)}];results.push(failed);if(await SharedPriceCooldown.observe(failed.accessDiagnostics?.at(-1)?.diagnostic)>Date.now()){stoppedReason='shared-price-cooldown-active';break;}}
       finally{
         if(tab?.id){accessDiagnosticTabs.delete(tab.id);await withScanTimeout(chrome.tabs.remove(tab.id),5000,'competitor-close').catch(()=>{});}
       }
@@ -82,9 +86,9 @@ async function runCompetitorCollection(q){
       const delay=q.browser==='chrome'&&chromeCadencePolicy(q.scanSlot,'chrome').delayMs===40000?40000:20000;
       for(let remaining=Math.min(delay,Math.max(0,Date.parse(q.deadlineAt)-Date.now()));remaining>0;){const step=Math.min(20000,remaining);await wait(step);remaining-=step;await chrome.runtime.getPlatformInfo();}
     }
-  }catch(error){state.error=String(error);state.errorSource='worker';stoppedReason=stoppedReason||'worker-error';}
+  }catch(error){state.error=String(error);state.errorSource='worker';stoppedReason=stoppedReason||(isSharedPriceCooldownError(error)?(String(error).includes('active')?'shared-price-cooldown-active':'shared-price-cooldown-unavailable'):'worker-error');}
   try{
-    const value={...state,running:false,terminal:true,completed:results.length,completedAt:new Date().toISOString(),stoppedReason,...(edgeGuard?.stop?{edgeAccessStop:edgeGuard.stop}:{}),results};
+    const value={...state,running:false,terminal:true,completed:results.length,completedAt:new Date().toISOString(),stoppedReason,...(edgeGuard?.stop?{edgeAccessStop:edgeGuard.stop}:{}),...(stoppedReason?.startsWith('shared-price-cooldown-')?{unattemptedKeys:q.targets.filter(t=>!results.some(r=>r.competitorKey===t.competitorKey)).map(t=>t.competitorKey)}:{}),results};
     await persistCompetitorResult(q,value);
   }
   finally{
