@@ -1,5 +1,12 @@
 # Market Pulse — 현재 상태 (CURRENT_STATE)
 
+## 2026-12-30 16:18 KST - Stage 3 conditional release candidate, not yet deployed
+- User approved shared Retry-After cooldown integration. PR.md records current status and QA_STAGE3_SHARED_COOLDOWN_20261230.md records actual browser probe evidence.
+- Production base f64ec2a723e92cd2fdb81b9acb75df56ced21bc2, 15:00 own and competitor publications terminal, 8 task definitions and protected file hashes captured. Prior candidate c65956f exact diagnostic CI 52680805624 Windows43/43 and Ubuntu12/12 successful; latest-base exact CI required.
+- Price 1.9.93 candidate; production 1.9.91 and Supplier 0.1.39 until actual verified registration. No live native registration or operational deployment yet. No claim of natural 403 or recovery success.
+- Further approved work: MP-owned window lifecycle and stop redundant Supplier logins after verified same-day inventory deployment; separate changes and CI, not included in this candidate.
+
+
 
 ## 2026-12-28 — Stage 3 isolated integration (approved; not deployed)
 - Approval: 2026-12-28, isolated integration/testing only; no operating main merge, push, deployment, browser reload, scheduler, catalog, identifiers, data or queue/budget modification. HOST startup 22:14 KST; local/remote clean main base 90b431368a6e01084ea1a12a014a8aa1ab4f8713; prior stage 3 source 3d4f6c7 was not applied directly. New worktree structural-integration-20261228 and branch audit/structural-integration-20261228; three functional commits separately cherry-picked fd22b3b, 682abae, 5123f4f, no conflicts; updated docs here, not on main.
