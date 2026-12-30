@@ -182,3 +182,25 @@ function Publish-SupplierDailyMetrics {
   }
   } finally {$publicationLock.ReleaseMutex();$publicationLock.Dispose()}
 }
+
+# A pushed queue alone is not evidence of deployment. Reuse the existing
+# read-only Blue observation receipt, without making any new API call.
+function Get-SupplierPublicationProof([string]$RepoPath,[string]$Day,[DateTimeOffset]$Now) {
+  $result=@{ok=$true;day=$Day;status='not_queued';deploymentVerified=$false}
+  try {
+    $queue=Read-SupplierLocalState (Join-Path $RepoPath 'reports\supplier-daily-queue.json')
+    if(!$queue -or $queue.day -cne $Day){return $result}
+    $result.status=[string]$queue.status
+    if($queue.status -cne 'published' -or $queue.publicationCommit -cnotmatch '^[a-f0-9]{40}$'){return $result}
+    $commit=[string]$queue.publicationCommit
+    $receipt=Read-SupplierLocalState (Join-Path $RepoPath ('reports\deployment-observation-'+$commit+'.json'))
+    if(!$receipt -or $receipt.version -ne 1 -or $receipt.commit -cne $commit -or $receipt.state -cne 'pages-verified-by-workflow' -or $receipt.conclusion -cne 'success' -or [string]$receipt.runId -notmatch '^[1-9][0-9]*$'){return $result}
+    $requested=[DateTimeOffset]::Parse([string]$queue.requestedAt)
+    $confirmed=[DateTimeOffset]::Parse([string]$receipt.confirmedAt)
+    $checked=[DateTimeOffset]::Parse([string]$receipt.checkedAt)
+    if($confirmed -lt $requested -or $checked -lt $confirmed -or $checked -gt $Now){return $result}
+    $result.deploymentVerified=$true
+    $result.publicationCommit=$commit
+    return $result
+  } catch {return @{ok=$false;day=$Day;status='proof_unavailable';deploymentVerified=$false}}
+}

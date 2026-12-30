@@ -192,3 +192,18 @@ console.log('Batch retry: exact KST windows, stale-only grant, new download isol
   assert.match(supplier,/premiumRunning:premium\.running/);
   console.log('Maintenance diagnostics: initial read rejection, save ordering, cleanup rejection, read-only timeout/late result, non-overlap, fail-closed health and unchanged terminal state passed.');
 }
+
+{
+  const {supplierPublicationComplete}=await import('../supplier-hub-extension/daily-csv-core.mjs');
+  const day='2026-12-30', proof={ok:true,day,status:'published',deploymentVerified:true,publicationCommit:'a'.repeat(40)};
+  for(const browser of ['chrome','edge']){
+    assert.equal(supplierPublicationComplete(proof,day),true,browser);
+    for(const patch of [{ok:false},{day:'2026-12-29'},{status:'pending'},{deploymentVerified:false},{publicationCommit:'invalid'}])
+      assert.equal(supplierPublicationComplete({...proof,...patch},day),false,browser);
+    assert.equal(supplierPublicationComplete(undefined,day),false,browser);
+    assert.equal(supplierPublicationComplete(proof,'2026-12-31'),false,browser);
+  }
+  assert.match(supplier,/if\(supplierPublicationComplete\(proof,day\)\)return;\s*if\(supplierBrowser===/);
+  assert.match(supplier,/message\.type==='CHECK'\)\s*\{const result=await connector\.check\(\)/);
+  console.log('Post-publication scheduled authentication gate: proved, pending, missing, next-day and manual behavior passed.');
+}

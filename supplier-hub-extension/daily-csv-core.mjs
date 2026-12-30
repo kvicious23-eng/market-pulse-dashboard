@@ -188,3 +188,9 @@ export class DailyCsv {
     }
   }
 }
+
+// Only an exact same-day deployment receipt permits skipping scheduled auth.
+export function supplierPublicationComplete(reply,day) {
+  return reply?.ok===true && reply.day===day && reply.status==='published' &&
+    reply.deploymentVerified===true && /^[a-f0-9]{40}$/.test(reply.publicationCommit||'');
+}
