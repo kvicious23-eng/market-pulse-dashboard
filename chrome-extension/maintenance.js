@@ -4,6 +4,18 @@ async function maintenanceTimeout(promise,ms=10000) {
   try {return await Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('maintenance-timeout')),ms);})]);}
   finally {clearTimeout(timer);}
 }
+// Read-only native health receipt; no product requests and no cooldown mutation.
+async function readMaintenanceSharedCooldown() {
+  const proof={sharedCooldownReady:false,sharedCooldownNativePermission:false,sharedCooldownUntilMs:null,sharedCooldownHostNowMs:null};
+  try {
+    proof.sharedCooldownNativePermission=await maintenanceTimeout(chrome.permissions.contains({permissions:['nativeMessaging']}));
+    if(!proof.sharedCooldownNativePermission)return proof;
+    const r=await maintenanceTimeout(chrome.runtime.sendNativeMessage('com.marketpulse.pricecooldown',{version:1,op:'read'}));
+    if(r?.version!==1||r.ok!==true||!Number.isSafeInteger(r.untilMs)||r.untilMs<0||r.untilMs>253402300799999||
+       !Number.isSafeInteger(r.nowMs)||Math.abs(r.nowMs-Date.now())>60000)return proof;
+    return {...proof,sharedCooldownReady:true,sharedCooldownUntilMs:r.untilMs,sharedCooldownHostNowMs:r.nowMs};
+  }catch{return proof;}
+}
 async function maintainExtension() {
   const params=new URLSearchParams(location.search),mode=params.get('mode'),nonce=params.get('nonce'),expected=params.get('version');
   if(!['reload','verify','sync'].includes(mode)||!/^[a-f0-9]{32}$/.test(nonce||'')||!/^\d+\.\d+\.\d+$/.test(expected||''))throw Error('invalid-maintenance-request');
@@ -31,8 +43,9 @@ async function maintainExtension() {
     receipt.observerStatus=health?.observerStatus||null;
     receipt.checkoutObserverStatus=health?.checkoutObserverStatus||null;
     receipt.webRequestGranted=permission;
+    Object.assign(receipt,await readMaintenanceSharedCooldown());
     if(mode==='sync'){
-      if(browser==='chrome'||version!==expected||health?.version!==expected||health?.observerStatus!=='registered'||!permission)throw Error('sync-preflight-failed');
+      if(browser==='chrome'||version!==expected||health?.version!==expected||health?.observerStatus!=='registered'||!permission||!receipt.sharedCooldownReady)throw Error('sync-preflight-failed');
       try{
         const sha256=params.get('sha256'),raw=await CatalogSync.decodeFragment(location.hash.slice(1));
         const result=await maintenanceTimeout(chrome.runtime.sendMessage({type:'SYNC_CANONICAL_CATALOG',nonce,expected,sha256,raw,issuedAt:params.get('issuedAt')}),35000);
@@ -48,7 +61,7 @@ async function maintainExtension() {
     if(!catalog?.ok||!Array.isArray(catalog.products))throw Error('maintenance-catalog-unavailable');
     receipt.targetIdentities=catalog.products.filter(row=>row.enabled!==false).map(row=>Object.fromEntries(['brand','mtm','productId','itemId','vendorItemId'].map(key=>[key,String(row[key]||'')])));
     receipt.scheduledAlarms=(await maintenanceTimeout(chrome.alarms.getAll())).map(alarm=>alarm.name).filter(name=>/^daily-scan-\d{4}$/.test(name)).sort();
-    if(receipt.status!=='sync-failed'&&version===expected&&health?.version===expected&&health?.observerStatus==='registered'&&permission)receipt.status=mode==='sync'?'catalog-synced':'verified';
+    if(receipt.status!=='sync-failed'&&version===expected&&health?.version===expected&&health?.observerStatus==='registered'&&permission&&receipt.sharedCooldownReady)receipt.status=mode==='sync'?'catalog-synced':'verified';
   }
   const filename=`MarketPulse/extension-maintenance-${browser}.json`;
   const id=await maintenanceTimeout(chrome.downloads.download({url:'data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(receipt)),filename,conflictAction:'overwrite',saveAs:false}));
