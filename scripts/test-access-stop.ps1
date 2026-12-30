@@ -32,6 +32,7 @@ try {
     }
     $source|Set-Content (Join-Path $temp ('scripts\'+$name)) -Encoding UTF8
    }
+   'function Assert-SharedPriceCooldown {}'|Set-Content (Join-Path $temp 'scripts\price-cooldown.ps1') -Encoding UTF8
    . (Join-Path $temp 'scripts\scan-recovery.ps1')
    . (Join-Path $temp 'scripts\brand-lifecycle.ps1')
    $browser=Get-PrimaryScanBrowser $slot
@@ -78,6 +79,12 @@ try {
     Checkpoint-NotLaunched
     Write-ScanRecoveryJson $savedPath $stop
    }
+   foreach($restriction in @('shared-price-cooldown-active','shared-price-cooldown-unavailable')){
+    ("function Assert-SharedPriceCooldown {throw '"+$restriction+"'}")|Set-Content (Join-Path $temp 'scripts\price-cooldown.ps1') -Encoding UTF8
+    $why=$null;try{Invoke-AccessStopRecovery $temp $global:AccessStopFolder $slot}catch{$why=$_.Exception.Message}
+    if($why -ne $restriction -or $global:AccessStopLaunches -ne 0 -or (Test-Path (Get-EdgeReceiptPath $temp $slot))){throw 'Shared restriction did not prevent Edge handoff/reservation.'}
+   }
+   'function Assert-SharedPriceCooldown {}'|Set-Content (Join-Path $temp 'scripts\price-cooldown.ps1') -Encoding UTF8
    Invoke-AccessStopRecovery $temp $global:AccessStopFolder $slot
    $r=Read-ScanRecoveryJson (Get-EdgeReceiptPath $temp $slot)
    if($r.state -cne 'result-ready' -or $r.targets.Count -ne 2 -or $r.accessStopEvidence.runId -cne $w.runId -or $global:AccessStopLaunches -ne 1){throw 'Access stop full Edge flow failed.'}

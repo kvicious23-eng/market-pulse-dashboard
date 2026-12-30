@@ -47,6 +47,8 @@ try{
    $text=$text.Replace('$folder=Join-Path ([Environment]::GetFolderPath(''UserProfile'')) ''Downloads\MarketPulse''','$folder=$global:CommonFolder')
    $text|Set-Content (Join-Path $temp ('scripts\'+$name)) -Encoding UTF8
   }
+  # Legacy handoff fixture represents an expired/inactive shared restriction; actual storage is tested separately.
+  'function Assert-SharedPriceCooldown {}'|Set-Content (Join-Path $temp 'scripts\price-cooldown.ps1') -Encoding UTF8
   . (Join-Path $temp 'scripts\scan-recovery.ps1');. (Join-Path $temp 'scripts\brand-lifecycle.ps1')
   $targets=@(1,4|ForEach-Object {[pscustomobject]@{brand='Test';mtm="M$_";enabled=$true;productId="$_";itemId="$($_+1)";vendorItemId="$($_+2)";url="https://www.coupang.com/vp/products/$($_)?itemId=$($_+1)&vendorItemId=$($_+2)";ok=$true}})
   $catalog=[pscustomobject]@{products=$targets};Write-ScanRecoveryJson (Join-Path $global:CommonFolder 'product-catalog.json') $catalog

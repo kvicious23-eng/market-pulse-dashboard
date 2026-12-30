@@ -109,6 +109,7 @@ try {
   $edgeSource=$edgeSource.Replace('[DateTimeOffset]::UtcNow',"([DateTimeOffset]::Parse('$($start.AddMinutes(30).ToString('o'))'))")
   $edgeSource=$edgeSource.Replace('$slot=Get-ScanRecoverySlot','$slot=$global:RecoveryTestSlot').Replace('(Get-ScanRecoverySlot)','($global:RecoveryTestSlot)')
   $edgeSource | Set-Content (Join-Path $scripts 'edge-fallback.ps1') -Encoding UTF8
+  'function Assert-SharedPriceCooldown {}'|Set-Content (Join-Path $scripts 'price-cooldown.ps1') -Encoding UTF8
   $watchSource=Get-Content (Join-Path $PSScriptRoot 'run-scheduled-scan.ps1') -Raw -Encoding UTF8
   $watchSource=$watchSource.Replace("`$folder=Join-Path ([Environment]::GetFolderPath('UserProfile')) 'Downloads\MarketPulse'",'$folder=$global:RecoveryTestFolder')
   $watchSource=$watchSource.Replace('[DateTimeOffset]::UtcNow',"([DateTimeOffset]::Parse('$($start.AddMinutes(30).ToString('o'))'))").Replace('[DateTime]::UtcNow',"([DateTimeOffset]::Parse('$($start.AddMinutes(30).ToString('o'))').UtcDateTime)")
