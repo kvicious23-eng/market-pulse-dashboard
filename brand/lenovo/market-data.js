@@ -1,6 +1,6 @@
 window.MARKET_DATA = {
     "meta":  {
-                 "snapshotAt":  "2026-12-30T15:10:23+09:00",
+                 "snapshotAt":  "2026-12-30T20:11:08+09:00",
                  "sourceFile":  "Lenovo_Slim3x_3MTM_온라인시장_가격조사_20260910_v4_마켓확장(1).xlsx",
                  "comparisonBasis":  "사용자가 지정한 쿠팡 경쟁모델의 가격 구성과 실제 확인시각 비교",
                  "exclusions":  "품절·수집 오류·이전 회차 가격은 현재 순위와 차액에서 제외. 카드사별 조건은 개별 확인.",
@@ -9,10 +9,10 @@ window.MARKET_DATA = {
                                     "quickWatch":  "매일 07:00 · 12:00 · 15:00 · 20:00 KST",
                                     "fullResearch":  "기본+정밀 동시 실행",
                                     "dashboardSync":  "GitHub Pages 자동 반영",
-                                    "lastAttemptAt":  "2026-12-30T15:10:23+09:00",
+                                    "lastAttemptAt":  "2026-12-30T20:11:08+09:00",
                                     "lastAttemptStatus":  "success",
                                     "lastAttemptText":  "Lenovo 수집 결과: 검증 0, 품절 0, 일부 0 / 전체 0",
-                                    "collectionRoute":  "Windows PC · 일반 Chrome 확장프로그램",
+                                    "collectionRoute":  "Windows PC · 일반 Whale 확장프로그램",
                                     "competitionValidationStatus":  "coupang-models",
                                     "alertEvaluation":  ""
                                 },
@@ -30,19 +30,20 @@ window.MARKET_DATA = {
                  "wowCouponPolicyAppliedAt":  "2026-11-16T06:41:54.182Z",
                  "brand":  "Lenovo",
                  "collectionEvidence":  {
-                                            "browser":  "chrome",
-                                            "extensionVersion":  "1.9.91",
-                                            "scanSlot":  "2026-12-30T15:00+09:00",
+                                            "browser":  "whale",
+                                            "extensionVersion":  "1.9.93",
+                                            "scanSlot":  "2026-12-30T20:00+09:00",
                                             "policyId":  "chrome-07-15-whale-12-20-v1",
-                                            "runId":  "d5df92213a2c4318af54c6b819446925",
-                                            "sourceRunId":  "d5df92213a2c4318af54c6b819446925",
-                                            "startedAt":  "2026-12-30T06:00:05.376Z",
-                                            "completedAt":  "2026-12-30T06:10:23.828Z",
+                                            "runId":  "baaf36494b4e489287d5024d6eb615d7",
+                                            "sourceRunId":  "baaf36494b4e489287d5024d6eb615d7",
+                                            "startedAt":  "2026-12-30T11:00:27.092Z",
+                                            "completedAt":  "2026-12-30T11:11:08.917Z",
                                             "targetCount":  15,
-                                            "resultCount":  15
+                                            "resultCount":  15,
+                                            "edgeAccessStop":  null
                                         },
                  "recoveryEvidence":  null,
-                 "publishedAt":  "2026-12-30T15:10:23+09:00",
+                 "publishedAt":  "2026-12-30T20:11:08+09:00",
                  "historyBrands":  [
                                        "Lenovo"
                                    ],
