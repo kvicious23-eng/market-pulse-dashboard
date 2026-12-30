@@ -183,6 +183,7 @@ try {
    $s=$s.Replace("`$resultFolder = Join-Path ([Environment]::GetFolderPath('UserProfile')) 'Downloads\MarketPulse'",'$resultFolder=$global:WhaleFlowFolder')
    $s|Set-Content (Join-Path $scripts $name) -Encoding UTF8
  }
+ 'function Assert-SharedPriceCooldown {}'|Set-Content (Join-Path $scripts 'price-cooldown.ps1') -Encoding UTF8
  foreach($exe in @('Naver\Naver Whale\Application\whale.exe','Microsoft\Edge\Application\msedge.exe')){
    $p=Join-Path $temp $exe;New-Item -ItemType Directory (Split-Path $p) -Force|Out-Null;New-Item -ItemType File $p|Out-Null
  }
