@@ -6,23 +6,26 @@ const source=readTestFile('chrome-extension/background.js','utf8');
 const scan=source.slice(source.indexOf('async function scanAll('),source.indexOf('\nconst SCHEDULED_SCAN_TIMES'));
 const products=[{brand:'Acer',mtm:'A',productId:'1',itemId:'2',vendorItemId:'3',url:'https://www.coupang.com/vp/products/1?itemId=2&vendorItemId=3',skuId:'private'},
  {brand:'Lenovo',mtm:'B',productId:'4',itemId:'5',vendorItemId:'6',url:'https://www.coupang.com/vp/products/4?itemId=5&vendorItemId=6'}];
-async function run(edge=false,recovery=null,failWitness=false,slot='2026-10-07T20:00+09:00',blocked=false,{firstStartedAt=null,elapsedMs=1000,confirmed=false,whale=false,retryDenied=false,failStop=false,frozenSlot=null,failCompletedSave=false,common=false,mutableCatalog=false,edgeStatuses=null,priorRetryAfter=null,failRetryPersistence=false}={}) {
- const files=[],events=[],state=firstStartedAt?{scheduledScanBudget:{scanSlot:slot,firstStartedAt}}:{};let scanCount=0,stopWrites=0;const actualProducts=edgeStatuses?[...products,{brand:'HP',mtm:'C',productId:'7',itemId:'8',vendorItemId:'9',url:'https://www.coupang.com/vp/products/7?itemId=8&vendorItemId=9'}]:products;
+async function run(edge=false,recovery=null,failWitness=false,slot='2026-10-07T20:00+09:00',blocked=false,{firstStartedAt=null,elapsedMs=1000,confirmed=false,whale=false,retryDenied=false,failStop=false,frozenSlot=null,failCompletedSave=false,common=false,mutableCatalog=false,edgeStatuses=null,priorRetryAfter=null,failRetryPersistence=false,sharedStore=null,sharedReject=false}={}) {
+ const files=[],events=[],sharedArchives=[],state=firstStartedAt?{scheduledScanBudget:{scanSlot:slot,firstStartedAt}}:{};let scanCount=0,stopWrites=0;const actualProducts=edgeStatuses?[...products,{brand:'HP',mtm:'C',productId:'7',itemId:'8',vendorItemId:'9',url:'https://www.coupang.com/vp/products/7?itemId=8&vendorItemId=9'}]:products;
  if(priorRetryAfter)state.edgePriceRetryAfter=priorRetryAfter;
  if(frozenSlot)state.workerInterruptionHandoff={scanSlot:frozenSlot};
- if(whale||common)state.primaryRequest={scanSlot:slot,requestId:'c'.repeat(32),primaryProtocolId:common?'windows-primary-v2':null,targets:common?products:null,deadlineAt:new Date(Date.parse(slot)+120*60000).toISOString()};
+ if(whale||common)state.primaryRequest={scanSlot:slot,requestId:'c'.repeat(32),primaryProtocolId:common?'windows-primary-v2':null,targets:common?actualProducts:null,deadlineAt:new Date(Date.parse(slot)+120*60000).toISOString()};
  class Clock extends Date{constructor(...a){super(...(a.length?a:[Date.parse(slot||'2026-10-07T20:00+09:00')+elapsedMs]));}static now(){return Date.parse(slot||'2026-10-07T20:00+09:00')+elapsedMs;}}
  const context={WORKER_INSTANCE_ID:'d'.repeat(32),Date:Clock,URL,Object,Set,crypto:{randomUUID:()=> 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'},navigator:{userAgent:edge?'Edg/1':whale?'Whale/1':'Chrome/1'},isEdgeBrowser:edge,primaryStopRequestId:null,
-  createCheckoutTrace:()=>({data:{version:1,events:[]}}),saveCheckoutDiagnosticArchive:async()=>'not-needed',accessDiagnosticTabs:new Map(),saveAccessDiagnosticArchive:async()=>'not-needed',saveCompletedScan:async payload=>{if(failCompletedSave)throw Error('completion-save-failed');const filename=payload.recovery?`MarketPulse/edge-recovery-${payload.runId}.json`:'MarketPulse/latest-coupang-scan.json';const id=await context.chrome.downloads.download({url:'data:application/json,'+encodeURIComponent(JSON.stringify(payload)),filename});await context.waitForScanDownload(id,filename);},withScanTimeout:async p=>p,wait:async ms=>{events.push(`wait:${ms}`);if(edgeStatuses)elapsedMs+=ms;},getTargets:async()=>{if(mutableCatalog)throw Error('Mutable catalog must not be used by a common request');return actualProducts;},validateProductCatalog:()=>[],
+  createCheckoutTrace:()=>({data:{version:1,events:[]}}),saveCheckoutDiagnosticArchive:async()=>'not-needed',accessDiagnosticTabs:new Map(),saveAccessDiagnosticArchive:async payload=>{if(String(payload?.stopReason).includes('shared-price-cooldown'))sharedArchives.push(payload);return 'not-needed';},saveCompletedScan:async payload=>{if(failCompletedSave)throw Error('completion-save-failed');const filename=payload.recovery?`MarketPulse/edge-recovery-${payload.runId}.json`:'MarketPulse/latest-coupang-scan.json';const id=await context.chrome.downloads.download({url:'data:application/json,'+encodeURIComponent(JSON.stringify(payload)),filename});await context.waitForScanDownload(id,filename);},withScanTimeout:async p=>p,wait:async ms=>{events.push(`wait:${ms}`);if(edgeStatuses)elapsedMs+=ms;},getTargets:async()=>{if(mutableCatalog)throw Error('Mutable catalog must not be used by a common request');return actualProducts;},validateProductCatalog:()=>[],
   waitForScanDownload:async id=>{if(failWitness&&id===1)throw Error('interrupted');events.push('complete:'+id);},
   openScanTab:async()=>{events.push('open');return {id:1};},waitForComplete:async()=>{},scanCoupangTab:async()=>{const index=scanCount++;if(edgeStatuses){const entry=edgeStatuses[index]||{status:200};return {ok:entry.status===200,...(entry.status!==200?{reason:'access-check',accessCheckDetail:'http-'+entry.status}:{}),accessDiagnostic:{observedAt:new Clock().toISOString(),responses:[{route:'product',event:'complete',status:entry.status,at:new Clock().toISOString(),headers:entry.headers||{}}],page:{marker:entry.status===403?'access denied':''}}};}const denied=blocked&&(index===0||retryDenied&&index>=products.length);return {ok:!denied,...(denied?{reason:'access-check',accessCheckDetail:'access-denied-message'}:{}),accessDiagnostic:{observedAt:new Clock().toISOString(),responses:[{route:'product',event:'complete',status:denied&&confirmed&&(!retryDenied||index>=products.length)?403:200}],page:{marker:denied?'access denied':''}}};},collectCheckoutDiscountsForTarget:async()=>({checkoutDiscountStatus:'captured'}),localDay:()=> '2026-10-07',
   chrome:{runtime:{getPlatformInfo:async()=>({}),getManifest:()=>({version:'1.9.55'})},storage:{local:{get:async()=>({...state}),set:async v=>{if(failRetryPersistence&&v.edgePriceRetryAfter)throw Error("synthetic-edge-persistence-failure");Object.assign(state,v);}}},tabs:{query:async()=>[],remove:async()=>{}},
    downloads:{download:async o=>{if(o.filename.includes('access-stop')&&failStop&&(failStop===true||stopWrites++===0))throw Error('stop-save-failed');files.push({...o,data:JSON.parse(decodeURIComponent(o.url.split(',')[1]))});events.push('download:'+files.length);return files.length;}}}};
+ if(sharedStore){context.chrome.runtime.sendNativeMessage=async(_host,q)=>{if(sharedStore.fail)throw Error('unavailable');if(q.op==='extend')sharedStore.until=Math.max(sharedStore.until||0,q.untilMs);return {version:1,ok:true,untilMs:sharedStore.until||0,nowMs:Clock.now()};};vm.runInNewContext(readTestFile('chrome-extension/shared-price-cooldown.js','utf8'),context);}
+ else {context.SharedPriceCooldown={assert:async()=>{},observe:async()=>0};context.isSharedPriceCooldownError=error=>/shared-price-cooldown-(active|unavailable)/.test(String(error));}
  vm.runInNewContext(readTestFile('chrome-extension/scan-policy.js','utf8')+';'+source.slice(source.indexOf('function isConfirmedAccessDenied('),source.indexOf('async function saveAccessDiagnosticArchive('))+';'+source.slice(source.indexOf('function scanSaveTargets('),source.indexOf('async function saveCompletedScan('))+';'+scan+';this.run=scanAll;',context);
- if(priorRetryAfter&&Date.parse(priorRetryAfter.retryNotBefore)>Clock.now())await assert.rejects(context.run(slot,recovery),/edge-retry-after-active/);
+ if(sharedReject)await assert.rejects(context.run(slot,recovery,(whale||common)?'c'.repeat(32):null),/shared-price-cooldown-(active|unavailable)/);
+ else if(priorRetryAfter&&Date.parse(priorRetryAfter.retryNotBefore)>Clock.now())await assert.rejects(context.run(slot,recovery),/edge-retry-after-active/);
  else if(failRetryPersistence)await assert.rejects(context.run(slot,recovery),/edge-retry-after-persistence-unavailable/);
  else if(frozenSlot)await assert.rejects(context.run(slot,recovery),/primary-frozen-for-edge/);else if(failCompletedSave)await assert.rejects(context.run(slot,recovery),/completion-save-failed/);else if(failWitness) await assert.rejects(context.run(slot,recovery),/interrupted/); else if(failStop===true)await assert.rejects(context.run(slot,recovery,(whale||common)?'c'.repeat(32):null),/stop-save-failed/); else await context.run(slot,recovery,(whale||common)?'c'.repeat(32):null);
- return {files,events,state};
+ return {files,events,state,sharedArchives};
 }
 let f=await run();assert.equal(f.files.length,2);assert.equal(f.files[0].filename,'MarketPulse/scan-start.json');
 assert.ok(f.events.indexOf('complete:1')<f.events.indexOf('open'),'No price work precedes durable start witness');
@@ -156,3 +159,25 @@ console.log('Common Chrome/Whale real collectors preserve request, protocol, cad
 
 for(const whale of [false,true]){const x=await run(false,null,false,whale?'2026-11-04T12:00+09:00':'2026-11-04T08:00+09:00',false,{whale,common:true,mutableCatalog:true});assert.equal(x.files.find(f=>f.data.complete===true).data.results.length,2);}
 console.log('Common collectors use pinned request targets even when the mutable catalog reader fails.');
+
+/* Actual shared-policy integration, separate from legacy Edge guard unit cases. */
+for(const writer of ['chrome','whale','edge']){
+ const sharedStore={until:0};
+ const slot='2026-12-30T07:00+09:00';
+ const hit=await run(writer==='edge',writer==='edge'?recovery:null,false,slot,false,{whale:writer==='whale',common:writer!=='edge',sharedStore,sharedReject:true,edgeStatuses:[{status:429,headers:{retryAfterSeconds:7200}}]});
+ assert.equal(hit.events.filter(x=>x==='open').length,1);
+ assert.equal(hit.sharedArchives[0].results.filter(r=>r.notAttempted).length,2);
+ assert.equal(hit.state.lastResult,undefined);
+ for(const reader of ['chrome','whale','edge']){
+   const deferred=await run(reader==='edge',reader==='edge'?recovery:null,false,slot,false,{whale:reader==='whale',common:reader!=='edge',sharedStore,sharedReject:true});
+   assert.equal(deferred.events.includes('open'),false);
+   assert.equal(deferred.sharedArchives[0].results.every(r=>r.notAttempted),true);
+ }
+}
+const unavailable=await run(false,null,false,'2026-12-30T07:00+09:00',false,{common:true,sharedStore:{fail:true},sharedReject:true});
+assert.equal(unavailable.events.includes('open'),false);
+const deny={until:0};
+const denied=await run(false,null,false,'2026-12-30T07:00+09:00',true,{common:true,confirmed:true,sharedStore:deny});
+assert.equal(denied.events.filter(x=>x==='open').length,1);
+assert.ok(deny.until>0);assert.ok(denied.files.some(f=>f.filename.includes('access-stop')));
+console.log('Actual scanAll shared policy: cross-browser zero opens while active, 429 unattempted archive, confirmed 403 write-before-proof, unavailable fail-closed passed.');

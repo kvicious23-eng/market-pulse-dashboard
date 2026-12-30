@@ -14,7 +14,7 @@ function checkoutDiagnosticError(error) {
 }
 function createCheckoutTrace() {
   const data={version:1,attemptId:crypto.randomUUID().replaceAll('-',''),startedAt:new Date().toISOString(),observerStatus:checkoutObserverStatus,coverage:'main-frame-only; enrollment-after-tab-create; no-checkpoint-is-not-proof-of-no-click',events:[],droppedEvents:0,pendingOperations:0};
-  const trace={data,tabs:new Set(),closed:false,
+  const trace={data,tabs:new Set(),closed:false,cooldownWrites:[],
     event(kind,fields={}) {if(this.closed&&!['api-resolved','api-rejected'].includes(kind))return;data.events.push({at:new Date().toISOString(),elapsedMs:Date.now()-Date.parse(data.startedAt),kind,...fields});if(data.events.length>96){data.events.splice(32,1);data.droppedEvents++;}},
     enroll(tab) {this.tabs.add(tab.id);checkoutDiagnosticTabs.set(tab.id,this);this.event('tab-enrolled',{tabId:tab.id,route:checkoutDiagnosticRoute(tab.url),status:['loading','complete'].includes(tab.status)?tab.status:'unknown'});},
     finish() {this.event('finished',{pending:data.pendingOperations});data.finishedAt=new Date().toISOString();this.closed=true;for(const id of this.tabs)if(checkoutDiagnosticTabs.get(id)===this)checkoutDiagnosticTabs.delete(id);}
@@ -35,12 +35,18 @@ function observeCheckoutNetwork(details,event) {
   if(!trace||details.type!=='main_frame'||details.frameId!==0)return;
   trace.event('network',{tabId:details.tabId,event,route:checkoutDiagnosticRoute(details.url),status:Number.isInteger(details.statusCode)&&details.statusCode>=100&&details.statusCode<=599?details.statusCode:null,
     ...(event==='error'?{error:/^net::ERR_[A-Z0-9_]{1,70}$/.test(details.error||'')?details.error:'network-error-unclassified'}:{})});
+  const route=checkoutDiagnosticRoute(details.url);
+  if(event==='complete'&&[403,429,503].includes(details.statusCode)&&!['other-origin','unknown'].includes(route)){
+    const witness={responses:[{route,event,status:details.statusCode,at:Number.isFinite(details.timeStamp)?new Date(details.timeStamp).toISOString():new Date().toISOString(),headers:safeAccessHeaders(details.responseHeaders)}]};
+    // Keep parsed Retry-After ephemeral; do not add headers or URLs to the checkout archive.
+    trace.cooldownWrites.push(SharedPriceCooldown.observe(witness).then(until=>({until}),()=>({error:true})));
+  }
 }
 let checkoutObserverStatus='unavailable';
 if(typeof chrome!=='undefined') {
   try {
     const filter={urls:['https://www.coupang.com/*','https://order.coupang.com/*','https://checkout.coupang.com/*'],types:['main_frame']};
-    chrome.webRequest.onCompleted.addListener(d=>observeCheckoutNetwork(d,'complete'),filter);
+    chrome.webRequest.onCompleted.addListener(d=>observeCheckoutNetwork(d,'complete'),filter,['responseHeaders']);
     chrome.webRequest.onBeforeRedirect.addListener(d=>observeCheckoutNetwork(d,'redirect'),filter);
     chrome.webRequest.onErrorOccurred.addListener(d=>observeCheckoutNetwork(d,'error'),filter);
     checkoutObserverStatus='registered';

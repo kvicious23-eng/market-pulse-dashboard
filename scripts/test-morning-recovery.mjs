@@ -37,5 +37,6 @@ context.chrome.tabs.query=async()=>[{pendingUrl:`chrome-extension://${trusted}/d
 waits=0;await context.gate(signal.scanSlot);assert.equal(waits,0,'Verified recovery slot must not be recollected');
 delete state.lastRunSlot;await context.gate(signal.scanSlot);assert.equal(waits,40,'URL alone must not bypass normal collection forever');
 const manifest=JSON.parse(readTestFile('chrome-extension/manifest.json'));
-assert.deepEqual(manifest.externally_connectable.ids,[trusted]);assert.ok(!manifest.permissions.includes('nativeMessaging'));
+assert.deepEqual(manifest.externally_connectable.ids,[trusted]);assert.ok(manifest.permissions.includes('nativeMessaging')); // dedicated price cooldown host, not Supplier credential access
+assert.match(readTestFile('chrome-extension/shared-price-cooldown.js','utf8'),/com\.marketpulse\.pricecooldown/);
 console.log('Edge morning resume: Native correlation, exact trusted sender, startup catch-up acknowledgement, no synthetic price result, bounded wait and one daily CSV request passed.');

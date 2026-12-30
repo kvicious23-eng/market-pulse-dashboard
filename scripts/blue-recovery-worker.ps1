@@ -23,7 +23,18 @@ if($q.state -cin @('waiting-interval','waiting-second','collecting')) {
 }
 $q.state='collecting';Write-ModelEdgeJson $QueuePath $q
 try {$mergedPath=Invoke-ModelEdgeRecovery $paths.source $q.scanSlot $folder $RepoPath $q}
-catch {$q.lastError=$_.Exception.Message;if($q.lastError -notmatch 'Another Edge handoff owns'){$q.state='integrity-failed'};Write-ModelEdgeJson $QueuePath $q;throw}
+catch {
+  $q.lastError=$_.Exception.Message
+  if($q.lastError -match '^shared-price-cooldown-(active|unavailable)$'){
+    $q.state='deferred';$q|Add-Member deferredReason $q.lastError -Force
+    $q|Add-Member unattemptedItemIds @($gate.targetItemIds) -Force
+    Write-ModelEdgeJson $QueuePath $q
+    Write-Host 'Shared site restriction: no new model collection; keep prior verified publication.'
+    return
+  }
+  if($q.lastError -notmatch 'Another Edge handoff owns'){$q.state='integrity-failed'}
+  Write-ModelEdgeJson $QueuePath $q;throw
+}
 $merged=Read-ScanRecoveryJson $mergedPath
 Record-BlueRecoveryOutcome $q $base $folder $RepoPath
 if(@($merged.modelRecovery.newlyRecoveredItemIds).Count -eq 0){Set-BlueRecoveryNextStep $q $base $folder $RepoPath;Write-ModelEdgeJson $QueuePath $q;Write-Host 'No new verified replacement; keep the published rows and follow the bounded retry/defer policy.';return}

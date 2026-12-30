@@ -183,6 +183,9 @@ $installedExtensions = @(Get-EdgeScannerInstallations -UserDataPath $userData -E
 if ($installedExtensions.Count -ne 1) {
   throw "Edge fallback requires exactly one eligible C:\MarketPulse\chrome-extension installation in Edge (found $($installedExtensions.Count)). Check the approved Edge profile and load/enable only the price scanner, not the separate Supplier Hub extension; no automatic install or profile switch."
 }
+# A cross-profile site restriction must not become a browser handoff.
+. (Join-Path $PSScriptRoot 'price-cooldown.ps1')
+Assert-SharedPriceCooldown
 $selected = $installedExtensions[0]
 $recovery=[pscustomobject]@{runId=$receipt.runId;reason=$receipt.reason;chromeRunId=$receipt.chromeRunId;
   chromeStartedAt=$receipt.chromeStartedAt;triggeredAt=$receipt.triggeredAt;primaryBrowser=$receipt.primaryBrowser;primaryRequestId=$receipt.primaryRequestId;primaryProtocolId=$receipt.primaryProtocolId;policyId=$receipt.policyId;deadlineAt=$receipt.deadlineAt}
@@ -192,6 +195,7 @@ $triggerUrl="chrome-extension://$($selected.Id)/fallback.html?slot=$([uri]::Esca
 Write-ScanRecoveryJson $receiptPath $receipt
 
 try {
+  Assert-SharedPriceCooldown
   Start-Process -FilePath $edge -ArgumentList @("--profile-directory=`"$($selected.Profile)`"",'--new-window',$triggerUrl)
   $deadline = [DateTime]::UtcNow.AddMinutes($TimeoutMinutes)
   $edgeHealthAt=[DateTime]::UtcNow.AddSeconds(30);$edgeHealthObserved=$false
