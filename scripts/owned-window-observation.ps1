@@ -45,7 +45,9 @@ function Observe-OwnedWindowPublication([string]$RepoPath,[string]$Folder){
  $now=[DateTimeOffset]::UtcNow
  if((Get-NextScanTime $slot) -le $now.AddMinutes(5)){return}
  $leases=@(Get-ChildItem -LiteralPath $Folder -Filter 'owned-window-lease-*.json' -File -ErrorAction SilentlyContinue|Where-Object {$_.LastWriteTimeUtc -gt $now.UtcDateTime.AddHours(-6)}|ForEach-Object {Read-ScanRecoveryJson $_.FullName}|Where-Object {$_ -and $_.slot -ceq $slot -and $_.created -eq $true -and $_.adopted -eq $false -and (Get-OwnedWindowLeaseRequest $_ $RepoPath $Folder)})
- if(!$leases.Count){return}
+ $supplierFlag=Read-ScanRecoveryJson (Join-Path $RepoPath 'supplier-hub-extension\runtime\supplier-owned-window-enabled.json')
+ $supplierEnabled=$supplierFlag -and $supplierFlag.enabled -eq $true -and $supplierFlag.version -ceq '0.1.43'
+ if(!$leases.Count -and !$supplierEnabled){return}
  $tasks=@(Get-ScheduledTask -ErrorAction Stop|Where-Object {$_.TaskName -in @('Market Pulse Chrome Start','Market Pulse Result Upload','Market Pulse Supplier Batch Retry','Market Pulse Supplier Edge Standby','Market Pulse Supplier Metrics','Market Pulse Extension Preflight')})
  if($tasks.Count -ne 6 -or @($tasks|Where-Object {$_.State -ne 'Ready'}).Count){return}
  if(@($tasks|ForEach-Object {Get-ScheduledTaskInfo -InputObject $_}|Where-Object {$_.NextRunTime -gt (Get-Date) -and $_.NextRunTime -lt (Get-Date).AddMinutes(2)}).Count){return}
@@ -62,6 +64,12 @@ function Observe-OwnedWindowPublication([string]$RepoPath,[string]$Folder){
  $cachePath=Join-Path $RepoPath 'reports\owned-window-downstream-cache.json'
  $cache=Read-ScanRecoveryJson $cachePath
  if((Test-Path $cachePath) -and !$cache){return}
+ # Supplier-only observation shares the same limiter; once all current exact
+ # commits are cached with successful jobs, do not make extra API calls.
+ if(!$leases.Count -and $cache){
+  $already=@(foreach($commit in $commits){$p=Read-ScanRecoveryJson (Join-Path $RepoPath ('reports\deployment-observation-'+$commit+'.json'));if($p){Get-OwnedWindowDownstreamProof $commit $p $cache.runs}})
+  if($commits.Count -and $already.Count -eq $commits.Count){return}
+ }
  # Shared API limiter: one list per ten minutes, at most one exact terminal job
  # receipt per observation. Never accept an all-skipped success or stale head.
  if(!$cache -or $now -ge [DateTimeOffset]::Parse($cache.checkedAt).AddMinutes(10)){

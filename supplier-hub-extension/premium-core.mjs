@@ -35,15 +35,15 @@ export function premiumReport(p,extensionVersion,checkedAt) {
 
 export class PremiumViewer {
   constructor(io) {this.io=io;this.running=false;}
-  async check(open=false) {
+  async check(open=false,{automatic=false}={}) {
     if(this.running) return (await this.io.load())?.report||null;
     this.running=true;
     try {
       let saved=await this.io.load()||{},t=await this.io.tab(saved.tabId);
       if(open) {
         // Reuse only our own unchanged target tab; never replace the login monitor's tab.
-        if(!t || t.pendingUrl || !premiumUrl(t.url)) {t=await this.io.open(PREMIUM_URL);saved={...saved,tabId:t.id};await this.io.save(saved);}
-        else await this.io.activate(t.id);
+        if(!t || t.pendingUrl || !premiumUrl(t.url)) {t=await this.io.open(PREMIUM_URL,{automatic});saved={...saved,tabId:t.id};await this.io.save(saved);}
+        else await this.io.activate(t.id,{automatic});
       }
       const p=await probeSupplierTab(this.io,t?.id??saved.tabId);
       const report=premiumReport(p,this.io.extensionVersion,new Date(this.io.now()).toISOString());
