@@ -1,0 +1,227 @@
+name: Market Pulse Extension Preflight Latest Audit 20261231
+on:
+  push:
+    branches: [audit/extension-preflight-latest-ci-20261231]
+permissions:
+  contents: read
+concurrency:
+  group: extension-preflight-latest-ci-20261231
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    outputs:
+      deploy_sha: ${{ steps.source.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: 794a08853dd5b8250307e10cc801b11ecbc3b68f
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - name: Check JavaScript syntax
+        shell: bash
+        run: |
+          node --check dist/app.js
+          node --check dist/xlsx-export.js
+          node --check chrome-extension/catalog-commit.js
+          node --check chrome-extension/competitor-models.js
+          node --check chrome-extension/competitor-worker.js
+          node --check chrome-extension/competitor.js
+          node --check scripts/competitor-data.mjs
+          node --check chrome-extension/background.js
+          node --check chrome-extension/shared-price-cooldown.js
+          node --check chrome-extension/maintenance.js
+          node --check chrome-extension/checkout-diagnostics.js
+          node --check chrome-extension/fallback.js
+          node --check chrome-extension/common-primary.js
+          node --check chrome-extension/primary.js
+          node --check chrome-extension/primary-supervisor.js
+          node --check chrome-extension/options.js
+          node --check chrome-extension/popup.js
+          node --input-type=module --check < supplier-hub-extension/daily-resume.js
+          node --input-type=module --check < supplier-hub-extension/background.js
+          node --input-type=module --check < supplier-hub-extension/options.js
+          node --input-type=module --check < supplier-hub-extension/csv-ui.js
+          node --check scripts/validate-market-data.mjs
+          node --check scripts/test-discount-rules.mjs
+          node --check scripts/test-history-export.mjs
+          node --check scripts/test-competitor-policy.mjs
+          node --check scripts/test-competitor-history.mjs
+          node --check scripts/test-canonical-routes.mjs
+          node --check scripts/update-market-data.mjs
+          node --check scripts/update-acer-data.mjs
+      - name: Check PowerShell syntax
+        shell: pwsh
+        run: |
+          $failed=$false
+          Get-ChildItem scripts -Filter '*.ps1' | ForEach-Object {
+            $tokens=$null
+            $errors=$null
+            [void][System.Management.Automation.Language.Parser]::ParseFile($_.FullName,[ref]$tokens,[ref]$errors)
+            if ($errors.Count -gt 0) {
+              $failed=$true
+              $errors | ForEach-Object { Write-Error "$($_.Extent.File):$($_.Extent.StartLineNumber) $($_.Message)" }
+            }
+          }
+          if ($failed) { exit 1 }
+      - name: Validate dashboard data
+        run: |
+          node scripts/validate-market-data.mjs --strict
+          node scripts/test-line-endings.mjs
+      - name: Build isolated dashboard artifacts without publication
+        shell: bash
+        run: |
+          node scripts/verify-stage3-artifact-lineage.mjs
+      - name: Verify audited history correction
+        shell: pwsh
+        run: ./scripts/test-history-corrections.ps1
+      - name: Select validated revision
+        id: source
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  windows_history:
+    runs-on: windows-2022
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: 794a08853dd5b8250307e10cc801b11ecbc3b68f
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - name: Verify JavaScript with LF and CRLF sources
+        shell: powershell
+        run: node scripts/test-line-endings.mjs
+      - name: Validate Windows PowerShell 5.1 and BOM
+        shell: powershell
+        run: |
+          if ($PSVersionTable.PSVersion.Major -ne 5) { throw 'Windows PowerShell 5.1 is required.' }
+          $path=Join-Path $PWD 'scripts\edge-fallback.ps1'
+          $bytes=[IO.File]::ReadAllBytes($path)
+          if ($bytes.Length -lt 3 -or $bytes[0] -ne 239 -or $bytes[1] -ne 187 -or $bytes[2] -ne 191) { throw 'Edge fallback script needs UTF-8 BOM.' }
+          $tokens=$null; $errors=$null
+          [void][System.Management.Automation.Language.Parser]::ParseFile($path,[ref]$tokens,[ref]$errors)
+          if ($errors.Count) { throw ($errors | Out-String) }
+          Get-ChildItem scripts -Filter "*.ps1" | ForEach-Object {
+            $tokens=$null; $errors=$null
+            [void][System.Management.Automation.Language.Parser]::ParseFile($_.FullName,[ref]$tokens,[ref]$errors)
+            if ($errors.Count) { throw ($errors | Out-String) }
+          }
+      - name: Windows shared cooldown native executable and ACL fixture
+        shell: powershell
+        run: node scripts/test-price-cooldown-native.mjs
+      - name: Windows strict data and exact offline artifact lineage
+        shell: powershell
+        run: |
+          node scripts/validate-market-data.mjs --strict
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node scripts/verify-stage3-artifact-lineage.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Windows competitor-publication
+        shell: powershell
+        run: powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ./scripts/test-competitor-publication.ps1
+      - name: Windows competitor-phase
+        shell: powershell
+        run: powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ./scripts/test-competitor-phase.ps1
+      - name: Windows extension preflight
+        run: powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ./scripts/test-extension-preflight.ps1
+      - name: Windows deployment-observer
+        shell: powershell
+        run: powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ./scripts/test-deployment-observer.ps1
+      - name: Windows owned-window observation
+        run: powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ./scripts/test-owned-window-observation.ps1
+      - name: Windows completion-upload
+        shell: powershell
+        run: powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ./scripts/test-completion-upload.ps1
+      - name: Windows price-publication
+        shell: powershell
+        run: powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ./scripts/test-price-publication.ps1
+      - name: Windows publication-flow
+        shell: powershell
+        run: powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ./scripts/test-publication-flow.ps1
+      - name: Windows common-primary
+        shell: powershell
+        run: powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ./scripts/test-common-primary.ps1
+      - name: Windows worker-probe
+        shell: powershell
+        run: powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ./scripts/test-worker-probe.ps1
+      - name: Windows access-stop
+        shell: powershell
+        run: powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ./scripts/test-access-stop.ps1
+      - name: Windows local-schedule
+        shell: powershell
+        run: powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ./scripts/test-local-schedule.ps1
+      - name: Windows schedule-transition
+        shell: powershell
+        run: powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ./scripts/test-schedule-transition.ps1
+      - name: Windows whale-noon
+        shell: powershell
+        run: powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ./scripts/test-whale-noon.ps1
+      - name: Windows whale-noon -FlowSlot 2026-10-26T20:00+09:00
+        shell: powershell
+        run: powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ./scripts/test-whale-noon.ps1 -FlowSlot "2026-10-26T20:00+09:00"
+      - name: Windows git-diagnostics
+        shell: powershell
+        run: powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ./scripts/test-git-diagnostics.ps1
+      - name: Windows upload-timeout
+        shell: powershell
+        run: powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ./scripts/test-upload-timeout.ps1
+      - name: Windows upload-logging
+        shell: powershell
+        run: powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ./scripts/test-upload-logging.ps1
+      - name: Windows operation-logging
+        shell: powershell
+        run: powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ./scripts/test-operation-logging.ps1
+      - name: Windows model-edge
+        shell: powershell
+        run: powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ./scripts/test-model-edge.ps1
+      - name: Windows model-edge -FlowSlot 2026-10-28T20:00+09:00
+        shell: powershell
+        run: powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ./scripts/test-model-edge.ps1 -FlowSlot "2026-10-28T20:00+09:00"
+      - name: Windows edge-profile
+        shell: powershell
+        run: powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ./scripts/test-edge-profile.ps1
+      - name: Windows scan-recovery -FlowSlot 2026-10-26T08:00+09:00
+        shell: powershell
+        run: powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ./scripts/test-scan-recovery.ps1 -FlowSlot "2026-10-26T08:00+09:00"
+      - name: Windows scan-recovery -FlowSlot 2026-10-26T16:00+09:00
+        shell: powershell
+        run: powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ./scripts/test-scan-recovery.ps1 -FlowSlot "2026-10-26T16:00+09:00"
+      - name: Windows scan-recovery -FlowSlot 2026-10-25T20:00+09:00
+        shell: powershell
+        run: powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ./scripts/test-scan-recovery.ps1 -FlowSlot "2026-10-25T20:00+09:00"
+      - name: Windows brand-lifecycle
+        shell: powershell
+        run: powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ./scripts/test-brand-lifecycle.ps1
+      - name: Windows history-corrections
+        shell: powershell
+        run: powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ./scripts/test-history-corrections.ps1
+      - name: Windows competitor-import
+        shell: powershell
+        run: powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ./scripts/test-competitor-import.ps1
+      - name: Windows product-page-price
+        shell: powershell
+        run: powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ./scripts/test-product-page-price.ps1
+      - name: Windows supplier-native
+        shell: powershell
+        run: powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ./scripts/test-supplier-native.ps1
+      - name: Windows supplier-metrics
+        shell: powershell
+        run: powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ./scripts/test-supplier-metrics.ps1
+      - name: Windows supplier-batch-retry
+        shell: powershell
+        run: powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ./scripts/test-supplier-batch-retry.ps1
+      - name: Windows supplier-daily
+        shell: powershell
+        run: powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ./scripts/test-supplier-daily.ps1
+      - name: Windows morning-recovery
+        shell: powershell
+        run: powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ./scripts/test-morning-recovery.ps1
+      - name: Windows common-morning
+        shell: powershell
+        run: powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ./scripts/test-common-morning.ps1
