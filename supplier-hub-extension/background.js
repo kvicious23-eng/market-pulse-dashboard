@@ -2,7 +2,7 @@ import {SupplierConnector, classifyNativeError, ENTRY, CHECK_ALARM, permittedUrl
 import {PremiumViewer, inspectPremiumPage} from './premium-core.mjs';
 import {clickSupplierCsvDownload,supplierExportForm,supplierExportFile} from './csv-core.mjs';
 import {resumeAfterEdge} from './edge-resume-core.mjs';
-import {DailyCsv,DAILY_CSV_ALARM,kstDay,csvName,supplierDownload,supplierCsvNames,supplierPublicationComplete} from './daily-csv-core.mjs';
+import {DailyCsv,DAILY_CSV_ALARM,kstDay,csvName,supplierDownload,supplierCsvNames,supplierScheduledAuthRequired} from './daily-csv-core.mjs';
 import {dismissSupplierNotice} from './popup-core.mjs';
 import {findSupplierDashboard,openSupplierTab} from './tab-core.mjs';
 import {ReadOnlyWatchProbe,maintenanceBusyReasons} from './watch-probe-core.mjs';
@@ -183,7 +183,8 @@ chrome.alarms.onAlarm.addListener(async alarm=>{
   else if(alarm.name===CHECK_ALARM && (await daily.read()).day===kstDay(Date.now()) && (await connector.read()).enabled){
     const day=kstDay(Date.now());let proof;
     try{proof=await native('daily_status',{publicationProofOnly:true});}catch{}
-    if(supplierPublicationComplete(proof,day))return;
+    const job=await daily.read();
+    if(!supplierScheduledAuthRequired(proof,day,job))return;
     if(supplierBrowser==='chrome'||await handoff('claim')){
       const auth=await connector.check();
       if(supplierBrowser==='chrome' && auth.status==='connected')await handoff('restored');
