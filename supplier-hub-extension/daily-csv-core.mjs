@@ -189,7 +189,16 @@ export class DailyCsv {
   }
 }
 
-// Only an exact same-day deployment receipt permits skipping scheduled auth.
+// Exact publication remains a separate fact. Optional scheduled auth is allowed
+// only when the local bridge positively confirms there is no current-day queue.
+// A validated CSV needs publication recovery, not another Supplier login; a
+// missing/timeout/malformed proof must not trigger an optional page access.
+export function supplierScheduledAuthRequired(reply,day,job) {
+  if(job?.day===day && job.stage==='complete')return false;
+  return reply?.ok===true && reply.day===day && reply.status==='not_queued' && reply.deploymentVerified===false;
+}
+
+// Only an exact same-day deployment receipt proves publication.
 export function supplierPublicationComplete(reply,day) {
   return reply?.ok===true && reply.day===day && reply.status==='published' &&
     reply.deploymentVerified===true && /^[a-f0-9]{40}$/.test(reply.publicationCommit||'');

@@ -295,6 +295,14 @@ try {
   $queue=[pscustomobject]@{day=$day;status='published';publicationCommit=$commit;requestedAt=$now.AddMinutes(-20).ToString('o')}
   $receipt=[pscustomobject]@{version=1;commit=$commit;state='pages-verified-by-workflow';conclusion='success';runId='123';confirmedAt=$now.AddMinutes(-10).ToString('o');checkedAt=$now.AddMinutes(-5).ToString('o')}
   try {
+    Check ((Get-SupplierPublicationProof $sandbox $day $now).status -eq 'not_queued') 'No queue should remain eligible'
+    foreach($bad in @(@{day='invalid'},@{day='2999-01-01'},@{day=$null})){
+      Save-SupplierLocalState $queuePath $bad
+      $unknown=Get-SupplierPublicationProof $sandbox $day $now
+      Check (!$unknown.ok -and $unknown.status -eq 'proof_unavailable') 'Invalid queue must not authorize scheduled auth'
+    }
+    Save-SupplierLocalState $queuePath @{day=$now.AddDays(-1).ToOffset([timespan]::FromHours(9)).ToString('yyyy-MM-dd');status='published'}
+    Check ((Get-SupplierPublicationProof $sandbox $day $now).status -eq 'not_queued') 'Previous day must not suppress new collection'
     Save-SupplierLocalState $queuePath $queue
     Check (!(Get-SupplierPublicationProof $sandbox $day $now).deploymentVerified) 'Push alone is not deployment'
     Save-SupplierLocalState $receiptPath $receipt
