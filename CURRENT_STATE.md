@@ -1,10 +1,15 @@
 # Market Pulse — 현재 상태 (CURRENT_STATE)
 
-## Latest operating summary — 2026-12-31 18:12 KST
-- Verified baseline at audit start: main/HOST/origin 0732995dad30ad968393fb543fd13200eb63d5b3, price 1.9.94, Supplier 0.1.43; both owned-window activation flags enabled. See PR.md for release receipts.
-- User-approved audit hardening is isolated, not deployed. Natural access refusal handoff and 15-minute recovery remain unproven.
-- Update this first summary upon each verified operating release or material incident; distinguish candidate, deployed revision, and natural evidence. Preserve historical sections. The proposed documentation consolidation requires separate approval.
+## Latest operating summary — 2026-12-31 20:52 KST
 
+- Audit hardening candidate 72aa0d8 is deployed to operating main; production CI and publication succeeded.
+- Document consolidation: d8f0f3f / 6d3c2db. CURRENT_STATE.md is the canonical operating record; core operating policies restored verbatim into PROJECT_RULES.md and verification procedures into QA_CHECKLIST.md on 2026-12-31.
+- 2026-12-31 20:00 price slot published normally (data commit 68102ac), first natural slot after hardening deployment.
+- Branch cleanup: 33 safe branches removed locally (20 of them also removed on remote); 38 branches needing individual review kept.
+- Ruleset protect-main is active (restrict deletions, block force pushes, no bypass).
+- Automatic push identity separated: HOST uses a fine-grained PAT scoped to this repository (Contents read/write). Token value is never recorded in documents.
+- Remote alert path: Faye MP Monitor checks HOST extension preflight internally at each slot check and alerts on missing preflight, HOST unreachable, disabled extension, failed restoration, or error status.
+- Natural proof still pending: 403 Edge handoff, 15-minute x3 recovery, Supplier owned-tab auto closure in a real morning slot, price owned-window auto closure, log backup 7-day retention final verification (2027-01-03).
 
 ## 2026-12-30 18:30 KST - Supplier 0.1.40 actual operating release (verified)
 - User approved immediate release; 18:00 Supplier Batch Retry naturally returned 0; same-day queue published and scheduled own upload completed. HOST/remote clean base d2855b2910d1767d9af3dc01afa2aeb0774f46fc. Exact isolated candidate ccca2fd9c6b45fe5e0395520ba2a2c07a5199027 (7 files); nondeploy diagnostic 52714408669, both Windows and Ubuntu successful, 43/12 listed steps, raw logs require sign-in. Diagnostic workflow explicitly checked out exact candidate SHA.
