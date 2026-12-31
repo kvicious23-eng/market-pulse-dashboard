@@ -110,7 +110,10 @@ on:
       - "scripts/supplier-daily*.ps1"
       - "scripts/run-supplier-metrics-upload.ps1"
       - "scripts/test-supplier-daily.*"
-      - "PROJECT_RULES.md"
+      - ".gitignore"
+      - ".gitattributes"
+      - ".githooks/**"
+      - ".github/dependabot.yml"
       - "scripts/build-cafe24-public.mjs"
 permissions:
   contents: read

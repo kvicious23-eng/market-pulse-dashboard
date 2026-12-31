@@ -1,5 +1,11 @@
 # Market Pulse — 현재 상태 (CURRENT_STATE)
 
+## Latest operating summary — 2026-12-31 18:12 KST
+- Verified baseline at audit start: main/HOST/origin 0732995dad30ad968393fb543fd13200eb63d5b3, price 1.9.94, Supplier 0.1.43; both owned-window activation flags enabled. See PR.md for release receipts.
+- User-approved audit hardening is isolated, not deployed. Natural access refusal handoff and 15-minute recovery remain unproven.
+- Update this first summary upon each verified operating release or material incident; distinguish candidate, deployed revision, and natural evidence. Preserve historical sections. The proposed documentation consolidation requires separate approval.
+
+
 ## 2026-12-30 18:30 KST - Supplier 0.1.40 actual operating release (verified)
 - User approved immediate release; 18:00 Supplier Batch Retry naturally returned 0; same-day queue published and scheduled own upload completed. HOST/remote clean base d2855b2910d1767d9af3dc01afa2aeb0774f46fc. Exact isolated candidate ccca2fd9c6b45fe5e0395520ba2a2c07a5199027 (7 files); nondeploy diagnostic 52714408669, both Windows and Ubuntu successful, 43/12 listed steps, raw logs require sign-in. Diagnostic workflow explicitly checked out exact candidate SHA.
 - Fresh actual prior worker health: Edge 0.1.39 idle 18:21:00 nonce 3b1815db58ca4e02a1cce1a87ba7a127; Chrome 0.1.39 idle 18:21:19 nonce a99178e2303640be9689fcfbc76279c4. Three existing Blue, upload-supervisor and repository mutexes held at 18:23:09; normal remote push and HOST FF completed 18:23:13. 8 task XML hashes and 9 protected brand/history/queue/budget file hashes identical; Blue 18:28 result 0 and next poll 18:29, archive 18:10 result 0. No forced collection, login, republish, browser restart or schedule change.
