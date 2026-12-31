@@ -19,6 +19,13 @@ function Start-PendingSupplierPublication($Queue) {
 try {
   $request=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($RequestBase64)) | ConvertFrom-Json
   $result=@{ok=$false;reason='invalid_operation'}
+  if ($request.operation -ceq 'daily_status' -and $request.supplierClosureProof -eq $true) {
+    if($request.handoff -or $request.publicationProofOnly -or $request.PSObject.Properties['authDiagnostic']){throw 'Mixed closure proof request'}
+    . (Join-Path $PSScriptRoot 'supplier-owned-closure-proof.ps1')
+    $proof=Get-SupplierOwnedClosureProof $RepoPath $request $date $now
+    if($proof){$proof|ConvertTo-Json -Compress}else{@{ok=$false;reason='closure_proof_unavailable'}|ConvertTo-Json -Compress}
+    return
+  }
   if ($request.operation -eq 'daily_status' -and $request.publicationProofOnly -eq $true) {
     if($request.handoff -or $request.PSObject.Properties['authDiagnostic']){throw 'Mixed proof request'}
     Get-SupplierPublicationProof $RepoPath $date $now | ConvertTo-Json -Compress

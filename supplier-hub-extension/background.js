@@ -6,6 +6,7 @@ import {DailyCsv,DAILY_CSV_ALARM,kstDay,csvName,supplierDownload,supplierCsvName
 import {dismissSupplierNotice} from './popup-core.mjs';
 import {findSupplierDashboard,openSupplierTab} from './tab-core.mjs';
 import {ReadOnlyWatchProbe,maintenanceBusyReasons} from './watch-probe-core.mjs';
+import {supplierOwnedBrowser} from './supplier-owned-browser.mjs';
 const HOST='com.marketpulse.supplierhub';
 let csvClickRunning=false,edgeWatchRunning=false;
 const watchProbe=new ReadOnlyWatchProbe();
@@ -37,7 +38,7 @@ const premium=new PremiumViewer({
   extensionVersion:chrome.runtime.getManifest().version,now:()=>Date.now(),tab,sleep:delay,
   load:async()=> (await chrome.storage.local.get('premium')).premium,
   save:async value=>chrome.storage.local.set({premium:value}),
-  open:url=>open(url,true),activate:id=>chrome.tabs.update(id,{active:true}),
+  open:(url,{automatic=false}={})=>automatic?owned.openAutomaticPremium(url):open(url,true),activate:(id,{automatic=false}={})=>owned.activatePremium(id,automatic),
   inspect:async tabId=>(await chrome.scripting.executeScript({target:{tabId},func:inspectPremiumPage}))[0]?.result
 });
 const connector=new SupplierConnector({
@@ -47,7 +48,7 @@ const connector=new SupplierConnector({
   save:async connection=>chrome.storage.local.set({connection}),
   now:()=>Date.now(),sleep:delay,native,tab,probe,
   refresh:async id=>{await chrome.tabs.reload(id,{bypassCache:true});await delay(750);},
-  open:url=>open(url),findExisting:()=>findSupplierDashboard({query:options=>chrome.tabs.query(options),probe}),
+  open:(url,{automatic=false}={})=>owned.open(url,false,automatic),findExisting:()=>findSupplierDashboard({query:options=>chrome.tabs.query(options),probe}),
   normalizeLanguage:async id=>{
     if((await probe(id)).state!=='supplier_language_english')return {clicked:false};
     return (await chrome.scripting.executeScript({target:{tabId:id},func:normalizeSupplierLanguage}))[0]?.result;
@@ -117,13 +118,13 @@ const daily=new DailyCsv({
   blocked:()=>handoff('blocked'),
   now:()=>Date.now(),load:async()=>(await chrome.storage.local.get('dailyCsv')).dailyCsv,
   save:async value=>chrome.storage.local.set({dailyCsv:value}),
-  signal:()=>native('morning_status'),authenticate:async()=>{
+  signal:()=>native('morning_status'),authenticate:async({automatic=false}={})=>{
     if(supplierBrowser==='edge'){
       const state=await connector.read();
       if(!state.enabled)await connector.save({...state,enabled:true});
       await schedule();
     }
-    return connector.check({morningRetry:supplierBrowser==='chrome'});
+    return connector.check({morningRetry:supplierBrowser==='chrome',automatic});
   },authState:()=>connector.read(),
   prepare:async()=>{
     const id=(await chrome.storage.local.get('premium')).premium?.tabId;
@@ -136,10 +137,10 @@ const daily=new DailyCsv({
     }
     return result;
   },
-  openPage:async(refresh=true)=>{
+  openPage:async(refresh=true,{automatic=false}={})=>{
     const id=(await chrome.storage.local.get('premium')).premium?.tabId;
     if(refresh&&await tab(id)){await chrome.tabs.reload(id,{bypassCache:true});await delay(750);}
-    return premium.check(true);
+    return premium.check(true,{automatic});
   },
   click:async()=>{
     if(csvClickRunning)return {ok:false,reason:'csv_busy'};
@@ -152,13 +153,13 @@ const daily=new DailyCsv({
     const id=(await chrome.storage.local.get('premium')).premium?.tabId;
     return supplierAction(id,supplierExportForm,['',submit]);
   },
-  receiveFile:async(job,click=false)=>{
+  receiveFile:async(job,click=false,{automatic=false}={})=>{
     let id=(await chrome.storage.local.get('premium')).premium?.tabId;
     // A browser restart invalidates the saved tab ID while the durable export
     // request remains valid. Re-open/confirm the official page before checking
     // that same request; never submit a replacement request here.
     if(!await tab(id)){
-      const page=await premium.check(true);
+      const page=await premium.check(true,{automatic});
       if(page?.status!=='page_opened')return {phase:'waiting',reason:'export_history_not_ready'};
       id=(await chrome.storage.local.get('premium')).premium?.tabId;
     }
@@ -175,27 +176,33 @@ async function schedule() {
   else await chrome.alarms.clear(CHECK_ALARM);
   if(!await chrome.alarms.get(DAILY_CSV_ALARM))await chrome.alarms.create(DAILY_CSV_ALARM,{delayInMinutes:1,periodInMinutes:1});
 }
-chrome.action.onClicked.addListener(()=>chrome.runtime.openOptionsPage());
+const owned=supplierOwnedBrowser(chrome,{
+  day:()=>kstDay(Date.now()),browser:supplierBrowser,permitted:permittedUrl,openExisting:open,
+  enabled:async()=>{try{const r=await fetch(chrome.runtime.getURL('runtime/supplier-owned-window-enabled.json'),{cache:'no-store'});const f=r.ok&&await r.json();return f.enabled===true&&f.version===chrome.runtime.getManifest().version;}catch{return false;}},
+  idle:async()=>{const j=await daily.read();return j.day===kstDay(Date.now())&&j.stage==='complete'&&maintenanceBusyReasons({dailyRunning:daily.running,connectorRunning:connector.running,premiumRunning:premium.running,csvClickRunning,edgeWatchRunning,watchProbePending:!!watchProbe.pending,stage:j.stage}).length===0;},
+  proof:async l=>{try{return await native('daily_status',{supplierClosureProof:true,day:l.day,browser:l.browser,leaseNonce:l.nonce,createdAt:l.createdAt});}catch{return null;}}
+});
+chrome.action.onClicked.addListener(async()=>{await owned.adoptAll();await chrome.runtime.openOptionsPage();});
 chrome.runtime.onInstalled.addListener(()=>schedule());
-chrome.runtime.onStartup.addListener(async()=>{await schedule();await daily.tick();});
+chrome.runtime.onStartup.addListener(async()=>{await schedule();await daily.tick({automatic:true});});
 chrome.alarms.onAlarm.addListener(async alarm=>{
-  if(alarm.name===DAILY_CSV_ALARM)await daily.tick();
+  if(alarm.name===DAILY_CSV_ALARM){await daily.tick({automatic:true});await owned.closeEligible().catch(()=>{});}
   else if(alarm.name===CHECK_ALARM && (await daily.read()).day===kstDay(Date.now()) && (await connector.read()).enabled){
     const day=kstDay(Date.now());let proof;
     try{proof=await native('daily_status',{publicationProofOnly:true});}catch{}
     const job=await daily.read();
     if(!supplierScheduledAuthRequired(proof,day,job))return;
     if(supplierBrowser==='chrome'||await handoff('claim')){
-      const auth=await connector.check();
+      const auth=await connector.check({automatic:true});
       if(supplierBrowser==='chrome' && auth.status==='connected')await handoff('restored');
     }
-    await daily.tick();}
+    await daily.tick({automatic:true});}
 });
 // Observe actual file completion, not the scanner's initial download request.
 chrome.downloads.onChanged.addListener(async delta=>{
   if(delta.state?.current!=='complete')return;
   const item=(await chrome.downloads.search({id:delta.id}))[0];
-  if(/(?:^|[\\/])MarketPulse[\\/]latest-coupang-scan(?:-[a-f0-9]{32})?\.json$/i.test(item?.filename||'')||csvName(item?.filename))await daily.tick();
+  if(/(?:^|[\\/])MarketPulse[\\/]latest-coupang-scan(?:-[a-f0-9]{32})?\.json$/i.test(item?.filename||'')||csvName(item?.filename))await daily.tick({automatic:true});
 });
 // Observe Supplier's original CSV download without registering a global filename
 // listener. Such a listener can discard filenames requested by the price scanner,
@@ -219,7 +226,7 @@ chrome.runtime.onMessage.addListener((message,sender,reply)=>{
     (async()=>{if(!await alarmInitialization)throw Error('alarm-initialization-failed');const job=await daily.read();const busyReasons=maintenanceBusyReasons({dailyRunning:daily.running,connectorRunning:connector.running,premiumRunning:premium.running,csvClickRunning,edgeWatchRunning,watchProbePending:!!watchProbe.pending,stage:job.stage});return {version:chrome.runtime.getManifest().version,busy:busyReasons.length>0,busyReasons,dailyDay:job.day||null,dailyStage:job.stage||null,dailyPhase:daily.activePhase,dailyAgeMs:daily.runningSince===null?null:Math.max(0,Date.now()-daily.runningSince),watchProbeStatus:watchProbe.lastStatus,watchProbePending:!!watchProbe.pending};})().then(reply).catch(()=>reply({error:'health-unavailable'}));return true;
   }
   if(sender.id===chrome.runtime.id&&sender.url?.startsWith(chrome.runtime.getURL('daily-resume.html')+'?')&&message?.type==='RESUME_AFTER_EDGE') {
-    resumeAfterEdge(message,{signal:()=>native('morning_status'),acknowledge:(id,signal)=>chrome.runtime.sendMessage(id,{type:'MARK_MORNING_RECOVERED',...signal}),tick:()=>daily.tick()})
+    resumeAfterEdge(message,{signal:()=>native('morning_status'),acknowledge:(id,signal)=>chrome.runtime.sendMessage(id,{type:'MARK_MORNING_RECOVERED',...signal}),tick:()=>daily.tick({automatic:true})})
       .then(reply).catch(()=>reply({ok:false,reason:'local_connection_error'}));return true;
   }
   // Only this extension's options page can start actions; web pages/content scripts cannot.
@@ -230,6 +237,7 @@ chrome.runtime.onMessage.addListener((message,sender,reply)=>{
       let publication;try{publication=await native('daily_status');}catch{publication={reason:'daily_local_connection_error'};}
       return {state:await connector.read(),vault,premium:(await chrome.storage.local.get('premium')).premium?.report,daily:await daily.read(),publication};
     }
+    if(message.type!=='STATUS')await owned.adoptAll();
     if(message.type==='CHECK') {const result=await connector.check();await daily.tick();return result;}
     if(message.type==='RETRY_LOGIN') {const result=await connector.check({manualRetry:true});if(result.status==='connected'){if(supplierBrowser==='chrome')await handoff('restored');await daily.tick();}return result;}
     if(message.type==='OPEN_PREMIUM') return premium.check(true);
