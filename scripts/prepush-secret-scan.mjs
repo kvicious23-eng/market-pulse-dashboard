@@ -9,7 +9,7 @@ const git = (...args) => {
 };
 const zero = /^0+$/;
 const sha = /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/;
-const sensitive = /(?:^|\/)(?:\.env[^/]*|(?:credentials|secrets|tokens)[^/]*\.(?:json|txt)|[^/]+\.(?:key|pem|pfx|p12)|[^/]*(?:supplier|재고)[^/]*\.csv)$/i;
+const sensitive = /(?:^|\/)(?:\.env[^/]*|(?:credential|secret|token)[^/]*\.(?:json|txt)|[^/]+\.(?:key|pem|pfx|p12)|[^/]*(?:supplier|재고|basic_operation_rocket_)[^/]*\.csv)$/i;
 const rules = [
   ['private-key', /-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY-----/],
   ['github-token', /\b(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{40,})\b/],

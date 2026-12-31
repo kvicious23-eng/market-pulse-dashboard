@@ -19,3 +19,10 @@ tokens*.txt
 *Supplier*.csv
 *SUPPLIER*.csv
 *재고*.csv
+basic_operation_rocket_*.csv
+credential*.json
+credential*.txt
+token*.json
+token*.txt
+secret*.json
+secret*.txt
