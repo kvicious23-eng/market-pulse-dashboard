@@ -8,6 +8,7 @@ Operating log canonical source is [CURRENT_STATE.md](CURRENT_STATE.md). Keep onl
 - [ ] Natural proof: 15-minute x3 recovery
 - [ ] Natural proof: Supplier owned-tab auto closure in a real morning slot
 - [ ] Remote alert delivery path
+- [x] Duplicate operating-log heading guard in docs validation (2026-12-31)
 - [ ] Log backup 7-day retention final verification (2027-01-03)
 - [ ] Natural proof: price owned-window auto closure in a real slot
 
