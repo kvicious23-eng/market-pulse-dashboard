@@ -57,8 +57,9 @@ try {
  [IO.File]::WriteAllText((Join-Path $root 'Local State'),'{"profile":{"last_used":"Default","profiles_order":["Default","Profile 1"]}}')
  Assert-That (!(Test-MpDefaultProfile $w)) 'reject ambiguous Whale profile'
  # Mock maintenance only: no browser launch, login, or real profile operation.
- $script:called=@();$script:responses=@();$script:live=$true;$script:idle=$true
+ $script:called=@();$script:responses=@();$script:live=$true;$script:idle=$true;$script:presence='closed'
  function Test-MpExistingBrowser($Target){$script:live}
+ function Get-MpBrowserPresence($Target){$script:presence}
  function Test-MpPreflightIdle {$script:idle}
  function Invoke-MpPreflightMaintenance($Target,$Expected,$Mode,$Slot,$DownloadFolder){$script:called+=,$Mode;$v=$script:responses[0];$script:responses=@($script:responses|Select-Object -Skip 1);return $v}
  $slot=[DateTimeOffset]::Now.AddMinutes(5)
@@ -67,9 +68,15 @@ try {
  Assert-That ($r.restoration -eq 'manual-browser-approval-required' -and !$script:called.Count) 'never bypass disabled extension'
  Save-Meta @{path=$ext}
  $script:live=$false;$r=Invoke-MpPreflightTarget $target $slot $root
- Assert-That ($r.workerStatus -eq 'closed-or-profile-unconfirmed' -and !$script:called.Count) 'no cold launch'
+ Assert-That ($r.workerStatus -eq 'closed-no-worker-proof' -and !$script:called.Count -and !$r.reasons.Count) 'intentional close, no cold launch or claimed worker proof'
+ $script:presence='background-only';$r=Invoke-MpPreflightTarget $target $slot $root
+ Assert-That ($r.workerStatus -eq 'background-only-no-worker-proof' -and !$script:called.Count -and !$r.reasons.Count) 'expected background worker without UI is not a verified worker'
+ foreach($script:presence in @('present','unknown')){
+  $r=Invoke-MpPreflightTarget $target $slot $root
+  Assert-That ($r.workerStatus -eq 'live-profile-unconfirmed' -and 'worker-profile-unconfirmed' -in $r.reasons -and !$script:called.Count) 'ambiguous live profile alerts without restore'
+ }
  $script:live=$true;$script:idle=$false;$r=Invoke-MpPreflightTarget $target $slot $root
- Assert-That ($r.workerStatus -eq 'busy-or-task-state-unconfirmed' -and !$script:called.Count) 'busy guard'
+ Assert-That ($r.workerStatus -eq 'busy-or-task-state-unconfirmed' -and 'worker-idle-unconfirmed' -in $r.reasons -and !$script:called.Count) 'busy guard alerts'
  $script:idle=$true;$script:called=@()
  $script:responses=@([pscustomobject]@{status='verification-failed';version='1.9.92';workerVersion='1.9.92'},[pscustomobject]@{status='reload-requested'},[pscustomobject]@{status='verified';version='1.9.93';workerVersion='1.9.93'})
  $r=Invoke-MpPreflightTarget $target $slot $root
