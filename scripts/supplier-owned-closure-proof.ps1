@@ -37,7 +37,13 @@ function Get-SupplierOwnedClosureProofSnapshot([string]$RepoPath,$Request,[strin
   if($Trace){& $Trace 'downstream-exact'}
   $lease=@{nonce=$Request.leaseNonce;requestId=$Request.leaseNonce;createdAt=$created;kind='supplier';browser=$Request.browser;slot=$slot}
   $data=@{lease=$lease;now=$Now.ToUnixTimeMilliseconds();activeSlot=$slot;activeTasks=@();queue=$q;competitorDue=$due;competitor=$comp;blue=$blue;supplier=$supplier;deployments=$deployments}
-  $raw=(ConvertTo-Json -InputObject $data -Depth 20 -Compress)|& node (Join-Path $RepoPath 'scripts\owned-window-proof-cli.mjs')
+  $wire=ConvertTo-Json -InputObject $data -Depth 20 -Compress
+  $raw=$wire|& node (Join-Path $RepoPath 'scripts\owned-window-proof-cli.mjs')
+  if($Trace){
+   & $Trace ('node-exit:'+$LASTEXITCODE+'; output-present:'+ [bool]$raw)
+   & $Trace ('types: queue='+$q.GetType().Name+'; blueCount='+@($blue).Count+'; deploymentCount='+@($deployments).Count+'; created='+$created.GetType().Name+'; now='+$Now.ToUnixTimeMilliseconds().GetType().Name)
+   & $Trace ('time-types: pushed='+$q.publicationReceipt.pushedAt.GetType().Name+'; requested='+$supplier.requestedAt.GetType().Name+'; confirmed='+$deployments[0].pages.confirmedAt.GetType().Name)
+  }
   if($LASTEXITCODE -ne 0 -or !$raw){return}
   if($Trace){& $Trace 'node-proof-output'}
   $proof=$raw|ConvertFrom-Json
