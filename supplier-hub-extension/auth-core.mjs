@@ -116,7 +116,7 @@ export class SupplierConnector {
     this.emitAudit(record);
     return next;
   }
-  async check({manualRetry=false,morningRetry=false}={}) {
+  async check({manualRetry=false,morningRetry=false,automatic=false}={}) {
     if(this.running) return this.read();
     this.running=true;
     let attemptArmed=false,submissionPossible=false,pendingAtStart=false,attemptAt=0,phase='state_load';
@@ -135,7 +135,7 @@ export class SupplierConnector {
       // A replaced or navigated tab is not used as a credential destination.
       if(!officialOrPending(tab)) {
         phase='tab_open';
-        tab=await this.io.open(ENTRY);
+        tab=await this.io.open(ENTRY,{automatic});
         opened=true;
         s=await state('checking','opening_supplier',{tabId:tab.id});
       }
@@ -148,7 +148,7 @@ export class SupplierConnector {
         phase='tab_recovery';
         s=await state('checking','recovering_supplier_tab',{tabRecoveryUsed:true,failure:{stage:reason==='reload_failed'?'tab_refresh':'page_probe',kind:reason}});
         phase='tab_open';
-        tab=await this.io.open(ENTRY);
+        tab=await this.io.open(ENTRY,{automatic});
         opened=true;
         s=await state('checking','supplier_recovery_tab_opened',{tabId:tab.id});
         return true;

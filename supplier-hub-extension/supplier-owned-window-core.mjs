@@ -24,7 +24,7 @@ function exactTopology(io,tabs,l){
   if(tabs?.length!==2)return false;
   const a=tabs.find(t=>t.id===l.anchorId),t=tabs.find(t=>t.id===l.tabId);
   return a?.windowId===l.windowId&&a.url===l.anchorUrl&&!a.pendingUrl&&a.active===true&&
-    t?.windowId===l.windowId&&!t.pendingUrl&&t.active===false&&io.permitted(t.url);
+    t?.windowId===l.windowId&&!t.pendingUrl&&t.active===false&&io.permitted(t.url)&&(!io.closePermitted||io.closePermitted(t.url));
 }
 function proofOk(p,l,now){
   return p?.leaseNonce===l.nonce&&p.day===l.day&&p.browser===l.browser&&commitOk(p.publicationCommit)&&

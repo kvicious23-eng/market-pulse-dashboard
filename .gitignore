@@ -1,2 +1,4 @@
 reports/
 chrome-extension/runtime/
+
+/supplier-hub-extension/runtime/supplier-owned-window-enabled.json

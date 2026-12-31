@@ -37,7 +37,7 @@ export class DailyCsv {
   constructor(io){this.io=io;this.running=false;this.runningSince=null;this.activePhase=null;}
   async read(){return await this.io.load()||{};}
   async set(job,patch){const next={...job,...patch,checkedAt:new Date(this.io.now()).toISOString()};await this.io.save(next);return next;}
-  async tick(){
+  async tick({automatic=false}={}){
     if(this.running)return this.read();this.running=true;
     this.runningSince=Date.now();this.activePhase='state_load';
     let job,loaded=false;
@@ -87,7 +87,7 @@ export class DailyCsv {
       if(job.stage==='uncertain'&&job.reason==='csv_download_not_observed'&&job.exportClicked&&!job.fileClickAt)job=await this.set(job,{stage:'download',reason:'export_generation_recheck_restored'});
       if(['stopped','uncertain'].includes(job.stage))return job;
       if(job.stage==='authentication'){
-        const auth=await this.io.authenticate();
+        const auth=await this.io.authenticate({automatic});
         if(auth?.status!=='connected'){
           const holdHandoff=['access_blocked','verification_required','credentials_required'].includes(auth?.status);
           if(holdHandoff)await this.io.blocked?.();
@@ -98,7 +98,7 @@ export class DailyCsv {
         job=await this.set(job,{stage:'page',reason:'authentication_confirmed'});
       }
       if(job.stage==='page'){
-        const page=await this.io.openPage(!job.pageChecks);
+        const page=await this.io.openPage(!job.pageChecks,{automatic});
         if(page?.status!=='page_opened'){
           const holdHandoff=['access_blocked','verification'].includes(page?.status);
           if(holdHandoff)await this.io.blocked?.();
@@ -143,10 +143,10 @@ export class DailyCsv {
             }else if(form?.phase==='unverified')return await this.set(job,{stage:'stopped',reason:form.reason});
           }
           if(job.exportClicked&&!job.fileClickAt&&this.io.receiveFile){
-            const file=await this.io.receiveFile(job);
+            const file=await this.io.receiveFile(job,false,{automatic});
             if(file?.phase==='ready'){
               job=await this.set(job,{fileClickAt:new Date(this.io.now()).toISOString(),exportRequestId:file.requestId,reason:'export_file_click_armed'});
-              const received=await this.io.receiveFile(job,true);
+              const received=await this.io.receiveFile(job,true,{automatic});
               if(received?.phase!=='clicked')return await this.set(job,{stage:'uncertain',reason:received?.reason||'export_file_click_unconfirmed'});
               job=await this.set(job,{reason:'export_file_clicked_awaiting_download'});
             }else if(file?.phase==='unverified')return await this.set(job,{stage:'stopped',reason:file.reason});
