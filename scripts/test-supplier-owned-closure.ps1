@@ -30,7 +30,7 @@ try{
  Save 'reports\supplier-daily-queue.json' $supplier
  Save ('reports\deployment-observation-'+$sha+'.json') $pages
  Save 'reports\owned-window-downstream-cache.json' @{runs=$runs}
- $p=Get-SupplierOwnedClosureProofSnapshot $dir $request $day $now
+ $p=Get-SupplierOwnedClosureProofSnapshot $dir $request $day $now {param($label) Write-Host ("Supplier closure fixture: "+$label)}
  Check ($p -and $p.publicationCommit -ceq $sha -and $p.leaseNonce -ceq $id) 'Exact all-terminal proof missing'
  $runs[0].publishVerified=$false;Save 'reports\owned-window-downstream-cache.json' @{runs=$runs}
  Check (!(Get-SupplierOwnedClosureProofSnapshot $dir $request $day $now)) 'Skipped publish accepted'
