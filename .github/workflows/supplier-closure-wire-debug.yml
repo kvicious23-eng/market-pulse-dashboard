@@ -1,0 +1,20 @@
+name: Market Pulse Supplier closure wire diagnosis 20261231
+on:
+  push:
+    branches: [audit/supplier-closure-wire-debug-20261231]
+permissions:
+  contents: read
+jobs:
+  closure:
+    runs-on: windows-2022
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: 7ac9bf93bebd147e0bdeef6f013d48cc82e6b0ea
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - name: Diagnose exact proof gates, no browser or deployment
+        run: powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ./scripts/test-supplier-owned-closure.ps1
