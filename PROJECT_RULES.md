@@ -1,4 +1,4 @@
-﻿# Project Rules
+# Project Rules
 
 Past full record: [docs/archive/20261231/PROJECT_RULES.md](docs/archive/20261231/PROJECT_RULES.md).
 
@@ -10,4 +10,3 @@ Past full record: [docs/archive/20261231/PROJECT_RULES.md](docs/archive/20261231
 - Repository stays public by design (GitHub Pages, Actions minutes, raw installer downloads).
 - Edge developer-mode popup is accepted; strengthen monitoring instead of removing it or registering in a store.
 - Collection logic, schedules and extension IDs are not changed without explicit approval.
-
