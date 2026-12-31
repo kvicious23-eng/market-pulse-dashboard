@@ -2,3 +2,20 @@ reports/
 chrome-extension/runtime/
 
 /supplier-hub-extension/runtime/supplier-owned-window-enabled.json
+
+# Local credentials and original Supplier exports (never commit).
+.env*
+*.key
+*.pem
+*.pfx
+*.p12
+credentials*.json
+credentials*.txt
+secrets*.json
+secrets*.txt
+tokens*.json
+tokens*.txt
+*supplier*.csv
+*Supplier*.csv
+*SUPPLIER*.csv
+*재고*.csv
