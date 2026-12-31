@@ -113,9 +113,7 @@ on:
       - "PROJECT_RULES.md"
       - "scripts/build-cafe24-public.mjs"
 permissions:
-  contents: write
-  pages: write
-  id-token: write
+  contents: read
 
 concurrency:
   group: ${{ github.event_name == 'schedule' && 'market-pulse-nightly-validation' || 'market-pulse' }}
@@ -133,11 +131,11 @@ jobs:
       proof_sha: ${{ steps.gate.outputs.proof_sha }}
       proof_run: ${{ steps.gate.outputs.proof_run }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: "22"
       - name: Classify exact data delta and trusted full validation
@@ -150,11 +148,15 @@ jobs:
     needs: [classify]
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    permissions:
+      contents: write
     outputs:
       deploy_sha: ${{ steps.source.outputs.sha }}
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: "22"
       - name: Choose scan mode
@@ -251,8 +253,10 @@ jobs:
     runs-on: windows-2022
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: "22"
       - name: Verify JavaScript with LF and CRLF sources
@@ -440,18 +444,18 @@ jobs:
     env:
       PAGES_ARTIFACT_NAME: github-pages-attempt-${{ github.run_attempt }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: ${{ needs.update.outputs.deploy_sha }}
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: "22"
-      - uses: actions/configure-pages@v6
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
         with:
           enablement: true
       - name: Build exact internal dashboard artifact
         run: node scripts/build-internal-pages.mjs "${{ runner.temp }}/market-pulse-pages"
-      - uses: actions/upload-pages-artifact@v5
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5
         id: pages_artifact
         with:
           name: ${{ env.PAGES_ARTIFACT_NAME }}
@@ -486,7 +490,7 @@ jobs:
       - name: Deploy dashboard
         id: deployment
         continue-on-error: true
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
         with:
           artifact_name: ${{ env.PAGES_ARTIFACT_NAME }}
       - name: Check whether second Pages deployment is safe
@@ -509,7 +513,7 @@ jobs:
         id: deployment_retry
         if: steps.retry_guard.outputs.retry == 'true'
         continue-on-error: true
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
         with:
           artifact_name: ${{ env.PAGES_ARTIFACT_NAME }}
       - name: Check whether third Pages deployment is safe
@@ -531,7 +535,7 @@ jobs:
       - name: Deploy dashboard (third attempt)
         id: deployment_final
         if: steps.final_guard.outputs.retry == 'true'
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
         with:
           artifact_name: ${{ env.PAGES_ARTIFACT_NAME }}
       - name: Require a successful Pages deployment

@@ -40,11 +40,11 @@ jobs:
       CLOUDFLARE_ACCOUNT_ID: d3e534928c9ef350bb0b435d689bb4c0
       REDWOLF_VIEWS_ENABLED: ${{ secrets.CLOUDFLARE_D1_API_TOKEN != '' }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.ref }}
           persist-credentials: false
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: '22'
       - name: Require exact main validation for manual publication
@@ -66,7 +66,7 @@ jobs:
           node scripts/build-redwolf-public.mjs redwolf-publicmp
       - name: Install Cloudflare deploy CLI
         if: github.event_name != 'pull_request'
-        uses: cloudflare/wrangler-action@v4
+        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ env.CLOUDFLARE_ACCOUNT_ID }}
