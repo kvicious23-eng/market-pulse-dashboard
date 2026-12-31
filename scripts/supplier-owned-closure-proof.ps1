@@ -38,7 +38,7 @@ function Get-SupplierOwnedClosureProofSnapshot([string]$RepoPath,$Request,[strin
   $lease=@{nonce=$Request.leaseNonce;requestId=$Request.leaseNonce;createdAt=$created;kind='supplier';browser=$Request.browser;slot=$slot}
   $data=@{lease=$lease;now=$Now.ToUnixTimeMilliseconds();activeSlot=$slot;activeTasks=@();queue=$q;competitorDue=$due;competitor=$comp;blue=$blue;supplier=$supplier;deployments=$deployments}
   $wire=ConvertTo-Json -InputObject $data -Depth 20 -Compress
-  $raw=$wire|& node (Join-Path $RepoPath 'scripts\owned-window-proof-cli.mjs')
+  $raw=$wire|& node (Join-Path $RepoPath 'scripts\supplier-owned-proof-cli.mjs')
   if($Trace){
    & $Trace ('node-exit:'+$LASTEXITCODE+'; output-present:'+ [bool]$raw)
    & $Trace ('types: queue='+$q.GetType().Name+'; blueCount='+@($blue).Count+'; deploymentCount='+@($deployments).Count+'; created='+$created.GetType().Name+'; now='+$Now.ToUnixTimeMilliseconds().GetType().Name)

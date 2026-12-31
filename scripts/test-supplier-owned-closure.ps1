@@ -17,7 +17,7 @@ $dir=Join-Path ([IO.Path]::GetTempPath()) ('mp-supplier-closure-'+[guid]::NewGui
 try{
  New-Item -ItemType Directory -Path (Join-Path $dir 'scripts') -Force|Out-Null
  # This is only the exact pure proof CLI and module; no production directories.
- Copy-Item (Join-Path $PSScriptRoot 'owned-window-proof-cli.mjs') (Join-Path $dir 'scripts')
+ Copy-Item (Join-Path $PSScriptRoot 'supplier-owned-proof-cli.mjs') (Join-Path $dir 'scripts')
  Copy-Item (Join-Path $PSScriptRoot 'owned-window-release-proof.mjs') (Join-Path $dir 'scripts')
  function Save($path,$value){Write-ScanRecoveryJson (Join-Path $dir $path) $value}
  $request=@{day=$day;browser='chrome';leaseNonce=$id;createdAt=$now.AddMinutes(-30).ToUnixTimeMilliseconds()}
