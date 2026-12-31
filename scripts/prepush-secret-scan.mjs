@@ -26,6 +26,10 @@ function report(commit,path,rule) {
 function scan(commit,path) {
   if (sensitive.test(path)) {report(commit,path,'sensitive-file');return;}
   const b = git('show',commit+':'+path);
+  if (path==='PROJECT_RULES.md') {
+    const rulesText = new TextDecoder('utf-8',{fatal:true}).decode(b);
+    if(rulesText.trim().length<50 || !/^#\s+/m.test(rulesText) || /^(?:<{7} |={7}$|>{7} )/m.test(rulesText)) throw Error('invalid PROJECT_RULES.md structure at '+commit);
+  }
   if (b.includes(0)) return; // binary artifacts reviewed separately
   const text = b.toString('utf8');
   for (const [name,pattern] of rules) {
