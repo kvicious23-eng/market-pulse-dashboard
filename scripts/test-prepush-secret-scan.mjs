@@ -28,5 +28,7 @@ try {
   git(['push'],1,{...cleanEnv,MP_SECRET_SCAN_ALLOW:'0'.repeat(64),MP_SECRET_SCAN_REASON:'Synthetic false positive'});
   git(['push'],0,{...cleanEnv,MP_SECRET_SCAN_ALLOW:id,MP_SECRET_SCAN_REASON:'Synthetic fixture only'});
   commit('synthetic config','.env.fixture');assert.match(git(['push'],1).stderr,/sensitive-file/);
+  git(['reset','--hard','HEAD^']);
+  commit('synthetic raw export','basic_operation_rocket_2026123020261231.csv');assert.match(git(['push'],1).stderr,/sensitive-file/);
   console.log('Secret guard: clean push, pattern rejection, intermediate commit, scoped exception, sensitive file and redaction passed');
 } finally {rmSync(root,{recursive:true,force:true});}

@@ -9,5 +9,5 @@ for(const name of names){
   assert.ok(!/^(?:<{7} |={7}$|>{7} )/m.test(s),name+' conflict marker');
 }
 const state=readFileSync('CURRENT_STATE.md','utf8');
-assert.match(state,/^## Latest operating summary — \d{4}-\d{2}-\d{2} \d{2}:\d{2} KST/m);
+assert.match(state.split(String.fromCharCode(10)).find(line=>line.startsWith('## ')) || '',/^## Latest operating summary — \d{4}-\d{2}-\d{2} \d{2}:\d{2} KST/m);
 console.log('Documentation validation: UTF-8, required titles/content, conflicts, latest summary passed');
