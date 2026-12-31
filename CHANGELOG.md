@@ -742,3 +742,13 @@ Automatic browser closure activation remains OFF (runtime/owned-window-enabled.j
 
 ### 22:22 KST actual final isolated result
 Exact native/path correction candidate 0ed0008c9075bb583738fe3d72c492a97d1b59f7 diagnostic head 15ed39abc1f755ece4fe616446cd86311d1fee58, run 52757733547 completed: Windows2022 job 163290337355 all 45/45 steps successful and Ubuntu job 163290336854 all 12/12 successful. No native replacement or closure activation tonight: remaining safe time before 22:30 insufficient for fresh latest-main full CI, live native atomic replacement and operating publication/worker verification. Existing 12/31 10:00 one-time task registered, 11:15 hard cutoff. Natural operation remains unproven.
+
+## 2026-12-31 자동종료 결함 후속 실증
+
+- Actual latest main/HOST/remote: d014e6208864268b07c19eb3a64393eb27214df2 (fast-forward only).
+- Isolated candidate: d014e6208864268b07c19eb3a64393eb27214df2; diagnostic run 52876266430 Windows 45/45, Ubuntu 12/12 success.
+- Main run 52878103933: classify/update/Windows 44/44/Pages success; CF run 52878669892 publish success; Redwolf run 52878670012 catalog success.
+- Native PriceCooldownHost replaced atomically after exclusive lock and no live process: old 288623B4F97063D25B16EAD736946B5D7D9E8CD87B60E54A3229787FC4AD807A -> new 93984380A5D3EFEFDED4DA7691215B7DE4F2A694127701D651B89F32CAC1A199. Live cooldown.json B58B424946A3BC152CC226EAF4235D2CFFEF258E5DFE5F10EA60D870CD419DD5 and cooldown.lock 6E340B9CFFB37A989CA544E6BB780A2C78901D3FB33738768511A30617AFA01D unchanged.
+- Activation atomically created: chrome-extension/runtime/owned-window-enabled.json {enabled:true,version:"1.9.94"}, SHA256 DB9CEA7776E7B6A8C73BF637BB0CF54D766D73EF8CCEAD001FA951E04A66E4A0.
+- Chrome/Whale/Edge native read receipts: exit 0, ok true, untilMs 0; no credentials, URL, catalog, task, queue, budget or registry changes.
+- Natural owned-window closure, natural 403 handoff, and 15-minute x3 recovery remain unforced/unverified.
