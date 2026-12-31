@@ -188,8 +188,15 @@ function Publish-SupplierDailyMetrics {
 function Get-SupplierPublicationProof([string]$RepoPath,[string]$Day,[DateTimeOffset]$Now) {
   $result=@{ok=$true;day=$Day;status='not_queued';deploymentVerified=$false}
   try {
-    $queue=Read-SupplierLocalState (Join-Path $RepoPath 'reports\supplier-daily-queue.json')
-    if(!$queue -or $queue.day -cne $Day){return $result}
+    $path=Join-Path $RepoPath 'reports\supplier-daily-queue.json'
+    if(!(Test-Path -LiteralPath $path -ErrorAction Stop)){return $result}
+    $queue=Read-SupplierLocalState $path
+    # A corrupt, empty or future-dated queue is not evidence that collection is needed.
+    if(!$queue -or [string]$queue.day -cnotmatch '^\d{4}-\d{2}-\d{2}$'){throw 'Queue day unavailable'}
+    $queueDay=[datetime]::ParseExact([string]$queue.day,'yyyy-MM-dd',[Globalization.CultureInfo]::InvariantCulture)
+    $requestedDay=[datetime]::ParseExact($Day,'yyyy-MM-dd',[Globalization.CultureInfo]::InvariantCulture)
+    if($queueDay -gt $requestedDay){throw 'Queue day is in the future'}
+    if($queueDay -lt $requestedDay){return $result}
     $result.status=[string]$queue.status
     if($queue.status -cne 'published' -or $queue.publicationCommit -cnotmatch '^[a-f0-9]{40}$'){return $result}
     $commit=[string]$queue.publicationCommit
