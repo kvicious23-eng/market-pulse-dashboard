@@ -93,17 +93,31 @@ function Test-MpDefaultProfile($Target) {
   return ($state.profile.last_used -ceq $Target.profile -and !@($state.profile.last_active_profiles|Where-Object {$_ -cne $Target.profile}).Count)
  }catch{return $false}
 }
-function Get-MpExistingBrowserExecutable($Target) {
+function Get-MpExistingBrowserExecutable($Target,[switch]$AllowBackground) {
  try{
   if(!$Target.exe -or (Get-Process -Id $PID).SessionId -eq 0 -or !(Test-MpDefaultProfile $Target)){return $null}
   $session=(Get-Process -Id $PID).SessionId
   $main=@(Get-CimInstance Win32_Process -Filter ("Name='"+$Target.process+".exe'") -ErrorAction Stop|Where-Object {$_.SessionId -eq $session -and $_.CommandLine -notmatch '(?:^|\s)--type='})
   if($main.Count -ne 1 -or !$main[0].CommandLine -or $main[0].CommandLine -match '(?i)--user-data-dir(?:=|\s)' -or !(Test-MpApprovedLiveExecutable $Target $main[0].ExecutablePath)){return $null}
-  if(!@(Get-Process -Name $Target.process -ErrorAction Stop|Where-Object {$_.SessionId -eq $session -and $_.MainWindowHandle -ne 0}).Count){return $null}
+  if(!$AllowBackground -and !@(Get-Process -Name $Target.process -ErrorAction Stop|Where-Object {$_.SessionId -eq $session -and $_.MainWindowHandle -ne 0}).Count){return $null}
   return $main[0].ExecutablePath
  }catch{return $null}
 }
 function Test-MpExistingBrowser($Target) {return [bool](Get-MpExistingBrowserExecutable $Target)}
+# A closed browser is expected after owned-window closure. A live but unconfirmed
+# profile is different: do not launch/reload it, and report the missing worker proof.
+function Get-MpBrowserPresence($Target) {
+ try {
+  $session=(Get-Process -Id $PID -ErrorAction Stop).SessionId
+  if($session -eq 0 -or !$Target.process){return 'unknown'}
+  $matching=@(Get-Process -ErrorAction Stop|Where-Object {$_.ProcessName -ieq $Target.process -and $_.SessionId -eq $session})
+  if($matching.Count){
+   if(!@($matching|Where-Object {$_.MainWindowHandle -ne 0}).Count -and (Get-MpExistingBrowserExecutable $Target -AllowBackground)){return 'background-only'}
+   return 'present'
+  }
+  return 'closed'
+ }catch{return 'unknown'}
+}
 function Invoke-MpPreflightMaintenance($Target,[string]$Expected,[ValidateSet('verify','reload')][string]$Mode,[DateTimeOffset]$Slot,[string]$DownloadFolder) {
  if(($Slot-[DateTimeOffset]::Now).TotalSeconds -lt 90 -or !(Test-MpPreflightIdle) -or !(Test-MpExistingBrowser $Target)){return $null}
  $nonce=[guid]::NewGuid().ToString('N')
@@ -135,9 +149,14 @@ function Invoke-MpPreflightTarget($target,[DateTimeOffset]$slot,[string]$downloa
   if($hardFaults.Count){$r.restoration='manual-browser-approval-required';return $r}
   # Never start closed browsers or enter a real supplier/product page for preflight.
   # The approved maintenance page is the only automatic restoration path.
-  if(!(Test-MpExistingBrowser $target)){$r.workerStatus='closed-or-profile-unconfirmed';if($r.reasons.Count){$r.restoration='deferred-no-safe-live-worker'};return $r}
-  if(!(Test-MpPreflightIdle)){$r.workerStatus='busy-or-task-state-unconfirmed';if($r.reasons.Count){$r.restoration='deferred-busy'};return $r}
-  if(($slot-[DateTimeOffset]::Now).TotalSeconds -lt 90){$r.workerStatus='time-budget-exhausted';return $r}
+  if(!(Test-MpExistingBrowser $target)){
+   $presence=Get-MpBrowserPresence $target
+   if($presence -cin @('closed','background-only')){$r.workerStatus=$presence+'-no-worker-proof';if($r.reasons.Count){$r.restoration='deferred-no-safe-live-worker'}}
+   else{$r.workerStatus='live-profile-unconfirmed';$r.reasons+=,'worker-profile-unconfirmed';$r.restoration='deferred-no-safe-live-worker'}
+   return $r
+  }
+  if(!(Test-MpPreflightIdle)){$r.workerStatus='busy-or-task-state-unconfirmed';$r.reasons+=,'worker-idle-unconfirmed';$r.restoration='deferred-busy';return $r}
+  if(($slot-[DateTimeOffset]::Now).TotalSeconds -lt 90){$r.workerStatus='time-budget-exhausted';$r.reasons+=,'worker-unverified-time-budget';return $r}
   try{
    $proof=Invoke-MpPreflightMaintenance $target $r.packageVersion 'verify' $slot $download
    if(!$proof){$r.workerStatus='verification-unavailable';$r.reasons+=,'worker-unverified'}
@@ -157,7 +176,7 @@ function Invoke-MpPreflightTarget($target,[DateTimeOffset]$slot,[string]$downloa
        }else{$r.restoration='reload-not-verified'}
       }else{$r.restoration='reload-not-confirmed'}
      }else{$r.restoration='insufficient-safe-time'}
-    }elseif($proof.status -ceq 'busy'){$r.workerStatus='worker-busy';if($r.reasons.Count){$r.restoration='deferred-busy'}}
+    }elseif($proof.status -ceq 'busy'){$r.workerStatus='worker-busy';$r.reasons+=,'worker-busy-unverified';$r.restoration='deferred-busy'}
     else{$r.reasons+=,'worker-health-failed'}
    }
   }catch{$r.workerStatus='verification-error';$r.reasons+=,'worker-unverified'}
