@@ -3,16 +3,16 @@
 function Get-OwnedWindowDownstreamProof($Commit,$Pages,$Runs) {
  if($Commit -cnotmatch '^[a-f0-9]{40}$' -or $Pages.state -cne 'pages-verified-by-workflow' -or $Pages.commit -cne $Commit -or $Pages.conclusion -cne 'success' -or [string]$Pages.runId -notmatch '^[1-9][0-9]*$'){return}
  $out=@{commit=$Commit;pages=@{commit=$Commit;state='success';runId=[string]$Pages.runId;confirmedAt=$Pages.confirmedAt}}
- foreach($x in @(@('cloudflare','Market Pulse External Dashboard','MP-CF'),@('redwolf','Redwolf Consumer Catalog','MP-REDWOLF'))){
+ foreach($x in @(@('cloudflare','.github/workflows/public-dashboard.yml','MP-CF'),@('redwolf','.github/workflows/redwolf-public.yml','MP-REDWOLF'))){
   $title=$x[2]+':'+$Commit+':'+$Pages.runId
-  $match=@($Runs|Where-Object {$_.name -ceq $x[1] -and $_.display_title -ceq $title -and $_.event -ceq 'workflow_run' -and $_.status -ceq 'completed' -and $_.conclusion -ceq 'success' -and $_.head_repository.full_name -ceq 'kvicious23-eng/market-pulse-dashboard' -and $_.head_sha -ceq $Commit -and $_.head_branch -ceq 'main' -and $_.publishVerified -eq $true -and [string]$_.id -match '^[1-9][0-9]*$'})
+  $match=@($Runs|Where-Object {$_.path -ceq $x[1] -and $_.display_title -ceq $title -and $_.event -ceq 'workflow_run' -and $_.status -ceq 'completed' -and $_.conclusion -ceq 'success' -and $_.head_repository.full_name -ceq 'kvicious23-eng/market-pulse-dashboard' -and $_.head_sha -ceq $Commit -and $_.head_branch -ceq 'main' -and $_.publishVerified -eq $true -and [string]$_.id -match '^[1-9][0-9]*$'})
   if($match.Count -ne 1){return}
   $out[$x[0]]=@{commit=$Commit;state='success';runId=[string]$match[0].id;confirmedAt=$match[0].updated_at}
  }
  return $out
 }
 function Test-OwnedWindowPublishJob($Run,$Jobs) {
- $name=if($Run.name -ceq 'Market Pulse External Dashboard'){'publish'}elseif($Run.name -ceq 'Redwolf Consumer Catalog'){'catalog'}else{return $false}
+ $name=if($Run.path -ceq '.github/workflows/public-dashboard.yml'){'publish'}elseif($Run.path -ceq '.github/workflows/redwolf-public.yml'){'catalog'}else{return $false}
  $step=if($name -ceq 'publish'){'Publish and verify independent brand sites'}else{'Publish and verify Redwolf Pages site'}
  $job=@($Jobs|Where-Object {$_.name -ceq $name -and $_.status -ceq 'completed' -and $_.conclusion -ceq 'success' -and [string]$_.run_id -ceq [string]$Run.id -and $_.head_sha -ceq $Run.head_sha})
  return ($job.Count -eq 1 -and @($job[0].steps|Where-Object {$_.name -ceq $step -and $_.status -ceq 'completed' -and $_.conclusion -ceq 'success'}).Count -eq 1)
@@ -69,8 +69,8 @@ function Observe-OwnedWindowPublication([string]$RepoPath,[string]$Folder){
   $cache=[pscustomobject]@{checkedAt=$now.ToString('o');runs=@()}
   Write-ScanRecoveryJson $cachePath $cache
   $r=Invoke-MarketPulseDeploymentApi -Uri 'https://api.github.com/repos/kvicious23-eng/market-pulse-dashboard/actions/runs?event=workflow_run&per_page=50' -Headers @{'User-Agent'='MarketPulse-ClosureProof';Accept='application/vnd.github+json'} -TimeoutSec 15
-  $cache.runs=@($r.workflow_runs|Where-Object {$_.name -cin @('Market Pulse External Dashboard','Redwolf Consumer Catalog')}|Select-Object name,display_title,event,status,conclusion,id,updated_at,head_repository,head_sha,head_branch,@{n='jobChecked';e={$false}},@{n='publishVerified';e={$false}})
-  foreach($run in $cache.runs){$old=@($prior|Where-Object {$_.id -eq $run.id -and $_.head_sha -ceq $run.head_sha -and $_.updated_at -ceq $run.updated_at});if($old.Count -eq 1){$run.jobChecked=$true;$run.publishVerified=$old[0].publishVerified}}
+  $cache.runs=@($r.workflow_runs|Where-Object {$_.path -cin @('.github/workflows/public-dashboard.yml','.github/workflows/redwolf-public.yml')}|Select-Object name,path,display_title,event,status,conclusion,id,updated_at,head_repository,head_sha,head_branch,@{n='jobChecked';e={$false}},@{n='publishVerified';e={$false}})
+  foreach($run in $cache.runs){$old=@($prior|Where-Object {$_.id -eq $run.id -and $_.path -ceq $run.path -and $_.head_sha -ceq $run.head_sha -and $_.updated_at -ceq $run.updated_at});if($old.Count -eq 1){$run.jobChecked=$true;$run.publishVerified=$old[0].publishVerified}}
   Write-ScanRecoveryJson $cachePath $cache
  }
  $pending=@($cache.runs|Where-Object {$_.head_sha -cin $commits -and $_.head_branch -ceq 'main' -and $_.status -ceq 'completed' -and $_.conclusion -ceq 'success' -and $_.event -ceq 'workflow_run' -and $_.head_repository.full_name -ceq 'kvicious23-eng/market-pulse-dashboard' -and $_.display_title -match '^MP-(CF|REDWOLF):[a-f0-9]{40}:[1-9][0-9]*$' -and [string]$_.id -match '^[1-9][0-9]*$' -and !$_.jobChecked})
