@@ -14,12 +14,12 @@ const src=path.join(process.cwd(),'scripts','PriceCooldownHost.cs');
 function initialize(untilMs=0){fs.writeFileSync(state,JSON.stringify({version:1,untilMs}));fs.writeFileSync(lock,Buffer.from([0]));}
 function call(q,caller=origin){
   return new Promise((resolve,reject)=>{
-    const child=spawn(exe,[caller],{windowsHide:true,stdio:['pipe','pipe','pipe']});
+    const child=spawn(exe,[caller],{windowsHide:true,stdio:['pipe','pipe','pipe'],env:{...process.env,MP_PRICE_COOLDOWN_FIXTURE_DIAGNOSTIC:'1'}});
     const bytes=Buffer.from(JSON.stringify(q)),head=Buffer.alloc(4);head.writeUInt32LE(bytes.length);
-    const out=[];child.stdout.on('data',x=>out.push(x));child.on('error',reject);
+    const out=[],err=[];child.stderr.on('data',x=>err.push(x));child.stdout.on('data',x=>out.push(x));child.on('error',reject);
     child.on('close',code=>{
       if(code!==0){resolve({exitCode:code});return;}
-      try{const b=Buffer.concat(out);assert.equal(b.readUInt32LE(),b.length-4);resolve(JSON.parse(b.subarray(4)));}catch(e){reject(e);}
+      try{const b=Buffer.concat(out);assert.equal(b.readUInt32LE(),b.length-4);const response=JSON.parse(b.subarray(4));if(!response.ok&&err.length)response.fixtureDiagnostic=Buffer.concat(err).toString().trim();resolve(response);}catch(e){reject(e);}
     });
     child.stdin.on('error',reject);child.stdin.end(Buffer.concat([head,bytes]));
   });
@@ -46,11 +46,14 @@ try{
   }
   initialize();
   const expiries=[12,6,40,20,3,10].map(n=>now+n*60000);
-  const writes=await Promise.all(expiries.map(untilMs=>call({version:1,op:'extend',untilMs})));
-  assert.ok(writes.every(x=>x.ok===true),JSON.stringify(writes));
-  assert.equal((await call(read)).untilMs,Math.max(...expiries));
-  assert.equal(JSON.parse(fs.readFileSync(state,'utf8')).untilMs,Math.max(...expiries));
-  assert.equal((await call({version:1,op:'extend',untilMs:now+100})).untilMs,Math.max(...expiries));
+  for(let round=0;round<5;round++){
+    initialize();
+    const writes=await Promise.all(expiries.map(untilMs=>call({version:1,op:'extend',untilMs})));
+    assert.ok(writes.every(x=>x.ok===true),'round '+round+' '+JSON.stringify(writes));
+    assert.equal((await call(read)).untilMs,Math.max(...expiries));
+    assert.equal(JSON.parse(fs.readFileSync(state,'utf8')).untilMs,Math.max(...expiries));
+    assert.equal((await call({version:1,op:'extend',untilMs:now+100})).untilMs,Math.max(...expiries));
+  }
   initialize(now-1);await newBrowser().assert();
   fs.writeFileSync(state,'not JSON');assert.equal((await call(read)).ok,false);
   initialize();fs.writeFileSync(lock,Buffer.from([1]));assert.equal((await call(read)).ok,false);

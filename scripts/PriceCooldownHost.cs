@@ -30,8 +30,11 @@ internal static class PriceCooldownHost {
     }
     static FileStream Lock(string path) {
         var deadline = DateTime.UtcNow.AddSeconds(3);
-        do { try { return new FileStream(path,FileMode.Open,FileAccess.ReadWrite,FileShare.None); }
-             catch (IOException) { if (DateTime.UtcNow >= deadline) throw; Thread.Sleep(30); } } while (true);
+        // Attribute checks can share-conflict with an exclusive handle on Windows.
+        // Retry only actual sharing/lock violations, never missing/invalid/denied paths.
+        do { try { RequireRegular(path); return new FileStream(path,FileMode.Open,FileAccess.ReadWrite,FileShare.None); }
+             catch (IOException e) { int code=e.HResult & 0xffff;
+                 if ((code!=32 && code!=33) || DateTime.UtcNow >= deadline) throw; Thread.Sleep(30); } } while (true);
     }
     static void RequireRegular(string path) {
         if ((File.GetAttributes(path) & (FileAttributes.ReparsePoint | FileAttributes.Directory)) != 0) throw new InvalidDataException();
@@ -48,8 +51,9 @@ internal static class PriceCooldownHost {
         string root = AppDomain.CurrentDomain.BaseDirectory;
         string state = Path.Combine(root,"cooldown.json"), lockPath=Path.Combine(root,"cooldown.lock");
         if ((File.GetAttributes(root)&FileAttributes.ReparsePoint)!=0) throw new InvalidDataException();
-        RequireRegular(state); RequireRegular(lockPath);
         using (var gate=Lock(lockPath)) {
+            // State attribute check belongs under the same lock as the atomic replacement.
+            RequireRegular(state);
             if (gate.Length!=1 || gate.ReadByte()!=0) throw new InvalidDataException(); // interrupted write: fail closed
             long previous;
             using(var f=new FileStream(state,FileMode.Open,FileAccess.ReadWrite,FileShare.Read)) {
@@ -80,7 +84,10 @@ internal static class PriceCooldownHost {
                     if(size<2 || size>4096) throw new InvalidDataException();
                     long until=Execute(Decode(Utf8.GetString(ReadExactly(input,size))));
                     response=new {version=1,ok=true,untilMs=until,nowMs=Now()};
-                } catch { response=new {version=1,ok=false,error="cooldown-unavailable"}; }
+                } catch (Exception e) {
+                    if (Environment.GetEnvironmentVariable("MP_PRICE_COOLDOWN_FIXTURE_DIAGNOSTIC")=="1") Console.Error.WriteLine("cooldown-fixture-error:"+e.GetType().Name+":"+(e.HResult & 0xffff));
+                    response=new {version=1,ok=false,error="cooldown-unavailable"};
+                }
                 byte[] bytes=Utf8.GetBytes(Json.Serialize(response));
                 output.Write(BitConverter.GetBytes(bytes.Length),0,4); output.Write(bytes,0,bytes.Length); output.Flush();
             }
