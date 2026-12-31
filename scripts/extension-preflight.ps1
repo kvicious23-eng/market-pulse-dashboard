@@ -1,4 +1,4 @@
-# Read only the approved extension metadata; never persist browser preferences.
+﻿# Read only the approved extension metadata; never persist browser preferences.
 . (Join-Path $PSScriptRoot 'browser-profile.ps1')
 function Get-MpPreflightTargets([DateTimeOffset]$Slot,[string]$LocalRoot,[string]$RepoPath) {
  $price='kdamefecpbfjnhlflnophplopmhkkeab'; $supplier='djmlkkflbncanonpjhkdhghjmcompjnp'
@@ -181,4 +181,20 @@ function Invoke-MpPreflightTarget($target,[DateTimeOffset]$slot,[string]$downloa
    }
   }catch{$r.workerStatus='verification-error';$r.reasons+=,'worker-unverified'}
   $r.reasons=@($r.reasons|Sort-Object -Unique);return $r
+}
+
+
+# Windows PowerShell 5.1 marshals a null backup path to an invalid path in File.Replace.
+# Use a unique same-directory backup; remove it only after successful replacement.
+function Write-MpPreflightReceipt($Path,$Receipt) {
+ $temp=$Path+'.'+[guid]::NewGuid().ToString('N')+'.tmp'
+ $backup=$Path+'.'+[guid]::NewGuid().ToString('N')+'.bak'
+ $replaced=$false
+ try{
+  [IO.File]::WriteAllText($temp,($Receipt|ConvertTo-Json -Depth 8),(New-Object Text.UTF8Encoding($false)))
+  if(Test-Path -LiteralPath $Path){[IO.File]::Replace($temp,$Path,$backup);$replaced=$true}else{[IO.File]::Move($temp,$Path)}
+ }finally{
+  if(Test-Path -LiteralPath $temp){[IO.File]::Delete($temp)}
+  if($replaced -and (Test-Path -LiteralPath $backup)){[IO.File]::Delete($backup)}
+ }
 }

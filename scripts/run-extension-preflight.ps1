@@ -1,4 +1,4 @@
-param([string]$RepoPath='C:\MarketPulse',[switch]$AuditOnly,[string]$AuditSlot)
+﻿param([string]$RepoPath='C:\MarketPulse',[switch]$AuditOnly,[string]$AuditSlot)
 $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot 'extension-preflight.ps1')
 function Send-MpPreflightNotice([string]$RepoPath) {
@@ -23,11 +23,6 @@ try {
  $encoded=[Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($notice))
  $child=Start-MarketPulseHiddenPowerShell -FilePath "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -Arguments ('-NoProfile -NonInteractive -STA -WindowStyle Hidden -EncodedCommand '+$encoded);$child.Dispose()
  return 'dispatched'
-}
-function Write-MpPreflightReceipt($Path,$Receipt) {
- $temp=$Path+'.'+[guid]::NewGuid().ToString('N')+'.tmp'
- [IO.File]::WriteAllText($temp,($Receipt|ConvertTo-Json -Depth 8),(New-Object Text.UTF8Encoding($false)))
- try{if(Test-Path -LiteralPath $Path){[IO.File]::Replace($temp,$Path,$null)}else{[IO.File]::Move($temp,$Path)}}finally{if(Test-Path -LiteralPath $temp){[IO.File]::Delete($temp)}}
 }
 $now=[DateTimeOffset]::Now
 if($AuditOnly){

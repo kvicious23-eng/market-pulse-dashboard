@@ -1,4 +1,4 @@
-$ErrorActionPreference='Stop'
+﻿$ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot 'extension-preflight.ps1')
 $root=Join-Path ([IO.Path]::GetTempPath()) ('mp-preflight-'+[guid]::NewGuid().ToString('N'))
 $profile=Join-Path $root 'Default';$ext=Join-Path $root 'scanner';$id='kdamefecpbfjnhlflnophplopmhkkeab'
@@ -84,5 +84,11 @@ try {
  $script:called=@();$script:responses=@([pscustomobject]@{status='verification-failed';version='1.9.92';workerVersion='1.9.92'},[pscustomobject]@{status='busy'})
  $r=Invoke-MpPreflightTarget $target $slot $root
  Assert-That ($r.restoration -eq 'reload-not-confirmed' -and $r.reasons.Count -gt 0 -and ($script:called -join ',') -eq 'verify,reload') 'failed restore warns'
+ $receiptPath=Join-Path $root 'synthetic-preflight-receipt.json'
+ Write-MpPreflightReceipt $receiptPath @{notification='pending'}
+ Assert-That ((Get-Content -LiteralPath $receiptPath -Raw|ConvertFrom-Json).notification -eq 'pending') 'first receipt'
+ Write-MpPreflightReceipt $receiptPath @{notification='dispatched'}
+ Assert-That ((Get-Content -LiteralPath $receiptPath -Raw|ConvertFrom-Json).notification -eq 'dispatched') 'atomic notification status update'
+ Assert-That (@(Get-ChildItem $root | Where-Object { $_.Name -match '^synthetic-preflight-receipt\.json\.[a-f0-9]+\.(tmp|bak)$' }).Count -eq 0) 'no temporary receipt artifacts'
  Write-Output "Extension preflight: $checks assertions passed; no real browser/profiles touched."
 }finally{Remove-Item $root -Recurse -Force -ErrorAction SilentlyContinue}
