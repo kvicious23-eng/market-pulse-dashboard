@@ -18,10 +18,10 @@ window.MARKET_DATA = {
     },
     "competitorPhase": {
       "scanSlot": "2027-01-02T07:00+09:00",
-      "state": "waiting",
+      "state": "complete",
       "count": 4,
-      "sourceRunId": null,
-      "completedAt": null
+      "sourceRunId": "3e2d6daa75e64153adbffc9f65b3c24f",
+      "completedAt": "2027-01-01T22:21:12.370Z"
     },
     "priceCalculationPolicy": "product-page-v1",
     "pricePolicyAppliedAt": "2026-11-16T05:25:29.451Z",
@@ -291,17 +291,17 @@ window.MARKET_DATA = {
           "sourceType": "쿠팡 상품페이지·주문서",
           "confidence": "A",
           "srp": null,
-          "observedListPrice": null,
-          "preCardPrice": null,
-          "finalPrice": null,
-          "alertEligible": false,
-          "cardBenefitStatus": "unverified",
-          "checkoutDiscountStatus": "missing",
-          "status": "경쟁모델 업데이트 중",
-          "collectionStatus": "review-needed",
-          "collectionIssue": "competitor-pending",
-          "priceCheckedAt": "2027-01-01 15:20:07",
-          "checkedAt": "2027-01-01 15:20:07",
+          "observedListPrice": 1399000,
+          "preCardPrice": 1128000,
+          "finalPrice": 1026480,
+          "alertEligible": true,
+          "cardBenefitStatus": "captured",
+          "checkoutDiscountStatus": "captured",
+          "status": "현재가 직접 확인",
+          "collectionStatus": null,
+          "collectionIssue": null,
+          "priceCheckedAt": "2027-01-02 07:20:01",
+          "checkedAt": "2027-01-02 07:20:01",
           "priceBasisType": "crossed-out",
           "priceCalculationPolicy": "product-page-v1",
           "productPagePrice": 1128000,
@@ -309,11 +309,11 @@ window.MARKET_DATA = {
           "observedWowCouponDiscount": 0,
           "checkoutPreCardItemPrice": 1128000,
           "wowCouponTreatment": "none",
-          "wowCouponDiscount": null,
+          "wowCouponDiscount": 0,
           "excludedWowCouponDiscount": null,
-          "couponDiscount": null,
-          "checkoutCouponDiscount": null,
-          "wowInstantDiscount": null,
+          "couponDiscount": 271000,
+          "checkoutCouponDiscount": 131000,
+          "wowInstantDiscount": 140000,
           "checkoutDiscountReason": "checkout-confirmed-absent-discount-fields-zero",
           "checkoutDiscountFieldStatus": null,
           "checkoutDiscountEvidence": [
@@ -325,7 +325,7 @@ window.MARKET_DATA = {
             "와우회원 총 추가 혜택 -228,760원 와우 전용 즉시할인 -140,000원 와우 전용 카드 즉시할인 -88,760원 배송비 0원"
           ],
           "cardProviders": [
-            "와우카드(KB)"
+            "하나"
           ],
           "cardTerms": [
             {
@@ -351,15 +351,8 @@ window.MARKET_DATA = {
               ]
             },
             {
-              "rate": 8,
-              "maxDiscount": 88760,
-              "providers": [
-                "신한"
-              ]
-            },
-            {
-              "rate": 8,
-              "maxDiscount": 88760,
+              "rate": 9,
+              "maxDiscount": 112900,
               "providers": [
                 "하나"
               ]
@@ -386,23 +379,21 @@ window.MARKET_DATA = {
               ]
             }
           ],
-          "cardRate": 8,
-          "cardMaxDiscount": 88760,
-          "cardBenefitText": "최대 8% 카드 즉시할인 (와우카드(KB), 신한, BC, 우리, KB국민, NH농협, 하나, 삼성) - 와우 전용",
-          "cardDiscount": null,
+          "cardRate": 9,
+          "cardMaxDiscount": 112900,
+          "cardBenefitText": "최대 9% 카드 즉시할인 (와우카드(KB), BC, 우리, KB국민, NH농협, 하나, 삼성) - 와우 전용",
+          "cardDiscount": 101520,
           "collectionEvidence": {
             "browser": "chrome",
             "extensionVersion": "1.9.94",
-            "requestId": "cef63036f47a4b318ca470b9118c227e",
-            "sourceRunId": "eb195856a1de4eddaa89f7beffa4c51d",
-            "checkedAt": "2027-01-01T06:20:07.337Z"
+            "requestId": "ad2131709edc4ccc93e4a28927d9b8c5",
+            "sourceRunId": "3e2d6daa75e64153adbffc9f65b3c24f",
+            "checkedAt": "2027-01-01T22:20:01.781Z"
           },
           "brand": "HP",
           "note": "i5-13420H/RTX3050/8GB/512GB/FD",
           "comparisonSlot": "2027-01-02T07:00+09:00",
-          "phaseState": "pending",
-          "lastVerifiedFinalPrice": 1039240,
-          "lastVerifiedPriceCheckedAt": "2027-01-01 15:20:07"
+          "phaseState": "collected"
         },
         {
           "role": "competitor",
@@ -415,17 +406,17 @@ window.MARKET_DATA = {
           "sourceType": "쿠팡 상품페이지·주문서",
           "confidence": "A",
           "srp": null,
-          "observedListPrice": null,
-          "preCardPrice": null,
-          "finalPrice": null,
-          "alertEligible": false,
-          "cardBenefitStatus": "unverified",
-          "checkoutDiscountStatus": "missing",
-          "status": "경쟁모델 업데이트 중",
-          "collectionStatus": "review-needed",
-          "collectionIssue": "competitor-pending",
-          "priceCheckedAt": "2027-01-01 15:20:56",
-          "checkedAt": "2027-01-01 15:20:56",
+          "observedListPrice": 1499000,
+          "preCardPrice": 1289000,
+          "finalPrice": 1193940,
+          "alertEligible": true,
+          "cardBenefitStatus": "captured",
+          "checkoutDiscountStatus": "captured",
+          "status": "현재가 직접 확인",
+          "collectionStatus": null,
+          "collectionIssue": null,
+          "priceCheckedAt": "2027-01-02 07:20:52",
+          "checkedAt": "2027-01-02 07:20:52",
           "priceBasisType": "crossed-out",
           "priceCalculationPolicy": "product-page-v1",
           "productPagePrice": 1289000,
@@ -433,11 +424,11 @@ window.MARKET_DATA = {
           "observedWowCouponDiscount": 0,
           "checkoutPreCardItemPrice": 1289000,
           "wowCouponTreatment": "none",
-          "wowCouponDiscount": null,
+          "wowCouponDiscount": 0,
           "excludedWowCouponDiscount": null,
-          "couponDiscount": null,
-          "checkoutCouponDiscount": null,
-          "wowInstantDiscount": null,
+          "couponDiscount": 210000,
+          "checkoutCouponDiscount": 141000,
+          "wowInstantDiscount": 69000,
           "checkoutDiscountReason": "checkout-confirmed-absent-discount-fields-zero",
           "checkoutDiscountFieldStatus": null,
           "checkoutDiscountEvidence": [
@@ -506,20 +497,18 @@ window.MARKET_DATA = {
           "cardRate": 8,
           "cardMaxDiscount": 95060,
           "cardBenefitText": "최대 8% 카드 즉시할인 (와우카드(KB), BC, 우리, KB국민, NH농협, 하나, 삼성) - 와우 전용",
-          "cardDiscount": null,
+          "cardDiscount": 95060,
           "collectionEvidence": {
             "browser": "chrome",
             "extensionVersion": "1.9.94",
-            "requestId": "cef63036f47a4b318ca470b9118c227e",
-            "sourceRunId": "eb195856a1de4eddaa89f7beffa4c51d",
-            "checkedAt": "2027-01-01T06:20:56.620Z"
+            "requestId": "ad2131709edc4ccc93e4a28927d9b8c5",
+            "sourceRunId": "3e2d6daa75e64153adbffc9f65b3c24f",
+            "checkedAt": "2027-01-01T22:20:52.334Z"
           },
           "brand": "HP",
           "note": "i5-13420H/RTX3050/16GB/512GB/FD",
           "comparisonSlot": "2027-01-02T07:00+09:00",
-          "phaseState": "pending",
-          "lastVerifiedFinalPrice": 1193940,
-          "lastVerifiedPriceCheckedAt": "2027-01-01 15:20:56"
+          "phaseState": "collected"
         }
       ],
       "redwolfPublic": true,
@@ -654,29 +643,24 @@ window.MARKET_DATA = {
           "alertEligible": false,
           "cardBenefitStatus": "unverified",
           "checkoutDiscountStatus": "missing",
-          "status": "경쟁모델 업데이트 중",
+          "status": "수집 미확인",
           "collectionStatus": "review-needed",
-          "collectionIssue": "competitor-pending",
-          "priceCheckedAt": "2027-01-01 15:18:22",
-          "checkedAt": "2027-01-01 15:18:22",
+          "collectionIssue": "product-identifiers-mismatch",
+          "priceCheckedAt": "2027-01-02 07:18:22",
+          "checkedAt": "2027-01-02 07:18:22",
           "collectionEvidence": {
             "browser": "chrome",
             "extensionVersion": "1.9.94",
-            "requestId": "cef63036f47a4b318ca470b9118c227e",
-            "sourceRunId": "eb195856a1de4eddaa89f7beffa4c51d",
-            "checkedAt": "2027-01-01T06:18:22.374Z"
+            "requestId": "ad2131709edc4ccc93e4a28927d9b8c5",
+            "sourceRunId": "3e2d6daa75e64153adbffc9f65b3c24f",
+            "checkedAt": "2027-01-01T22:18:22.943Z"
           },
           "brand": "Basics",
           "note": "N100/8GB/256GB/Win11",
           "comparisonSlot": "2027-01-02T07:00+09:00",
-          "phaseState": "pending",
+          "phaseState": "collected",
           "lastVerifiedFinalPrice": 544440,
-          "lastVerifiedPriceCheckedAt": "2026-12-24 07:19:36",
-          "couponDiscount": null,
-          "checkoutCouponDiscount": null,
-          "wowInstantDiscount": null,
-          "wowCouponDiscount": null,
-          "cardDiscount": null
+          "lastVerifiedPriceCheckedAt": "2026-12-24 07:19:36"
         },
         {
           "role": "competitor",
@@ -689,29 +673,29 @@ window.MARKET_DATA = {
           "sourceType": "쿠팡 상품페이지·주문서",
           "confidence": "A",
           "srp": null,
-          "observedListPrice": null,
-          "preCardPrice": null,
-          "finalPrice": null,
-          "alertEligible": false,
-          "cardBenefitStatus": "unverified",
-          "checkoutDiscountStatus": "missing",
-          "status": "경쟁모델 업데이트 중",
-          "collectionStatus": "review-needed",
-          "collectionIssue": "competitor-pending",
-          "priceCheckedAt": "2027-01-01 15:19:15",
-          "checkedAt": "2027-01-01 15:19:15",
+          "observedListPrice": 699000,
+          "preCardPrice": 549000,
+          "finalPrice": 549000,
+          "alertEligible": true,
+          "cardBenefitStatus": "none",
+          "checkoutDiscountStatus": "captured",
+          "status": "현재가 직접 확인",
+          "collectionStatus": null,
+          "collectionIssue": null,
+          "priceCheckedAt": "2027-01-02 07:19:10",
+          "checkedAt": "2027-01-02 07:19:10",
           "priceBasisType": "crossed-out",
           "priceCalculationPolicy": "product-page-v1",
-          "productPagePrice": 659000,
+          "productPagePrice": 549000,
           "checkoutCouponSource": "checkout",
           "observedWowCouponDiscount": 30000,
-          "checkoutPreCardItemPrice": 659000,
+          "checkoutPreCardItemPrice": 549000,
           "wowCouponTreatment": "included",
-          "wowCouponDiscount": null,
+          "wowCouponDiscount": 30000,
           "excludedWowCouponDiscount": null,
-          "couponDiscount": null,
-          "checkoutCouponDiscount": null,
-          "wowInstantDiscount": null,
+          "couponDiscount": 150000,
+          "checkoutCouponDiscount": 120000,
+          "wowInstantDiscount": 0,
           "checkoutDiscountReason": "checkout-confirmed-absent-discount-fields-zero",
           "checkoutDiscountFieldStatus": null,
           "checkoutDiscountEvidence": [
@@ -719,82 +703,27 @@ window.MARKET_DATA = {
             "쿠폰할인 변경",
             "와우 전용 쿠폰할인",
             "와우 전용 쿠폰할인 변경",
-            "쿠폰할인 변경 -10,000원",
+            "쿠폰할인 변경 -120,000원",
             "와우 전용 쿠폰할인 변경 -30,000원",
-            "와우회원 총 추가 혜택 -64,950원 와우 전용 쿠폰할인 변경 -30,000원 와우 전용 카드 즉시할인 -34,950원 배송비 0원"
+            "와우회원 총 추가 혜택 -30,000원 와우 전용 쿠폰할인 변경 -30,000원 배송비 0원"
           ],
-          "cardProviders": [
-            "와우카드(KB)"
-          ],
-          "cardTerms": [
-            {
-              "rate": 6,
-              "maxDiscount": 34950,
-              "providers": [
-                "와우카드(KB)"
-              ]
-            },
-            {
-              "rate": 6,
-              "maxDiscount": 34950,
-              "providers": [
-                "KB국민",
-                "KB"
-              ]
-            },
-            {
-              "rate": 6,
-              "maxDiscount": 34950,
-              "providers": [
-                "삼성"
-              ]
-            },
-            {
-              "rate": 6,
-              "maxDiscount": 34950,
-              "providers": [
-                "신한"
-              ]
-            },
-            {
-              "rate": 6,
-              "maxDiscount": 34950,
-              "providers": [
-                "하나"
-              ]
-            },
-            {
-              "rate": 6,
-              "maxDiscount": 34950,
-              "providers": [
-                "우리"
-              ]
-            },
-            {
-              "rate": 6,
-              "maxDiscount": 34950,
-              "providers": [
-                "NH농협"
-              ]
-            }
-          ],
-          "cardRate": 6,
-          "cardMaxDiscount": 34950,
-          "cardBenefitText": "최대 6% 카드 즉시할인 (와우카드(KB), 신한, 우리, KB국민, NH농협, 하나, 삼성) - 와우 전용",
-          "cardDiscount": null,
+          "cardProviders": [],
+          "cardTerms": [],
+          "cardRate": null,
+          "cardMaxDiscount": null,
+          "cardBenefitText": "",
+          "cardDiscount": 0,
           "collectionEvidence": {
             "browser": "chrome",
             "extensionVersion": "1.9.94",
-            "requestId": "cef63036f47a4b318ca470b9118c227e",
-            "sourceRunId": "eb195856a1de4eddaa89f7beffa4c51d",
-            "checkedAt": "2027-01-01T06:19:15.020Z"
+            "requestId": "ad2131709edc4ccc93e4a28927d9b8c5",
+            "sourceRunId": "3e2d6daa75e64153adbffc9f65b3c24f",
+            "checkedAt": "2027-01-01T22:19:10.006Z"
           },
           "brand": "Lenovo",
           "note": "N150/8GB/256GB/Win11",
           "comparisonSlot": "2027-01-02T07:00+09:00",
-          "phaseState": "pending",
-          "lastVerifiedFinalPrice": 624050,
-          "lastVerifiedPriceCheckedAt": "2027-01-01 15:19:15"
+          "phaseState": "collected"
         }
       ],
       "supplierMetrics": {
